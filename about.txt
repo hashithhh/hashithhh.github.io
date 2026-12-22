@@ -1,0 +1,33 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1oyrul_afd568.js"
+3:"/_next/static/chunks/33wihdf0dcea8.js"
+4:"/_next/static/chunks/2da_ij3oooqoz.js"
+5:I[1801,["$2","$3","$4"],"Providers"]
+6:I[39756,["$2","$3","$4"],"default"]
+7:I[37457,["$2","$3","$4"],"default"]
+8:"/_next/static/chunks/2-ue40fbvxqhl.js"
+9:I[22016,["$2","$3","$4","$8"],""]
+d:"/_next/static/chunks/0tv-989co34m1.js"
+e:"/_next/static/chunks/1gx9qrn8t3iu5.js"
+f:I[48695,["$2","$3","$4","$d","$e"],"AboutPage"]
+10:I[97367,["$2","$3","$4"],"OutletBoundary"]
+11:"$Sreact.suspense"
+13:"ViewportBoundary"
+14:I[97367,["$2","$3","$4"],"$13"]
+16:"MetadataBoundary"
+17:I[97367,["$2","$3","$4"],"$16"]
+19:I[68027,["$2","$3","$4"],"default",1]
+:HL["/_next/static/chunks/0gg8ioak1dg-b.css","style"]
+:HL["/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/e63b65bb308a9351-s.p.3j3877k49yy0l.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/chunks/0he-gextetniz.css","style"]
+b:X
+c:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$Lf",null,{"hasPortrait":true}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0he-gextetniz.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/0tv-989co34m1.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/1gx9qrn8t3iu5.js","async":true,"nonce":"$undefined"}]],["$","$L10",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@12"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":"about","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$b"},"c":"$Qc"}]]
+0:{"P":null,"c":["","about"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/1oyrul_afd568.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/33wihdf0dcea8.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/2da_ij3oooqoz.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"xktYVG_variable -WjKUq_variable antialiased","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"grid min-h-svh place-content-center gap-6 bg-ink px-6 text-center text-white","children":[["$","p",null,{"className":"text-sm text-white/70","children":["Hashith Alakunta"," ",["$","span",null,{"aria-hidden":"true","children":"/"}]," 404"]}],["$","h1",null,{"className":"font-serif text-[clamp(3rem,8vw,7rem)] leading-none tracking-tight","children":["Page ",["$","span",null,{"className":"italic","children":"not found"}]]}],["$","nav",null,{"aria-label":"Portfolio","className":"flex flex-wrap justify-center gap-3 text-sm","children":[["$","$L9",null,{"href":"/","className":"rounded-full bg-cream px-6 py-3 text-ink hover:bg-highlight","children":"← Home"}],["$","$L9",null,{"href":"/about","className":"rounded-full border border-white/35 px-6 py-3 hover:border-white","children":"About me"}]]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],"p":false,"v":null},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":"$L15"}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$19",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"664oBVVsEhLXXmmPSRJtg"}
+b:C
+15:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1a:I[27201,["$2","$3","$4"],"IconMark"]
+12:null
+18:[["$","title","0",{"children":"About · Hashith Alakunta"}],["$","meta","1",{"name":"description","content":"I'm a final-year computer science student at SRM University AP, graduating in 2027. I work on the layer between a trained model and the GPU that has to serve it. I've trained a 26M-parameter language model from scratch, built a server that runs it on one GPU, and built an app that checks its own answers against your documents. I would rather measure why a model is slow than wrap another API around it."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.207h6ixzpxgd_.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1a","3",{}]]

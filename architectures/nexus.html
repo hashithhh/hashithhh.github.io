@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus: document answers you can check</title>
+<meta name="description" content="Nexus answers questions from your documents, then checks each sentence of its answer against the source. Built with FastAPI, Next.js, PostgreSQL and Kubernetes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/swe.css">
+<link rel="stylesheet" href="assets/brief.css">
+<link rel="stylesheet" href="assets/nexus.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar" aria-label="Page">
+    <a class="brand" href="#">Hashith Alakunta</a>
+    <nav aria-label="Projects"><a href="lodestone.html">Previous: Lodestone</a></nav>
+  </nav>
+
+  <header class="hook">
+    <div>
+      <h1><span class="marker"><span>Nexus</span></span></h1>
+      <p class="what">Ask your documents a question, then see which sentences of the answer they support.</p>
+      <p class="problem">AI answers can sound right and still say the opposite of the source. Nexus answers from the files you upload, checks every sentence against them and quotes the line and page that decided it.</p>
+    </div>
+    <div class="art" aria-hidden="true" style="background:#b5a7fc">
+      <svg viewBox="0 0 400 300" fill="none" stroke="#10100e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <g fill="#10100e"><path d="M52 92h150v150H52z"/><path d="M214 56h150v186H214z"/></g>
+        <path fill="#fcf4de" d="M44 84h150v150H44z"/><path fill="#fcf4de" d="M206 48h150v186H206z"/>
+        <g stroke-width="5"><path d="M64 112h110M64 136h84M64 208h70"/><path d="M226 78h110M226 102h92M226 126h104M226 198h110M226 214h60"/></g>
+        <path fill="#ff5a4f" d="M62 156h112v28H62z"/><path fill="#61f579" d="M224 146h112v28H224z"/>
+        <path d="M174 170h50" stroke-dasharray="4 6"/>
+        <g fill="#10100e" stroke="none" font-family="Inter Tight, sans-serif" font-weight="600" font-size="19"><text x="72" y="177">31 percent</text><text x="234" y="167">24 percent</text></g>
+      </svg>
+    </div>
+  </header>
+
+  <section class="check" aria-labelledby="check-title">
+    <div class="check-head">
+      <h2 id="check-title">Try to get a false claim past it</h2>
+      <div class="seg" id="kinds" role="group" aria-label="Claim to check"><button data-kind="opposite" aria-pressed="true">Opposite</button><button data-kind="swapped" aria-pressed="false">Swapped</button><button data-kind="number" aria-pressed="false">Wrong number</button><button data-kind="true" aria-pressed="false">True claim</button></div>
+    </div>
+    <div class="check-body">
+      <div><h3>The claim</h3><p class="said" id="said"></p></div>
+      <div><h3>The source, page 2</h3><p class="src" id="src"></p></div>
+    </div>
+    <div class="versions" aria-live="polite">
+      <div><h3>First version: compare words</h3><p class="verdict" id="before"></p></div>
+      <div><h3>Now: compare meaning</h3><p class="verdict" id="now"></p></div>
+      <p class="why" id="why"></p>
+    </div>
+  </section>
+
+  <figure class="shot">
+    <picture><source media="(max-width: 760px)" srcset="assets/nexus-answer-phone.webp" width="585" height="770">
+    <img src="assets/nexus-answer.webp" width="1404" height="1076" loading="lazy" alt="Nexus answering how long a battery lasts. Two sentences are marked as supported, with the quote and pages from each PDF. One sentence is marked as not confirmed."></picture>
+    <figcaption>A real answer from a 4B model on my laptop. The two PDFs disagree, and Nexus shows what each one says.</figcaption>
+  </figure>
+
+  <section class="section" aria-label="Results">
+    <div class="numbers">
+      <div class="number"><div class="figure">37<small>of 40</small></div><p><strong>False claims caught</strong>, up from 9 with the first version. I wrote the test claims before running the new check on them.</p></div>
+      <div class="number"><div class="figure">88%</div><p><strong>Of the scientific claims it accepted were right</strong>, up from 51%, on 340 pairs labelled by experts. It is cautious and leaves many true claims unconfirmed.</p></div>
+      <div class="number"><div class="figure">0 to 4</div><p><strong>Workers started in about 22 seconds</strong> when 100 documents arrived at once on a local Kubernetes cluster. All 100 finished.</p></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="built">
+    <div class="section-head"><h2 id="built">What I built</h2></div>
+    <dl class="built">
+      <div><dt>A check on every sentence</dt><dd>A small language model runs on the CPU and compares each claim with each source sentence. The user sees supported, not confirmed or possible conflict, with the quote and page.</dd></div>
+      <div><dt>Search and answers</dt><dd>Meaning-based and keyword search run together in PostgreSQL. On a public benchmark of 300 science questions, combining the two ranked results better than keyword search alone.</dd></div>
+      <div><dt>A gateway for local models</dt><dd>It queues requests across Ollama and llama.cpp, sends work to the faster server and switches over when one fails. When I shut a server down mid-run, all 8 waiting requests moved to the other one.</dd></div>
+      <div><dt>Background workers that recover</dt><dd>When a worker dies, another one picks up its job. In a recorded test the document was saved once.</dd></div>
+    </dl>
+    <p class="tools">FastAPI, Next.js, TypeScript, PostgreSQL with pgvector, Redis, Docker, Kubernetes, Helm, KEDA, GitHub Actions</p>
+  </section>
+
+  <section class="section" aria-labelledby="flow">
+    <div class="section-head"><h2 id="flow">How it works</h2></div>
+    <ol class="flow"><li><b>Upload</b>Workers split each file into passages and index them.</li><li><b>Search</b>A question pulls the passages most likely to hold the answer.</li><li><b>Answer</b>The model writes from those passages, on a local or hosted model.</li><li><b>Check</b>A worker compares every sentence with those passages and stores the verdict and the quote.</li></ol>
+  </section>
+
+  <section class="section more" aria-label="Technical details">
+    <div class="decisions">
+      <details class="decision"><summary><h3>The bug that took the API offline</h3><span class="plus">+</span></summary><div class="text">
+        <p>In the first Kubernetes test, the API stopped accepting uploads after about 85 files. All 30 database connections were waiting on one lock.</p>
+        <p>Each upload locked the user's account row with <code>FOR UPDATE</code>, which conflicts with the lock every worker takes when it saves a document. Changing it to <code>FOR NO KEY UPDATE</code> kept the ordering I needed without the conflict. <strong>The same 100 uploads then went through in 5.3 seconds.</strong></p>
+        <p>The test suite had missed it because it ran on SQLite, which has no row locks.</p></div></details>
+      <details class="decision"><summary><h3>The bug that lost follow-up questions</h3><span class="plus">+</span></summary><div class="text">
+        <p>I asked how loud the fan was, right after a question about the battery. Nexus said the answer was not in the documents. It was.</p>
+        <p>A model rewrote each question before the search, and its rewrite replaced my words. After an unrelated question it sometimes searched for the wrong subject. <strong>Now Nexus always searches the user's own words</strong> and adds the rewrite only for follow-ups.</p>
+        <p>I tested 20 follow-ups with a local 4B model on short documents. Correct answers went from 15 to 20. On five long licences, 17 of 19 answers were correct.</p></div></details>
+      <details class="decision"><summary><h3>Why I replaced my own checker</h3><span class="plus">+</span></summary><div class="text">
+        <p>The first version compared words and numbers. It caught wrong numbers, so I tried 30 false claims that reused the source's words. <strong>It accepted almost all of them.</strong> No threshold can fix that, because “closed” and “not closed” share nearly every word.</p>
+        <p>The new check uses a small model that compares meaning. I chose it on old claims, then tested it on 80 new ones and on a public scientific test. Trying the real app exposed one more gap: answers say “the brochure”, but the source never does. Now the check also knows which document each sentence comes from.</p></div></details>
+      <details class="decision"><summary><h3>What the check still gets wrong</h3><span class="plus">+</span></summary><div class="text">
+        <p><strong>It is cautious.</strong> On the scientific test it confirmed 63 of 138 true claims, where the first version confirmed 116. Rewordings are the hard part.</p>
+        <p>Its conflict flag is weaker on scientific text, where 28 of 48 were real. That is why the app says “possible conflict” and always shows the source.</p></div></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Links">
+    <div class="links">
+      <a href="https://github.com/hashithhh/nexus">Code on GitHub <span class="go" aria-hidden="true">↗</span></a>
+      <a href="lodestone.html">Previous project: Lodestone <span class="go" aria-hidden="true">→</span></a>
+    </div>
+    <footer class="foot">
+      <p>The verdicts above were recorded from Nexus's own checkers on an invented report. Nothing on this page calls a model.</p>
+      <p>Results were measured on one laptop in December 2026. Nexus ran on an Azure server in August 2026 and is currently offline.</p>
+    </footer>
+  </section>
+</div>
+<script src="assets/nexus-data.js"></script>
+<script src="assets/nexus.js"></script>
+<script src="assets/embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1oyrul_afd568.js"
+3:"/_next/static/chunks/33wihdf0dcea8.js"
+4:"/_next/static/chunks/2da_ij3oooqoz.js"
+5:I[1801,["$2","$3","$4"],"Providers"]
+6:I[39756,["$2","$3","$4"],"default"]
+7:I[37457,["$2","$3","$4"],"default"]
+8:"/_next/static/chunks/2-ue40fbvxqhl.js"
+9:I[22016,["$2","$3","$4","$8"],""]
+f:I[97367,["$2","$3","$4"],"OutletBoundary"]
+10:"$Sreact.suspense"
+12:"ViewportBoundary"
+13:I[97367,["$2","$3","$4"],"$12"]
+15:"MetadataBoundary"
+16:I[97367,["$2","$3","$4"],"$15"]
+18:I[68027,["$2","$3","$4"],"default",1]
+:HL["/_next/static/chunks/0gg8ioak1dg-b.css","style"]
+:HL["/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/e63b65bb308a9351-s.p.3j3877k49yy0l.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+b:X
+d:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Le",[["$","script","script-0",{"src":"/_next/static/chunks/1o_m_nbkx6fbo.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/14q45gi5fy4-f.js","async":true,"nonce":"$undefined"}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":false,"v":null}}]]
+c:[["children",{"s":{"n":"id","t":"d","k":"temper","s":[]},"h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$b"},"c":"$Qd"}]]
+a:[["children",{"s":"projects","h":262656,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$b"},"c":"$Qc"}]]
+0:{"P":null,"c":["","projects","temper"],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/1oyrul_afd568.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/33wihdf0dcea8.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/2da_ij3oooqoz.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"xktYVG_variable -WjKUq_variable antialiased","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"grid min-h-svh place-content-center gap-6 bg-ink px-6 text-center text-white","children":[["$","p",null,{"className":"text-sm text-white/70","children":["Hashith Alakunta"," ",["$","span",null,{"aria-hidden":"true","children":"/"}]," 404"]}],["$","h1",null,{"className":"font-serif text-[clamp(3rem,8vw,7rem)] leading-none tracking-tight","children":["Page ",["$","span",null,{"className":"italic","children":"not found"}]]}],["$","nav",null,{"aria-label":"Portfolio","className":"flex flex-wrap justify-center gap-3 text-sm","children":[["$","$L9",null,{"href":"/","className":"rounded-full bg-cream px-6 py-3 text-ink hover:bg-highlight","children":"← Home"}],["$","$L9",null,{"href":"/about","className":"rounded-full border border-white/35 px-6 py-3 hover:border-white","children":"About me"}]]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],"p":false,"v":null},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L13",null,{"children":"$L14"}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":"$L17"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$18",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"664oBVVsEhLXXmmPSRJtg"}
+19:"/_next/static/chunks/1o_m_nbkx6fbo.js"
+1a:"/_next/static/chunks/14q45gi5fy4-f.js"
+1b:I[79122,["$2","$3","$4","$19","$1a"],"ProjectPage"]
+b:C
+e:["$","$L1b",null,{"project":{"id":"temper","mode":"creative","title":"Temper","kind":["RL","post-training"],"year":"2026","category":"Research","cover":"/images/projects/temper.jpg","summary":"Can a coding model learn from its failed answers? I trained two copies of Qwen2.5-Coder with the same budget: one learned only from answers that passed the tests, the other also from its failures (GRPO). GRPO won on 200 held-out problems: 34.54% vs 32.85% solved per attempt, a gain of 1.69 points (paired 95% interval +0.77 to +2.67, three seeds).","madeWith":"PyTorch, Qwen2.5-Coder 0.5B, GRPO, rejection SFT, rank-8 LoRA, Wasmtime sandbox, paired bootstrap","role":"Sole developer","at":"Personal project","images":["/images/projects/temper.jpg"],"link":"https://github.com/hashithhh/Temper","architecture":"/architectures/temper.html","credits":[],"thanks":[]}}]
+14:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1c:I[27201,["$2","$3","$4"],"IconMark"]
+11:null
+17:[["$","title","0",{"children":"Temper · Hashith Alakunta"}],["$","meta","1",{"name":"description","content":"Can a coding model learn from its failed answers? I trained two copies of Qwen2.5-Coder with the same budget: one learned only from answers that passed the tests, the other also from its failures (GRPO). GRPO won on 200 held-out problems: 34.54% vs 32.85% solved per attempt, a gain of 1.69 points (paired 95% interval +0.77 to +2.67, three seeds)."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.207h6ixzpxgd_.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1c","3",{}]]

@@ -1,0 +1,238 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,48695,a=>{"use strict";var b=a.i(43476),c=a.i(89970),d=a.i(71645),e=a.i(77215),f=a.i(24320),g=a.i(85839),h=a.i(59111),i=a.i(94208),j=a.i(27225),k=a.i(69123),l=a.i(82439);function m({entries:a}){return(0,b.jsx)("ol",{className:l.default.timeline,children:a.map(a=>{let{id:c,title:d,detail:e,href:f}=a,g="venue"in a,i=(0,b.jsxs)(b.Fragment,{children:[(0,b.jsx)("span",{className:l.default.date,children:g?a.venue:a.when}),(0,b.jsxs)("span",{className:l.default.position,children:[d,!g&&e&&(0,b.jsx)("span",{className:l.default.detail,children:e})]}),(0,b.jsx)("span",{className:l.default.place,children:g?e:a.place}),f&&(0,b.jsx)("span",{className:l.default.arrow,"aria-hidden":"true",children:"↗"})]});return(0,b.jsx)("li",{children:f?f.startsWith("/")?(0,b.jsx)(h.TransitionLink,{href:f,className:l.default.entry,children:i}):(0,b.jsx)("a",{href:f,className:l.default.entry,target:"_blank",rel:"noreferrer",children:i}):(0,b.jsx)("div",{className:l.default.entry,children:i})},c)})})}var n=a.i(23279),o=a.i(2980),p=a.i(40560);let q={creative:"#000000",useful:"#fcf4de"};function r(a,b=(0,n.j)(),c=0){a.style.visibility=b>.5?"visible":"hidden",a.style.clipPath=b>.5?`circle(${b}px at ${n.k.x}px ${n.k.y-c}px)`:""}function s(a,b){let c=window.scrollY;if(c<=0)return 0;let d=Math.max(0,b.scrollHeight-innerHeight);if(c+innerHeight>=a.scrollHeight-1)return d;let e=a.querySelectorAll("section,footer"),f=b.querySelectorAll("section,footer"),g=.25*innerHeight,h=0,i=0;for(let a=0;a<e.length;a++){let b=e[a].offsetTop,j=f[a].offsetTop;if(b>c+g)return Math.min(d,Math.max(0,i+(c+g-h)/(b-h)*(j-i)-g));h=b,i=j}return Math.min(d,i+c-h)}function t(){return(0,b.jsx)("div",{className:l.default.nameTrack,children:[0,1].map(a=>(0,b.jsxs)("span",{children:[e.D.name,(0,b.jsx)("span",{children:"—"})]},a))})}function u({front:a,mode:c,hasPortrait:g}){let h=(0,d.useRef)(null),i=(0,d.useRef)(.91),j=(0,k.x)(),{curtains:m}=(0,o.X)();return(0,d.useLayoutEffect)(()=>{let b,d=h.current,e=a.current.querySelector("header"),g=e.querySelector("[data-fade]"),k=d.querySelector(`[data-mode="${c}"]`),o=d.querySelector(`[data-mode]:not([data-mode="${c}"])`),p=d.querySelectorAll(`.${l.default.nameTrack}`),q=matchMedia("(prefers-reduced-motion: reduce)");function s(){let a=g.getBoundingClientRect(),b=e.getBoundingClientRect();d.style.height=`${b.height}px`,d.style.setProperty("--name-y",`${a.top-b.top+.71*a.height}px`);let c=k.getBoundingClientRect();d.style.setProperty("--cutout-size",`${a.width}px ${a.height}px`),d.style.setProperty("--cutout-at",`${a.left-c.left}px ${a.top-c.top}px`)}k.style.clipPath=k.style.visibility="",r(o,0),s();let t=new ResizeObserver(s);t.observe(e),t.observe(g),t.observe(k);let u=j?.direction||1,v=1,w=!1;function x(a,b){let c=j?.velocity??0;c&&(u=c>0?1:-1);let d=1+Math.min(3,Math.abs(c)/8);if(v+=(d-v)*(1-Math.exp(-b/180)),i.current=(i.current+u*v*b/25e3+1)%1,n.k.progress||w){w=n.k.progress>0;let a=(0,n.j)(),{top:b,width:c,height:d}=k.getBoundingClientRect();r(o,m?a-1.5*(0,n.p)(a):a,b);let e=a+(m?.65*Math.min(n.a,a/3):0),f=`a${e} ${e} 0 1 0`;k.style.clipPath=w?`path(evenodd, "M0 0H${c}V${d}H0Z M${n.k.x-e} ${n.k.y-b} ${f} ${2*e} 0 ${f} ${-2*e} 0Z")`:""}let e=`translate3d(${-50*i.current}%,0,0)`;p.forEach(a=>{a.style.transform=e})}let y=!1;function z(){!y||document.hidden||q.matches?(b?.(),b=void 0):b??=(0,f.f)(x,60)}let A=new IntersectionObserver(([a])=>{y=a.intersectionRatio>=.001,z()},{threshold:.001});return A.observe(d),document.addEventListener("visibilitychange",z),q.addEventListener("change",z),()=>{b?.(),A.disconnect(),t.disconnect(),document.removeEventListener("visibilitychange",z),q.removeEventListener("change",z)}},[m,a,j,c]),(0,b.jsxs)("div",{ref:h,className:l.default.nameLayer,"aria-hidden":"true",children:[["creative","useful"].map(a=>(0,b.jsxs)("div",{className:l.default.nameBand,"data-mode":a,children:[(0,b.jsx)("div",{"data-name-enter":!0,children:(0,b.jsx)(t,{})}),"useful"===a&&g&&(0,b.jsx)("div",{className:l.default.cutout,style:{maskImage:`url("${e.K.photo}")`},children:(0,b.jsx)("div",{"data-name-enter":!0,children:(0,b.jsx)(t,{})})})]},a)),(0,b.jsx)("div",{className:l.default.heroShade})]})}a.i(88009);var v=a.i(39960),w=a.i(36692),x=a.i(55652),y=a.i(13898),z=a.i(60476),A=a.i(47627),B=a.i(75129),C=a.i(27361);let D=`
+${C.M}
+attribute vec3 aVertexPosition;
+attribute vec2 aTextureCoord;
+uniform mat4 uMVMatrix;
+uniform mat4 uPMatrix;
+varying vec2 vUv;
+
+void main() {
+  vUv = aTextureCoord;
+  gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
+}`,E=`
+// Byte 128 represents rest exactly. Zero intensity also covers a black clear.
+const float rest = 128.0 / 255.0;
+vec3 readFlow(sampler2D field, vec2 uv) {
+  vec3 sampleValue = texture2D(field, clamp(uv, 0.0, 1.0)).rgb;
+  if (sampleValue.b == 0.0) return vec3(0.0);
+  return vec3((sampleValue.rg - rest) * 2.0, sampleValue.b);
+}`,F=`
+${C.M}
+uniform sampler2D uFlowTexture;
+uniform vec2 uPointer;
+uniform vec2 uPointerVelocity;
+uniform float uAspect;
+uniform float uRadius;
+uniform float uDissipation;
+uniform float uActive;
+// Drawing-buffer size in px. The ping-pong targets are canvas-sized, so the
+// flow is stored and read by screen position (both planes share one element).
+uniform vec2 uCanvas;
+varying vec2 vUv;
+${E}
+
+void main() {
+  vec2 screenUv = gl_FragCoord.xy / uCanvas;
+  vec2 drift = readFlow(uFlowTexture, screenUv).xy;
+  vec3 trail = readFlow(uFlowTexture, screenUv - 0.004 * drift);
+  float decay = clamp(uDissipation, 0.0, 1.0);
+  vec2 velocity = trail.xy * decay;
+  // Near rest, ordinary decay can round back to the same byte indefinitely.
+  float ink = trail.b * decay;
+  if (decay < 1.0) ink = max(0.0, min(ink, trail.b - 1.0 / 255.0));
+
+  vec2 metric = vec2(max(uAspect, 0.001), 1.0);
+  vec2 offset = (vUv - uPointer) * metric / max(uRadius, 0.001);
+  float brush = 1.0 - smoothstep(0.0, 1.0, length(offset));
+  vec2 drag = uPointerVelocity * metric;
+  float speed = length(drag);
+  float stamp = uActive * brush * smoothstep(0.0, 0.035, speed);
+
+  // Opposite sides of a moving stroke curl in opposite directions.
+  offset = clamp(offset, -1.0, 1.0);
+  vec2 heading = drag / max(speed, 0.0001);
+  float side = dot(offset, vec2(-heading.y, heading.x));
+  vec2 curl = vec2(-offset.y, offset.x) * side;
+  vec2 stroke = (heading + 1.6 * curl) / metric;
+  stroke *= 0.92 / max(1.0, length(stroke));
+  velocity = mix(velocity, stroke, stamp);
+  ink = mix(ink, 0.96, stamp);
+
+  if (ink < 0.5 / 255.0) velocity = vec2(0.0);
+  gl_FragColor = vec4(rest + 0.5 * clamp(velocity, -0.92, 0.92), ink, 1.0);
+}`,G=`
+${C.M}
+attribute vec3 aVertexPosition;
+attribute vec2 aTextureCoord;
+uniform mat4 uMVMatrix;
+uniform mat4 uPMatrix;
+uniform mat4 planeTextureMatrix;
+uniform float uTime;
+varying vec2 vUv;
+varying vec2 vTextureCoord;
+
+void main() {
+  vUv = aTextureCoord;
+  vTextureCoord = (planeTextureMatrix * vec4(aTextureCoord, 0.0, 1.0)).xy;
+  vec3 pos = aVertexPosition;
+  float envelope = (1.0 - pos.x * pos.x) * (1.0 - pos.y * pos.y);
+  pos.z += 0.008 * envelope * sin(0.8 * uTime + 1.6 * pos.y);
+  gl_Position = uPMatrix * uMVMatrix * vec4(pos, 1.0);
+}`,H=`
+${B.f}
+uniform sampler2D planeTexture;
+uniform sampler2D uFlowTexture;
+uniform float uAlpha;
+uniform float uBottom;
+uniform float uTime;
+uniform float uStrength;
+uniform vec2 uCanvas;
+// Pointer in plane UV (y up), how present its light is (0..1), the bottom
+// fade height in UV, one rim step in texture UV, and the rim colour.
+uniform vec2 uPointer;
+uniform float uLight;
+uniform float uFade;
+uniform vec2 uTexel;
+uniform vec3 uRimColor;
+varying vec2 vUv;
+varying vec2 vTextureCoord;
+${E}
+
+void main() {
+  // The fixed canvas sits above Experience. Clip to the same edge as the DOM.
+  if (gl_FragCoord.y < uBottom) discard;
+  vec3 flow = readFlow(uFlowTexture, gl_FragCoord.xy / uCanvas);
+  vec2 displacement = flow.xy * flow.z * uStrength;
+  vec2 uv = vTextureCoord - displacement;
+  vec2 split = displacement * 0.055;
+  // The texture is a cut-out with straight (not premultiplied) alpha.
+  vec4 col = texture2D(planeTexture, clamp(uv, 0.0, 1.0));
+  col.r = texture2D(planeTexture, clamp(uv - split, 0.0, 1.0)).r;
+  col.b = texture2D(planeTexture, clamp(uv + split, 0.0, 1.0)).b;
+  float a = col.a;
+
+  // Studio light on black: the lower body sinks into the dark, and the
+  // pointer, when near, lifts that shadow around itself.
+  vec2 toPointer = (uPointer - vUv) * vec2(0.83, 1.0);
+  float pool = uLight * (1.0 - smoothstep(0.0, 0.42, length(toPointer)));
+  float shade = mix(0.34, 1.0, smoothstep(0.0, 0.62, vUv.y));
+  shade = mix(shade, 1.0, 0.75 * pool);
+  vec3 rgb = col.rgb * shade;
+
+  // Rim light: silhouette edges that face the light catch the accent. The
+  // light sits up and to the left until the pointer takes over.
+  vec2 dir = mix(vec2(-0.55, 0.84), normalize(toPointer + vec2(0.0001)), uLight);
+  float behind = texture2D(planeTexture, clamp(uv + normalize(dir) * uTexel, 0.0, 1.0)).a;
+  float rim = clamp(a - behind, 0.0, 1.0) * smoothstep(0.08, 0.5, vUv.y);
+  rgb += uRimColor * rim * (0.22 + 0.5 * uLight);
+
+  float sheen = 0.020 + 0.005 * sin(1.3 * uTime + 6.0 * vUv.y);
+  rgb += (1.0 - rgb) * sheen * flow.z * length(flow.xy);
+
+  a *= smoothstep(0.0, max(uFade, 0.0001), vUv.y) * uAlpha;
+  gl_FragColor = vec4(rgb * a, a) * revealMask();
+}`;function I(a){let b=window.matchMedia("(prefers-reduced-motion: reduce)");return b.addEventListener("change",a),()=>b.removeEventListener("change",a)}let J=[166/255,206/255,1];function K({src:a,srcSet:c,sizes:e,alt:g,className:h,plain:j}){let[k,l]=(0,d.useState)(!1),m=(0,d.useSyncExternalStore)(I,i.d,()=>!0),p=(0,d.useRef)(null),q=(0,d.useRef)(null),{curtains:r,failed:s}=(0,o.X)();return(0,d.useEffect)(()=>{let a,b=p.current,c=q.current;if(j||m||s||!r||!b||!c)return;let d=!1;return b.querySelector("img").decode().then(()=>{var e,g,h,i;let j,k,m,p,q,s,t,u,B,C,E,I,K,L;d||(e=r,g=b,h=c,i=()=>l(!0),j=()=>{let a=(0,o.n)();return[window.innerWidth*a,window.innerHeight*a]},k={x:.5,y:.5,vx:0,vy:0,active:0,light:0,init:!1},m=g.closest("[data-fade]"),p=g.closest("header").parentElement,q=()=>parseFloat(getComputedStyle(g).getPropertyValue("--portrait-fade"))||0,s=new v.f(e,h,{sampler:"uFlowTexture",watchScroll:!1,vertexShader:D,fragmentShader:F,uniforms:{pointer:{name:"uPointer",type:"2f",value:[.5,.5]},velocity:{name:"uPointerVelocity",type:"2f",value:[0,0]},aspect:{name:"uAspect",type:"1f",value:1},radius:{name:"uRadius",type:"1f",value:.18},dissipation:{name:"uDissipation",type:"1f",value:.965},active:{name:"uActive",type:"1f",value:0},canvas:{name:"uCanvas",type:"2f",value:j()}}}),(0,A.y)(e,g),(t=new w.f(e,g,{vertexShader:G,fragmentShader:H,widthSegments:16,heightSegments:16,transparent:!0,watchScroll:!1,uniforms:{...(0,x.Q)(1),bottom:{name:"uBottom",type:"1f",value:0},alpha:{name:"uAlpha",type:"1f",value:1},time:{name:"uTime",type:"1f",value:0},strength:{name:"uStrength",type:"1f",value:.035},canvas:{name:"uCanvas",type:"2f",value:j()},pointer:{name:"uPointer",type:"2f",value:[.5,.5]},light:{name:"uLight",type:"1f",value:0},fade:{name:"uFade",type:"1f",value:q()},texel:{name:"uTexel",type:"2f",value:[.006,.005]},rim:{name:"uRimColor",type:"3f",value:J}}})).onAfterResize(()=>{t.uniforms.fade.value=q()}),u=t.createTexture({sampler:"uFlowTexture",fromTexture:s.getTexture()}),B=!1,C=!1,t.onAfterRender(()=>{B||C||(C=!0,i())}),E=!0,I=(0,f.f)(()=>{let a=n.k.progress>0||"creative"===n.k.front&&p.getBoundingClientRect().bottom>0;a!==E&&((E=a)?e.enableDrawing():(e.disableDrawing(),e.needRender()))},90),K=0,L=0,s.onRender(()=>{if(B||(K=p.getBoundingClientRect().bottom,s.visible=E&&K>0,!s.visible))return;let a=g.getBoundingClientRect(),b=(y.h.rawX-a.left)/a.width,c=1-(y.h.rawY-a.top)/a.height;k.init||(k.x=b,k.y=c,k.init=!0),k.vx=(0,z.h)(k.vx,b-k.x,.5),k.vy=(0,z.h)(k.vy,c-k.y,.5),k.x=b,k.y=c;let d=b>-.1&&b<1.1&&c>-.1&&c<1.1;k.active=(0,z.h)(k.active,+!!d,.2);let e=b>-.35&&b<1.35&&c>-.25&&c<1.25;if(k.light=(0,z.h)(k.light,e&&y.h.rawX+y.h.rawY>0?1:0,.06),d&&Math.hypot(k.vx,k.vy)>1e-4&&(L=120),0===L){s.visible=!1;return}L--,s.updatePosition();let f=s.uniforms;f.pointer.value=[b,c],f.velocity.value=[k.vx,k.vy],f.aspect.value=a.width/Math.max(1,a.height),f.active.value=k.active;let h=s.getTexture()._size;f.canvas.value=[h.width,h.height]}),t.onRender(()=>{if(t.visible=!B&&K>0&&u._uploaded&&t.textures[0]._uploaded&&(0,x.y)(t,(0,x.W)()),!t.visible)return;t.updatePosition();let a=t.uniforms;a.bottom.value=(window.innerHeight-K)*(0,o.n)(),a.alpha.value=Number(m?.style.opacity||1),a.time.value=performance.now()/1e3,a.canvas.value=j(),a.pointer.value=[k.x,k.y],a.light.value=k.light;let b=g.getBoundingClientRect();a.texel.value=[5/Math.max(1,b.width),5/Math.max(1,b.height)]}),a=()=>{B=!0,I(),e.enableDrawing();let a=()=>{t.remove(),s.remove(),e.planes.includes(s)&&e.renderer.removePlane(s)};u._uploaded?a():u.onSourceUploaded(()=>queueMicrotask(a))})},()=>{}),()=>{d=!0,a?.(),l(!1)}},[r,s,j,m]),(0,b.jsxs)("div",{className:`relative ${h??""}`,children:[(0,b.jsx)("div",{ref:q,className:"absolute inset-0","aria-hidden":"true"}),(0,b.jsx)("div",{ref:p,className:"absolute inset-0",children:(0,b.jsx)("img",{src:a,srcSet:c,sizes:e,alt:g,"data-sampler":"planeTexture",crossOrigin:"anonymous",decoding:"async",className:`h-full w-full object-cover ${k?"opacity-0":""}`})})]})}var L=a.i(44465),M=a.i(97456),N=a.i(38260);let O=`
+precision highp float;
+attribute vec3 aVertexPosition;
+uniform mat4 uMVMatrix;
+uniform mat4 uPMatrix;
+uniform vec4 uMotion;
+uniform float uPixel;
+varying vec3 vNormal;
+varying vec3 vPoint;
+varying vec2 vAngles;
+varying vec2 vFootprint;
+
+mat2 turn(float a) {
+  return mat2(cos(a),sin(a),-sin(a),cos(a));
+}
+
+vec3 surface(vec2 uv, float t) {
+  float a = uv.x, b = uv.y;
+  float ripple = sin(3.0*a+t);
+  float axis = 1.5*a + 0.58*sin(2.0*a-t) + t*0.47;
+  vec2 section = turn(axis) * (vec2(cos(b),sin(b))*vec2(0.336,0.173));
+  float radius = 0.56 + 0.097*ripple + section.x;
+  return vec3(radius*vec2(cos(a),sin(a)),section.y + 0.23*cos(3.0*a+t));
+}
+
+void main() {
+  float t = uMotion.x*0.32;
+  vec2 uv = (aVertexPosition.xy+1.0)*3.14159265;
+  // Half a turn seals the three half twists at the seam.
+  uv.y += 0.5*uv.x;
+  vec3 p = surface(uv,t);
+  vec3 du = surface(uv+vec2(0.004,0.0),t)-surface(uv-vec2(0.004,0.0),t);
+  vec3 dv = surface(uv+vec2(0.0,0.004),t)-surface(uv-vec2(0.0,0.004),t);
+  vec3 n = normalize(cross(du,dv));
+  mat2 pitch = turn(0.42+0.28*sin(t*0.84)+uMotion.z*0.92);
+  mat2 yaw = turn(-0.23+0.3*cos(t)+uMotion.y*0.94);
+  mat2 roll = turn(0.42+t*0.29+uMotion.w);
+  p.yz = pitch*p.yz;
+  n.yz = pitch*n.yz;
+  du.yz = pitch*du.yz;
+  dv.yz = pitch*dv.yz;
+  p.xz = yaw*p.xz;
+  n.xz = yaw*n.xz;
+  du.xz = yaw*du.xz;
+  dv.xz = yaw*dv.xz;
+  // Invert the projected tangents to estimate the angle spanned by one
+  // screen pixel. This works with GLSL ES 1.00 even without derivatives.
+  float area = max(0.0000005,abs(du.x*dv.y-du.y*dv.x));
+  vFootprint = 0.008*uPixel*vec2(length(dv.xy),length(du.xy))/area;
+  p.xy = roll*p.xy;
+  n.xy = roll*n.xy;
+  vPoint = p;
+  vNormal = n;
+  vAngles = uv;
+  // Use the host's screen-space projection with a local depth range.
+  gl_Position = uPMatrix*uMVMatrix*vec4(p.xy,0.0,1.0);
+  gl_Position.z = -0.8*p.z*gl_Position.w;
+}`,P=`
+${B.f}
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#endif
+varying vec3 vNormal;
+varying vec3 vPoint;
+varying vec2 vAngles;
+varying vec2 vFootprint;
+uniform float uLight;
+float band(float d, float width) {
+  float x = d/width;
+  return 1.0/(1.0+x*x);
+}
+void main() {
+  float m = revealMask();
+  if (m <= 0.0) discard;
+  vec3 n = normalize(vNormal);
+  vec3 r = reflect(normalize(vec3(vPoint.xy*0.18,-1.0)),n);
+  float facing = abs(n.z);
+  float edge = pow(1.0-facing,3.0);
+  float key = dot(r,vec3(0.32,0.87,0.37)) + 0.16*sin(r.x*4.0);
+  float bounce = dot(r,vec3(-0.83,0.43,-0.36));
+  vec3 col;
+  if (uLight < 0.5) {
+    vec3 ink = vec3(0.012,0.017,0.048);
+    vec3 blue = vec3(0.025,0.24,0.98);
+    vec3 pearl = vec3(0.83,0.94,1.0);
+    col = ink + blue*(0.17+0.78*band(key-0.37,0.22));
+    col += vec3(0.42,0.11,0.62)*band(key+0.61,0.35);
+    col += vec3(0.29,0.73,1.0)*band(key-0.21,0.105);
+    col += pearl*(band(key-0.14,0.054)+0.65*band(key-0.81,0.13));
+    col += vec3(1.0,0.62,0.76)*(0.77*band(bounce-0.74,0.105)+0.52*band(key+0.77,0.08));
+    col += pearl*0.53*edge;
+    col *= 0.68+0.36*smoothstep(-0.48,0.28,vPoint.z);
+  } else {
+    // A pen plot of the same surface on the software side.
+    vec2 frequency = vec2(66.0,16.0)/6.2831853;
+    vec2 line = abs(fract(vAngles*frequency+0.5)-0.5);
+    vec2 footprint = max(vFootprint*frequency,vec2(0.001));
+    vec2 ink = 1.0-smoothstep(vec2(0.0),1.05*footprint,line);
+    float grid = max(ink.x,ink.y);
+    float marker = smoothstep(0.42,0.48,cos(3.0*vAngles.x+vAngles.y*2.0));
+    vec3 paper = mix(vec3(0.988,0.957,0.87),vec3(0.38,0.96,0.47),marker);
+    col = mix(paper,vec3(0.03),max(grid,smoothstep(0.51,0.75,edge)));
+  }
+  gl_FragColor = vec4(clamp(col,0.0,1.0)*m,m);
+}`;function Q(a){a.uniforms.pixel.value=2/Math.max(1,a.htmlElement.clientWidth*(0,o.n)())}function R({light:a,motion:c}){let e=(0,d.useRef)(null),[f,g]=(0,d.useState)(!1),{failed:h}=(0,o.X)();return(0,A.s)(e,{widthSegments:168,heightSegments:64,vertexShader:O,fragmentShader:P,depthTest:!0,transparent:!0,watchScroll:!1,uniforms:{motion:{name:"uMotion",type:"4f",value:[0,0,0,0]},light:{name:"uLight",type:"1f",value:+a},pixel:{name:"uPixel",type:"1f",value:.003},...(0,x.Q)(1)},onReady:a=>{Q(a),g(!0)},onAfterResize:Q,onRender:b=>{let d=a===(-1===(0,x.W)());if(b.visible=(0,x.y)(b,d?1:-1),!b.visible)return;b.updatePosition();let e=c.pose.current;b.uniforms.motion.value=[e.time,e.x,e.y,e.angle],b.uniforms.light.value=+a}}),(0,b.jsx)("button",{className:l.default.sculpture,ref:e,type:"button","aria-label":"Rotate sculpture",onClick:a=>{let b=c.rotate(),d=a.currentTarget.querySelector("svg");d&&(d.style.transform=`rotate(${b}rad)`)},onPointerMove:a=>{let b=a.currentTarget.getBoundingClientRect();c.point((a.clientX-b.left)/b.width-.5,(a.clientY-b.top)/b.height-.5)},onPointerLeave:()=>c.point(0,0),children:(!f||h)&&(0,b.jsx)("svg",{viewBox:"0 0 400 400",fill:"none",stroke:"currentColor","aria-hidden":"true",children:Array.from({length:52},(a,c)=>(0,b.jsx)("ellipse",{cx:"215",cy:"199",rx:"164",ry:"77",transform:`rotate(${7*c} 200 200)`},c))})})}function S({words:a,index:c,onChange:d}){return(0,b.jsxs)("div",{className:l.default.topics,children:[(0,b.jsxs)("div",{children:[(0,b.jsx)("p",{className:l.default.label,children:"Currently exploring"}),(0,b.jsx)("p",{className:l.default.topic,"aria-live":"polite","aria-atomic":"true",children:(0,b.jsx)("span",{children:a[c]},a[c])})]}),(0,b.jsx)("button",{type:"button","aria-label":"Show another topic",onClick:()=>{d((c+1)%a.length)},children:(0,b.jsxs)("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"1.5","aria-hidden":"true",children:[(0,b.jsx)("path",{d:"M20 12a8 8 0 1 1-2.34-5.66",strokeLinecap:"round"}),(0,b.jsx)("path",{d:"M20 4v4.5h-4.5",strokeLinecap:"round",strokeLinejoin:"round"})]},c)})]})}function T({rows:a,playing:c,onChange:d,headingId:e}){return(0,b.jsxs)(b.Fragment,{children:[(0,b.jsxs)("div",{className:l.default.skillsHeading,children:[(0,b.jsxs)("h2",{id:e,children:["Skills ",(0,b.jsx)("em",{children:"& tools"})]}),(0,b.jsxs)("button",{type:"button",className:l.default.toggle,onClick:()=>d(!c),"aria-pressed":c,"aria-label":"Animate skills",children:[c?"Pause":"Play",(0,b.jsx)("svg",{viewBox:"0 0 16 16",width:"14",height:"14",fill:"currentColor","aria-hidden":"true",children:(0,b.jsx)("path",{d:c?"M3 2h3v12H3zM10 2h3v12h-3z":"M3 1 15 8 3 15z"})})]})]}),(0,b.jsxs)("div",{className:l.default.skills,"data-playing":c,children:[a.map(({group:a,items:c})=>(0,b.jsxs)("div",{className:l.default.skillRow,children:[(0,b.jsx)("h3",{children:a}),(0,b.jsx)("ul",{children:c.map(a=>(0,b.jsx)("li",{children:a},a))})]},a)),c&&(0,b.jsx)("div",{className:l.default.marquee,"aria-hidden":"true",children:a.map(({group:a,items:c})=>(0,b.jsx)("div",{style:{animationDuration:`${Math.max(32,.65*c.join(" ").length)}s`},children:[0,1].map(a=>(0,b.jsx)("div",{children:c.map(a=>(0,b.jsx)("span",{children:a},a))},a))},a))})]})]})}let U=[{label:"GitHub",href:e.D.socials.github},{label:"LinkedIn",href:e.D.socials.linkedin},{label:"LeetCode",href:e.D.socials.leetcode}];a.s(["AboutPage",0,function({hasPortrait:a}){let o,t=(0,d.useRef)(null),v=(0,k.x)(),w=(0,j.f)(a=>a.mode),{front:x,back:y,start:z,release:A,cancel:B,switchNow:C,status:D,color:E}=function(a){let b=(0,k.x)(),c=(0,j.f)(a=>a.hydrated),{start:g,release:h,cancel:i,switchNow:l,reset:m}=(0,p.f)({disabled:!c}),o=(0,d.useRef)(null),t=(0,d.useRef)(null),u=(0,d.useRef)(null);return(0,d.useLayoutEffect)(()=>{let c=o.current,d=t.current,f=n.k.pendingSwap;if(n.k.pendingSwap=!1,n.k.target="back",n.k.front=a,c.style.clipPath=c.style.visibility="",c.scrollTop=0,m(),r(d),document.documentElement.style.background=q[a],f){let f=s(d,c);b?.resize(),b?b.scrollTo(f,{immediate:!0,force:!0}):window.scrollTo(0,f),u.current&&(u.current.textContent=e.e[a])}},[b,a,m]),(0,d.useEffect)(()=>{let a=!1,b=(0,f.f)(()=>{if(!a&&!n.k.progress)return;a=n.k.progress>0;let b=t.current,c=o.current;c&&b&&(a&&(b.scrollTop=s(c,b)),r(b))},50);return()=>{b(),m()}},[m]),{start:g,release:h,cancel:i,switchNow:l,front:o,back:t,status:u,color:q["creative"===a?"useful":"creative"]}}(w),[F,G]=(0,d.useState)(0),[H,I]=(0,d.useState)(!1),J=(o=(0,d.useRef)({x:0,y:0,tx:0,ty:0,time:0,angle:0,target:0}),(0,d.useEffect)(()=>(0,f.f)((a,b)=>{let c=o.current,d=Math.min(.05,b/1e3),e=(0,i.d)(),f=1-Math.exp(-(5*d));c.time=e?0:c.time+d,c.x=e?0:c.x+(c.tx-c.x)*f,c.y=e?0:c.y+(c.ty-c.y)*f,c.angle+=(c.target-c.angle)*(e?1:1-Math.exp(-(3.4*d)))}),[]),{pose:o,rotate:()=>(o.current.target+=.68*Math.PI,o.current.target),point(a,b){o.current.tx=a,o.current.ty=b}});return(0,d.useLayoutEffect)(()=>{v?.scrollTo(0,{immediate:!0,force:!0}),window.scrollTo(0,0),v?.start()},[v]),(0,d.useLayoutEffect)(()=>{let a=j.f.getState();a.hydrate(),a.setStarted();let b=(0,g.p)("/about");if(!t.current||(0,i.d)())return;let d=c.f.timeline({paused:!0});t.current.querySelectorAll("header").forEach(a=>{d.fromTo(a.querySelectorAll("[data-enter]"),{y:(a,b)=>32*!b.hasAttribute("data-fade"),opacity:0},{y:0,opacity:1,duration:1.1,stagger:.08,ease:"power4.out",clearProps:"opacity,transform"},0)}),d.fromTo(t.current.querySelectorAll("[data-name-enter]"),{y:32,opacity:0},{y:0,opacity:1,duration:1.1,ease:"power4.out",clearProps:"opacity,transform"},.24);let e=!0;return Promise.resolve(b).then(()=>{e&&d.play()}),()=>{e=!1,d.revert()}},[]),(0,d.useLayoutEffect)(()=>{let a=t.current,b=x.current.querySelector(`.${l.default.heroViewport}`),c=a.querySelectorAll(`.${l.default.hero}, .${l.default.nameBand}`),d=a.querySelector(`.${l.default.heroShade}`),e=matchMedia("(prefers-reduced-motion: reduce)"),g=0,h=0,i=-1;function j(){let a=e.matches?0:Math.min(g,Math.max(0,(v?.scroll??window.scrollY)-h));if(i===a)return;i=a;let b=`translate3d(0,${.65*a}px,0)`;c.forEach(c=>{c.style.transform=a?b:""}),d.style.opacity=String(.18*a/g)}function k(){h=Math.max(0,(g=Math.max(1,b.offsetHeight))-innerHeight),i=-1,j()}k();let m=new ResizeObserver(k);m.observe(b);let n=(0,f.f)(j,20);return()=>{n(),m.disconnect()}},[x,v,w]),(0,b.jsxs)("main",{ref:t,"data-mode":w,children:[["creative","useful"].map(c=>{let d=c===w,f="useful"===c,g=a=>d?a:`preview-${a}`;return(0,b.jsx)("div",{ref:d?x:y,inert:!d,"aria-hidden":!d,className:d?void 0:l.default.preview,children:(0,b.jsxs)("div",{className:l.default.page,"data-mode":c,children:[(0,b.jsx)("div",{className:l.default.heroViewport,children:(0,b.jsxs)("header",{className:l.default.hero,children:[(0,b.jsxs)("nav",{id:g("overview"),tabIndex:-1,className:l.default.nav,"aria-label":"About navigation",children:[(0,b.jsxs)(h.TransitionLink,{href:"/",className:l.default.home,children:[(0,b.jsx)("span",{"aria-hidden":"true",children:"←"})," Home"]}),(0,b.jsx)(h.TransitionLink,{href:"/resume",children:"Résumé ↗"}),(0,b.jsx)("a",{className:l.default.contactLink,href:`mailto:${e.D.email}`,children:"Email me ↗"})]}),(0,b.jsx)("h1",{className:"sr-only",children:e.D.name}),(0,b.jsx)("div",{className:l.default.location,children:(0,b.jsxs)("div",{"data-enter":!0,children:[(0,b.jsxs)("span",{children:["Based in",(0,b.jsx)("br",{}),"India"]}),(0,b.jsxs)("svg",{"aria-hidden":"true",viewBox:"0 0 32 32",fill:"none",stroke:"currentColor",strokeWidth:"1.35",children:[(0,b.jsx)("circle",{cx:"16",cy:"16",r:"13"}),(0,b.jsx)("ellipse",{cx:"16",cy:"16",rx:"6",ry:"13"}),(0,b.jsx)("path",{d:"M3 16h26M5 9q11 4 22 0M5 23q11-4 22 0"})]})]})}),(0,b.jsx)("p",{className:l.default.kicker,children:(0,b.jsxs)("span",{"data-enter":!0,children:["About ",(0,b.jsx)("span",{"aria-hidden":"true",children:"/"})," ",e.e[c]]})}),(0,b.jsx)("div",{className:l.default.subject,"data-enter":!0,"data-fade":!0,children:a?(0,b.jsx)(K,{src:e.K.photo,srcSet:e.K.photoSet,sizes:"(max-width: 760px) 100vw, 78svh",alt:`Portrait of ${e.D.name}`,className:l.default.portrait,plain:f}):(0,b.jsx)(R,{light:f,motion:J})}),(0,b.jsxs)("div",{className:l.default.intro,children:[(0,b.jsx)("p",{"data-enter":!0,children:"I’m a final-year computer science student at SRM University AP. I work on the layer between a trained model and the GPU that serves it."}),(0,b.jsx)("div",{"data-enter":!0,children:(0,b.jsx)(S,{words:e.K.thinkingAbout,index:F,onChange:G})})]})]})}),(0,b.jsxs)("section",{tabIndex:-1,id:g("experience"),className:l.default.section,"aria-labelledby":g("experience-heading"),children:[(0,b.jsx)("h2",{id:g("experience-heading"),children:"Experience"}),(0,b.jsxs)("p",{className:l.default.work,children:["I’ve built every layer of an AI product, and the parts connect. I trained ",(0,b.jsx)(h.TransitionLink,{href:"/projects/crucible",children:"Crucible"}),", a language model, from scratch, and built ",(0,b.jsx)(h.TransitionLink,{href:"/projects/bellows",children:"Bellows"}),", the server that runs it."," ",(0,b.jsx)(h.TransitionLink,{href:"/projects/nexus",children:"Nexus"})," answers questions from documents and can search with ",(0,b.jsx)(h.TransitionLink,{href:"/projects/lodestone",children:"Lodestone"}),", my vector database. ",(0,b.jsx)(h.TransitionLink,{href:"/projects/ledger",children:"Ledger"})," scored real answers from Nexus. In ",(0,b.jsx)(h.TransitionLink,{href:"/projects/temper",children:"Temper"}),", I tested whether a coding model can learn from its own failures."]}),(0,b.jsx)(m,{entries:e.K.career})]}),(0,b.jsxs)("section",{tabIndex:-1,id:g("publications"),className:l.default.section,"aria-labelledby":g("publications-heading"),children:[(0,b.jsx)("h2",{id:g("publications-heading"),children:"Publications"}),(0,b.jsx)(m,{entries:e.K.publications})]}),(0,b.jsxs)("section",{tabIndex:-1,id:g("education"),className:l.default.section,"aria-labelledby":g("education-heading"),children:[(0,b.jsx)("h2",{id:g("education-heading"),children:"Education"}),(0,b.jsx)(m,{entries:e.K.education})]}),(0,b.jsx)("section",{tabIndex:-1,id:g("skills"),className:l.default.section,"aria-labelledby":g("skills-heading"),children:(0,b.jsx)(T,{rows:e.K.skills,playing:H,onChange:I,headingId:g("skills-heading")})}),(0,b.jsxs)("footer",{id:g("contact"),tabIndex:-1,className:l.default.footer,children:[(0,b.jsx)("p",{children:e.D.availability}),(0,b.jsxs)("a",{className:l.default.hello,href:`mailto:${e.D.email}`,children:["Say hello ",(0,b.jsx)("span",{"aria-hidden":"true",children:"↗"})]}),(0,b.jsxs)("div",{className:l.default.links,children:[(0,b.jsx)("a",{href:`mailto:${e.D.email}`,children:e.D.email}),U.map(a=>(0,b.jsxs)("a",{href:a.href,target:"_blank",rel:"noreferrer",children:[a.label," ↗"]},a.label)),(0,b.jsx)(h.TransitionLink,{href:"/",children:"Home"})]})]})]})},c)}),(0,b.jsx)(u,{front:x,mode:w,hasPortrait:a}),(0,b.jsx)(N.f,{color:E}),(0,b.jsxs)("div",{className:l.default.dock,children:[(0,b.jsx)(M.f,{mode:w,onHoldStart:z,onHoldEnd:A,onHoldCancel:B,onActivate:C}),(0,b.jsx)(L.f,{onSection:function(a){let b=document.getElementById(a);b&&(b.focus({preventScroll:!0}),v?v.scrollTo("overview"===a?0:b,{immediate:(0,i.d)()}):"overview"===a?window.scrollTo(0,0):b.scrollIntoView())},mode:w,onSwitch:C})]}),(0,b.jsx)("p",{ref:D,className:"sr-only","aria-live":"polite"})]})}],48695)},82439,a=>{a.v({arrow:"C4XOnG_arrow",contactLink:"C4XOnG_contactLink",cutout:"C4XOnG_cutout",date:"C4XOnG_date",detail:"C4XOnG_detail",dock:"C4XOnG_dock",entry:"C4XOnG_entry",fadeIn:"C4XOnG_fadeIn",footer:"C4XOnG_footer",hello:"C4XOnG_hello",hero:"C4XOnG_hero",heroShade:"C4XOnG_heroShade",heroViewport:"C4XOnG_heroViewport",home:"C4XOnG_home",intro:"C4XOnG_intro",kicker:"C4XOnG_kicker",label:"C4XOnG_label",links:"C4XOnG_links",location:"C4XOnG_location",marquee:"C4XOnG_marquee",nameBand:"C4XOnG_nameBand",nameLayer:"C4XOnG_nameLayer",nameTrack:"C4XOnG_nameTrack",nav:"C4XOnG_nav",page:"C4XOnG_page",place:"C4XOnG_place",portrait:"C4XOnG_portrait",position:"C4XOnG_position",preview:"C4XOnG_preview",revealTopic:"C4XOnG_revealTopic",rotateIcon:"C4XOnG_rotateIcon",run:"C4XOnG_run",sculpture:"C4XOnG_sculpture",section:"C4XOnG_section",skillRow:"C4XOnG_skillRow",skills:"C4XOnG_skills",skillsHeading:"C4XOnG_skillsHeading",subject:"C4XOnG_subject",toggle:"C4XOnG_toggle",topic:"C4XOnG_topic",topics:"C4XOnG_topics",work:"C4XOnG_work"})}]);

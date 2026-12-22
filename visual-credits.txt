@@ -1,0 +1,15 @@
+Creative home page · Visual credits
+
+The interactive light field adapts Ether by nimitz (@stormoid), 2014.
+https://www.shadertoy.com/view/MsjSW3
+
+The camera, lighting, press interaction and project gallery are based on
+Alexis Séjourné’s portfolio.
+https://alexissejourne.fr/
+
+This version adapts the volume rendering for different viewport sizes,
+uses elapsed time for motion and integrates the portfolio switch mask.
+
+The Ether shader adaptation is licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-nc-sa/3.0/

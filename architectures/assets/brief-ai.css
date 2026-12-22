@@ -1,0 +1,21 @@
+/* Short page first: the technical sections open on request. */
+.built { margin: 0; border-top: 1px solid var(--line); }
+.built > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px 32px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.built dt { font-family: var(--serif); font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; }
+.built dd { margin: 0; color: var(--mute); max-width: 56ch; }
+.tools { color: var(--mute); margin: 22px 0 0; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.flow li { padding: 22px 28px 0 0; color: var(--mute); }
+.flow b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.4vw, 48px); line-height: 1; color: var(--paper); margin-bottom: 12px; }
+.more > details { border-top: 1px solid var(--line); }
+.more > details:last-child { border-bottom: 1px solid var(--line); }
+.more > details > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 20px; padding: 24px var(--gutter); }
+.more > details > summary::-webkit-details-marker { display: none; }
+.more > details > summary h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.05; margin: 0; }
+.more > details > summary .plus { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: transform 0.4s var(--ease), background 0.3s, color 0.3s; }
+.more > details > summary:hover .plus { border-color: var(--paper); }
+.more > details[open] > summary .plus { transform: rotate(45deg); background: var(--paper); color: var(--ink); }
+.more > details > .section, .more > details > .wrap { padding-top: 24px; padding-bottom: 64px; }
+.more .boot { padding-top: 0; }
+@media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .built > div { grid-template-columns: minmax(0, 1fr); } }

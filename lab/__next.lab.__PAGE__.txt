@@ -1,0 +1,33 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1oyrul_afd568.js"
+3:"/_next/static/chunks/33wihdf0dcea8.js"
+4:"/_next/static/chunks/2da_ij3oooqoz.js"
+5:I[1801,["$2","$3","$4"],"Providers"]
+6:I[39756,["$2","$3","$4"],"default"]
+7:I[37457,["$2","$3","$4"],"default"]
+8:"/_next/static/chunks/2-ue40fbvxqhl.js"
+9:I[22016,["$2","$3","$4","$8"],""]
+10:"/_next/static/chunks/0_q43spv4b4th.js"
+11:I[51485,["$2","$3","$4","$10"],"BendCarousel"]
+12:I[97367,["$2","$3","$4"],"OutletBoundary"]
+13:"$Sreact.suspense"
+16:"ViewportBoundary"
+17:I[97367,["$2","$3","$4"],"$16"]
+18:"MetadataBoundary"
+19:I[97367,["$2","$3","$4"],"$18"]
+1a:I[27201,["$2","$3","$4"],"IconMark"]
+:HL["/_next/static/chunks/0gg8ioak1dg-b.css","style"]
+b:X
+e:X
+e:C
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"flex min-h-screen flex-col justify-center gap-8 py-16","children":[["$","h1",null,{"className":"px-4 text-xl md:px-10 md:text-6xl","children":["WebGL ",["$","span",null,{"className":"font-serif italic","children":"lab"}]]}],["$","$L11",null,{}],["$","p",null,{"className":"px-4 text-sm text-white/60 md:px-10","children":"Scroll the wheel: the planes loop forever and bend with speed."}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/0_q43spv4b4th.js","async":true}]],["$","$L12",null,{"children":["$","$13",null,{"name":"Next.MetadataOutlet","children":"$@14"}]}]]}],"p":"$@15","v":null,"s":"$b"}}]]
+c:[["children",{"s":"lab","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1oyrul_afd568.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/33wihdf0dcea8.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/2da_ij3oooqoz.js","async":true}]],["$","html",null,{"lang":"en","className":"xktYVG_variable -WjKUq_variable antialiased","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[["$","main",null,{"className":"grid min-h-svh place-content-center gap-6 bg-ink px-6 text-center text-white","children":[["$","p",null,{"className":"text-sm text-white/70","children":["Hashith Alakunta"," ",["$","span",null,{"aria-hidden":"true","children":"/"}]," 404"]}],["$","h1",null,{"className":"font-serif text-[clamp(3rem,8vw,7rem)] leading-none tracking-tight","children":["Page ",["$","span",null,{"className":"italic","children":"not found"}]]}],["$","nav",null,{"aria-label":"Portfolio","className":"flex flex-wrap justify-center gap-3 text-sm","children":[["$","$L9",null,{"href":"/","className":"rounded-full bg-cream px-6 py-3 text-ink hover:bg-highlight","children":"← Home"}],["$","$L9",null,{"href":"/about","className":"rounded-full border border-white/35 px-6 py-3 hover:border-white","children":"About me"}]]}]]}],[]]}]}]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L17",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$13",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"WebGL lab"}],["$","meta","1",{"name":"description","content":"Hashith Alakunta’s AI engineering and software projects, from language model training and GPU inference to retrieval systems and developer tools."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.207h6ixzpxgd_.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1a","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1b","v":null,"s":"$b"}},"u":"$@1c","b":"664oBVVsEhLXXmmPSRJtg"}
+14:null
+b:300
+1c:true
+b:C
+d:"$undefined"
+a:"$undefined"
+1b:"$undefined"
+15:"$undefined"

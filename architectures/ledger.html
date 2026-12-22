@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger: agent failures turned into regression tests</title>
+<meta name="description" content="Ledger is a self-hosted service that scores an AI agent's traces, sends low scores to a human review queue, and gates CI on the cases a person approved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/swe.css">
+<style>
+  .art:hover .lift-up { transform: translateY(-16px); }
+  .art:hover .lift-down { transform: translateY(16px); }
+  .case {
+    border: 1.5px solid var(--ink); border-radius: 12px; background: var(--card);
+    padding: 12px 14px; margin-bottom: 10px; box-shadow: 3px 3px 0 var(--ink);
+    animation: logIn 0.4s var(--ease);
+  }
+  .case header { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
+  .case header span { font-weight: 400; color: var(--dim); font-size: 12px; }
+  .case .why { font-size: 13px; color: var(--mute); margin: 6px 0 8px; }
+  .case .why b { color: var(--ink); font-weight: 600; background: var(--coral); padding: 0 4px; border-radius: 3px; }
+  .case label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+  .case textarea {
+    width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--paper);
+    border: 1.5px solid var(--ink); border-radius: 8px; padding: 7px 9px; resize: vertical; min-height: 40px;
+  }
+  .case .actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .case .err { font-size: 12px; color: #b3261e; }
+  .cases { max-height: 330px; overflow: auto; padding-right: 4px; }
+  .gate-btns { display: grid; gap: 8px; }
+  .gate-btns .btn { text-align: left; border-radius: 12px; }
+  .result { margin-top: 14px; border: 1.5px solid var(--ink); border-radius: 12px; padding: 12px 14px; background: var(--card); font-size: 14px; }
+  .result.pass { background: #d9fbdf; }
+  .result.fail { background: #ffd9d6; }
+  .result.err { background: #fff0c2; }
+  .result h5 { margin: 0 0 6px; font-size: 15px; }
+  .result code { font-family: var(--mono); font-size: 12.5px; }
+  .grid-runs { display: grid; grid-template-columns: auto repeat(3, 22px); gap: 4px 6px; align-items: center; margin-top: 8px; font-size: 13px; }
+  .grid-runs i { width: 22px; height: 18px; border-radius: 4px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-style: normal; font-size: 11px; background: var(--paper); }
+  .grid-runs i.ok { background: var(--green); }
+  .grid-runs i.no { background: var(--red); }
+  .pod { transition: fill 0.4s; }
+  .ci-job .box { filter: none; }
+</style>
+<link rel="stylesheet" href="assets/brief.css">
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="topbar" aria-label="Page">
+    <a class="brand" href="#">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="4"><path d="M12 0v24"/><path d="M12 0v24" transform="rotate(45 12 12)"/><path d="M12 0v24" transform="rotate(90 12 12)"/><path d="M12 0v24" transform="rotate(135 12 12)"/></g></svg>
+      Hashith Alakunta
+    </a>
+    <nav aria-label="Sections">
+      
+      
+      
+      <a href="lodestone.html">Next: Lodestone</a>
+    </nav>
+  </nav>
+
+  <!-- 1 · Hook -->
+  <header class="hook">
+    <div>
+      
+      <h1><span class="marker"><span>Ledger</span></span></h1>
+      <p class="what">When an AI agent fails, Ledger turns that failure into a test.</p>
+      <p class="problem">It scores what the agent did, asks a person to approve the failures worth keeping, then re-runs them on every code change and blocks the merge if one comes back.</p>
+    </div>
+    <div class="art" aria-hidden="true" style="background:#61f579">
+      <svg viewBox="0 0 400 300" fill="none" stroke="#10100e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M200 20V290 M78 80V220 M322 80V220" stroke-dasharray="4 5" stroke-width="1.4" />
+        <g transform="translate(200 194)"><g class="lift lift-down">
+          <path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#fcf4de" d="M-125 0 0-65 125 0 0 65Z" />
+          <g transform="matrix(1 .52 -1 .52 0 0)"><path d="M-44 -40h88M-44 -20h68M-44 0h88M-44 20h68M-44 40h88" stroke-width="4" /></g>
+        </g></g>
+        <g transform="translate(200 140)"><g class="lift">
+          <path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#61f579" d="M-125 0 0-65 125 0 0 65Z" />
+          <g transform="matrix(1 .52 -1 .52 0 0)"><path d="M-44 -40h88M-44 -20h68M-44 0h88M-44 20h68M-44 40h88" stroke-width="4" /></g>
+        </g></g>
+        <g transform="translate(200 86)"><g class="lift lift-up">
+          <path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#fcf4de" d="M-125 0 0-65 125 0 0 65Z" />
+          <g transform="matrix(1 .52 -1 .52 0 0)" fill="#10100e"><circle r="32" /><path transform="rotate(-45)" fill="none" stroke="#61f579" stroke-width="6" d="m-15 0 10 14 20-28" /></g>
+        </g></g>
+      </svg>
+    </div>
+  </header>
+
+  <!-- 2 · Key numbers -->
+  <section class="numbers" aria-label="Key results">
+    <div class="number">
+      
+      <div class="figure">209</div>
+      <p><strong>Questions answered and recorded</strong> in a scripted run of my Nexus app. The target was 200.</p>
+      <svg id="n-l2" aria-hidden="true"></svg>
+    </div>
+    <div class="number">
+      
+      <div class="figure">0</div>
+      <p><strong>Agent turns lost or scored twice</strong> in 100 worker-crash tests covering 2,000 turns.</p>
+      <svg id="n-l7" aria-hidden="true"></svg>
+    </div>
+    <div class="number">
+      
+      <div class="figure">5<small>of 5</small></div>
+      <p><strong>Planted bugs caught</strong> when it can store the conversation. In its default private mode, it caught 1 of 5.</p>
+      <svg id="n-l5" aria-hidden="true"></svg>
+    </div>
+  </section>
+</div>
+
+<!-- 3 · Architecture -->
+
+
+<!-- 4 · Stack -->
+
+
+<!-- 5 · Decisions -->
+
+
+<!-- 6 · Limits -->
+
+
+<!-- 7 · Links -->
+<section class="section wrap" aria-labelledby="built">
+  <div class="section-head"><h2 id="built">What I built</h2></div>
+  <dl class="built">
+    <div><dt>A review queue</dt><dd>Low scores become suggested tests. A person must write what the agent should have done before one is added.</dd></div>
+    <div><dt>A gate for pull requests</dt><dd>A GitHub Action runs the approved tests again and stops the merge if the agent has got worse.</dd></div>
+    <div><dt>A job queue that survives crashes</dt><dd>Workers take jobs from PostgreSQL. If one dies, its job goes back in line and is still scored only once.</dd></div>
+  </dl>
+  <p class="tools">Python, FastAPI, PostgreSQL, React, TypeScript, OpenTelemetry, Docker, Kubernetes, Helm, Terraform, Argo CD, GitHub Actions</p>
+</section>
+
+<section class="section wrap" aria-labelledby="flow">
+  <div class="section-head"><h2 id="flow">How it works</h2></div>
+  <ol class="flow"><li><b>Record</b>The agent's steps are sent to Ledger.</li><li><b>Score</b>Rules and a language model rate each step, with a reason.</li><li><b>Approve</b>A person decides which failures become tests.</li><li><b>Block</b>The tests run on every change to the agent.</li></ol>
+</section>
+
+<section class="section more" aria-label="Technical details">
+  <details id="more-try"><summary><h3>Try the full loop</h3><span class="plus">+</span></summary>
+<section class="section" aria-labelledby="arch-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="arch-title">Try it</h2>
+      <p>You're the reviewer. Send agent turns, approve the failures worth keeping, then open a pull request and watch the gate decide. Click any part for details.</p>
+    </div>
+  </div>
+
+  <div class="explorer">
+    <div class="stage-col">
+      <div class="controls" role="group" aria-label="Controls">
+        <div class="control-group"><span id="lbl-view">Show</span>
+          <div class="seg" data-setting="view" aria-labelledby="lbl-view">
+            <button type="button" data-value="service" aria-pressed="true">The service</button>
+            <button type="button" data-value="deploy">How it ships</button>
+          </div>
+        </div>
+        <div class="control-group svc-only">
+          <button type="button" class="btn solid" id="btn-good">Send a good turn</button>
+          <button type="button" class="btn solid" id="btn-bad">Send a failing turn</button>
+          <button type="button" class="btn" id="btn-dup">Retry the last request</button>
+          <button type="button" class="btn" id="btn-flood">Flood the API</button>
+          <button type="button" class="btn danger" id="btn-kill">Kill a worker</button>
+        </div>
+        <div class="control-group dep-only" hidden>
+          <button type="button" class="btn solid" id="btn-push-ok">Push a commit that passes CI</button>
+          <button type="button" class="btn danger" id="btn-push-bad">Push a commit that fails CI</button>
+        </div>
+      </div>
+
+      <p class="stage-hint">Swipe sideways to see the whole diagram.</p>
+      <div class="stage-scroll">
+        <svg id="stage" class="stage" viewBox="0 0 1200 530" role="group" aria-label="Ledger architecture">
+          <defs>
+            <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 z" fill="#10100e" />
+            </marker>
+          </defs>
+
+          <!-- ── Service view ── -->
+          <g id="view-service">
+            <g>
+              <path class="edge" d="M176 110 H220" marker-end="url(#arrow)" />
+              <path class="edge" d="M396 110 H442" marker-end="url(#arrow)" />
+              <path class="edge" d="M748 110 H796" marker-end="url(#arrow)" />
+              <path class="edge" d="M958 110 H1006" marker-end="url(#arrow)" />
+              <path class="edge dash" d="M1010 316 H750" marker-end="url(#arrow)" />
+              <path class="edge" d="M1094 332 V376" marker-end="url(#arrow)" />
+              <path class="edge" d="M798 440 H766" marker-end="url(#arrow)" />
+              <path class="edge" d="M518 440 H486" marker-end="url(#arrow)" />
+              <path class="edge" d="M268 440 H230" marker-end="url(#arrow)" />
+              <path class="edge dash" d="M100 378 V164" marker-end="url(#arrow)" />
+              <text class="t-small" x="772" y="100" text-anchor="middle">jobs</text>
+              <text class="t-small" x="880" y="308" text-anchor="middle">scores, rationale</text>
+              <text class="t-small" x="1102" y="358">candidates</text>
+              <text class="t-small" x="782" y="370" text-anchor="middle">promote</text>
+              <text class="t-small" x="502" y="370" text-anchor="middle">re-run</text>
+              <text class="t-small" x="110" y="276">next agent version</text>
+            </g>
+
+            <g class="node" data-node="agent">
+              <rect class="box" x="24" y="60" width="152" height="102" rx="12" />
+              <text class="t-title" x="40" y="88">Agent</text>
+              <text class="t-sub" x="40" y="106">Traced with @trace</text>
+              <text class="t-small" x="40" y="140" id="t-agent">Idle</text>
+            </g>
+
+            <g class="node" data-node="api">
+              <rect class="box" x="222" y="60" width="174" height="102" rx="12" />
+              <text class="t-title" x="238" y="88">Ingest API</text>
+              <text class="t-sub t-mono" x="238" y="106">POST /v1/traces</text>
+              <text class="t-small" x="238" y="140" id="t-api">Idempotent on turn_id</text>
+            </g>
+
+            <g class="node" data-node="pg">
+              <rect class="box" x="444" y="30" width="304" height="290" rx="14" />
+              <text class="t-title" x="460" y="58">Postgres</text>
+              <text class="t-sub" x="460" y="76">The store and the queue</text>
+              <g id="l-tables"></g>
+            </g>
+
+            <g class="node" data-node="workers">
+              <rect class="box" x="798" y="30" width="160" height="160" rx="12" />
+              <text class="t-title" x="814" y="58">Workers</text>
+              <text class="t-sub t-mono" x="814" y="76">SKIP LOCKED</text>
+              <g id="l-workers"></g>
+            </g>
+
+            <g class="node" data-node="scorers">
+              <rect class="box" x="1008" y="30" width="172" height="300" rx="12" />
+              <text class="t-title" x="1024" y="58">Scorers</text>
+              <text class="t-sub" x="1024" y="76">Value, reason, confidence</text>
+              <g id="l-scorers"></g>
+            </g>
+
+            <g class="node" data-node="review">
+              <rect class="box" x="800" y="378" width="380" height="124" rx="12" />
+              <text class="t-title" x="816" y="404">Review queue</text>
+              <text class="t-sub" x="816" y="422" id="t-review">A person approves every case</text>
+              <g id="l-review"></g>
+            </g>
+
+            <g class="node" data-node="suite">
+              <rect class="box" x="520" y="378" width="244" height="124" rx="12" />
+              <text class="t-title" x="536" y="404">Regression suite</text>
+              <text class="t-sub" x="536" y="422" id="t-suite">No promoted cases yet</text>
+              <g id="l-suite"></g>
+            </g>
+
+            <g class="node" data-node="gate">
+              <rect class="box" x="270" y="378" width="214" height="124" rx="12" />
+              <text class="t-title" x="286" y="404">CI gate</text>
+              <text class="t-sub t-mono" x="286" y="422">ledger run, k = 3</text>
+              <text class="t-title" x="286" y="476" id="t-exit" style="font-size:26px;font-weight:500">exit –</text>
+            </g>
+
+            <g class="node" data-node="pr">
+              <rect class="box" x="24" y="378" width="204" height="124" rx="12" />
+              <text class="t-title" x="40" y="404">Pull request</text>
+              <text class="t-sub" x="40" y="422">Required check</text>
+              <rect id="pr-pill" x="40" y="446" width="170" height="34" rx="17" fill="#fcf4de" stroke="#10100e" stroke-width="1.5" />
+              <text id="pr-text" class="t-sub" x="125" y="468" text-anchor="middle" style="fill:#10100e">Waiting</text>
+            </g>
+          </g>
+
+          <!-- ── Deployment view ── -->
+          <g id="view-deploy" style="display:none">
+            <g>
+              <path class="edge" d="M176 110 H212" marker-end="url(#arrow)" />
+              <path class="edge" d="M434 110 H470" marker-end="url(#arrow)" />
+              <path class="edge" d="M640 110 H676" marker-end="url(#arrow)" />
+              <path class="edge" d="M846 110 H882" marker-end="url(#arrow)" />
+              <path class="edge dash" d="M170 380 V358 H1030 V340" marker-end="url(#arrow)" />
+              <path class="edge dash" d="M460 358 V376" marker-end="url(#arrow)" />
+              <path class="edge dash" d="M679 358 V376" marker-end="url(#arrow)" />
+              <path class="edge" d="M760 435 H796" marker-end="url(#arrow)" />
+              <text class="t-small" x="186" y="350">Terraform creates the cluster. The pods send traces and metrics back down.</text>
+            </g>
+
+            <g class="node" data-node="git">
+              <rect class="box" x="24" y="60" width="152" height="102" rx="12" />
+              <text class="t-title" x="40" y="88">Commit</text>
+              <text class="t-sub" x="40" y="106">to deploy/layer</text>
+              <text class="t-mono t-small" x="40" y="140" id="t-sha">c7f6945</text>
+            </g>
+
+            <g class="node" data-node="ci">
+              <rect class="box" x="214" y="30" width="220" height="200" rx="12" />
+              <text class="t-title" x="230" y="58">GitHub Actions CI</text>
+              <text class="t-sub" x="230" y="76">Every job must pass</text>
+              <g id="l-ci"></g>
+            </g>
+
+            <g class="node" data-node="registry">
+              <rect class="box" x="472" y="60" width="168" height="102" rx="12" />
+              <text class="t-title" x="488" y="88">Image registry</text>
+              <text class="t-sub" x="488" y="106">ghcr.io/…/ledger</text>
+              <text class="t-small" x="488" y="124">Only if CI passed</text>
+              <text class="t-mono t-small" x="488" y="140" id="t-image">:c7f6945</text>
+            </g>
+
+            <g class="node" data-node="argocd">
+              <rect class="box" x="678" y="60" width="168" height="102" rx="12" />
+              <text class="t-title" x="694" y="88">Argo CD</text>
+              <text class="t-sub" x="694" y="106">GitOps sync</text>
+              <text class="t-small" x="694" y="124">image.tag = commit SHA</text>
+              <text class="t-small" x="694" y="140" id="t-argo">Synced c7f6945</text>
+            </g>
+
+            <g class="node" data-node="cluster">
+              <rect class="box" x="884" y="30" width="296" height="306" rx="14" />
+              <text class="t-title" x="900" y="58">Kubernetes (kind)</text>
+              <text class="t-sub" x="900" y="76">Namespace ledger, Helm chart</text>
+              <g id="l-pods"></g>
+            </g>
+
+            <g class="node" data-node="terraform">
+              <rect class="box" x="24" y="380" width="292" height="110" rx="12" />
+              <text class="t-title" x="40" y="408">Terraform</text>
+              <text class="t-sub" x="40" y="426">kind cluster, Argo CD, monitoring</text>
+              <text class="t-small" x="40" y="462">Applied in stages, memory checked after each</text>
+            </g>
+
+            <g class="node" data-node="otel">
+              <rect class="box" x="360" y="380" width="200" height="110" rx="12" />
+              <text class="t-title" x="376" y="408">OTel Collector</text>
+              <text class="t-sub" x="376" y="426">Traces from API and worker</text>
+            </g>
+
+            <g class="node" data-node="prom">
+              <rect class="box" x="598" y="380" width="162" height="110" rx="12" />
+              <text class="t-title" x="614" y="408">Prometheus</text>
+              <text class="t-sub" x="614" y="426">Scrapes the pods</text>
+              <g id="l-scrape"></g>
+            </g>
+
+            <g class="node" data-node="grafana">
+              <rect class="box" x="800" y="380" width="380" height="110" rx="12" />
+              <text class="t-title" x="816" y="408">Grafana</text>
+              <text class="t-sub" x="816" y="426">"Ledger operational" dashboard</text>
+              <path id="graf-line" fill="none" stroke="#10100e" stroke-width="2" d="" />
+            </g>
+          </g>
+
+          <g id="l-fx"></g>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <div class="stats" id="svc-stats">
+          <span>Turns stored<b id="s-turns">0</b></span>
+          <span>Duplicates refused<b id="s-dups">0</b></span>
+          <span>429s sent<b id="s-429">0</b></span>
+          <span>Lost<b id="s-lost" class="good">0</b></span>
+          <span>Scored twice<b id="s-double" class="good">0</b></span>
+        </div>
+        <div class="legend" id="foot-note">A simulation of Ledger's real rules; numbers on the page are measured.</div>
+      </div>
+
+      <div class="panels svc-only">
+        <div class="panel">
+          <h4>Review queue <span id="rq-count" style="font-weight:400;color:var(--dim)"></span></h4>
+          <p>Low scores land here. Write what the agent should have done, then promote it into the suite, or discard it.</p>
+          <div class="cases" id="cases"><div class="empty">Nothing to review yet. Send a failing turn.</div></div>
+        </div>
+        <div class="panel">
+          <h4>Open a pull request</h4>
+          <p>The gate re-runs the agent on every promoted case, three times each.</p>
+          <div class="gate-btns">
+            <button type="button" class="btn" data-pr="none">Change the prompt wording only</button>
+            <button type="button" class="btn" data-pr="loop">Introduce a search loop</button>
+            <button type="button" class="btn" data-pr="tool">Skip the order-lookup tool</button>
+            <button type="button" class="btn" data-pr="judge">Run it while the judge API is down</button>
+          </div>
+          <div id="gate-result"></div>
+        </div>
+      </div>
+
+      <ol class="log" id="log" aria-label="What just happened" aria-live="polite"></ol>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-live="polite"></aside>
+  </div>
+</section>
+  </details>
+  <details id="more-why"><summary><h3>Why it's built this way</h3><span class="plus">+</span></summary>
+<section class="section wrap" aria-labelledby="dec-title">
+  <div class="section-head">
+    <h2 id="dec-title">Why it's built this way</h2>
+    <p>Three choices an interviewer will push on, with what each one cost.</p>
+  </div>
+  <div class="decisions">
+    <details class="decision">
+      <summary><span class="num">01</span><h3>Why is the queue a Postgres table, not Redis or Kafka?</h3><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="body">
+        <div><h5>Chose</h5><p>A <strong>jobs table</strong> claimed with FOR UPDATE SKIP LOCKED, with leases, fencing tokens, capped retries and a dead-letter state.</p></div>
+        <div><h5>Instead of</h5><p>Redis with Celery, or Kafka.</p></div>
+        <div><h5>Because, and the cost</h5><p>Scores, cases and the job's completion commit in <strong>one transaction</strong>, so a job can't finish without its scores. One system to run and back up. The cost: one database sets the ceiling. Scoring drained 70 jobs/s here, which is plenty at this scale and unproven beyond it.</p></div>
+      </div>
+    </details>
+    <details class="decision">
+      <summary><span class="num">02</span><h3>Why must a person approve every test?</h3><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="body">
+        <div><h5>Chose</h5><p>Low scores become <strong>candidates</strong>. Promotion needs a written expected behaviour and a reason, and is audited.</p></div>
+        <div><h5>Instead of</h5><p>Promoting every low score automatically by rule.</p></div>
+        <div><h5>Because, and the cost</h5><p>The judge is noisy: <strong>σ 0.130</strong> on task completion across real Nexus turns. Auto-promotion would put false failures into CI and teach the team to ignore the gate. The cost: the suite grows only as fast as someone reviews.</p></div>
+      </div>
+    </details>
+    <details class="decision">
+      <summary><span class="num">03</span><h3>Why store only metadata by default?</h3><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="body">
+        <div><h5>Chose</h5><p>Keep tool names, errors and durations. Questions and answers are stored only when a project opts in.</p></div>
+        <div><h5>Instead of</h5><p>Storing every prompt and response.</p></div>
+        <div><h5>Because, and the cost</h5><p>Traces can carry user data, and Ledger has no deletion or retention policy yet. The cost was measured, not guessed: with metadata only, the gate caught <strong>1 of 5</strong> injected regressions instead of 5 of 5.</p></div>
+      </div>
+    </details>
+  </div>
+</section>
+  </details>
+  <details id="more-limits"><summary><h3>What it hasn't proved</h3><span class="plus">+</span></summary>
+<section class="section wrap" aria-labelledby="lim-title">
+  <div class="section-head">
+    <h2 id="lim-title">What it doesn't do</h2>
+    <p>Each one is in the repository's results ledger, with the threshold it missed.</p>
+  </div>
+  <div class="limits">
+    <div class="limit">
+      <span class="tag">Not measured</span>
+      <h3>No proof the judge agrees with people</h3>
+      <p>The judge's noise is published. Its validity isn't: three labelling passes didn't yield a usable agreement number, so none is claimed.</p>
+    </div>
+    <div class="limit">
+      <span class="tag">Synthetic</span>
+      <h3>The gate is proven on planted regressions</h3>
+      <p>5 of 5 used a deterministic agent and judge built from the same failure kinds. A flaky, real agent in CI is unmeasured, and no production traffic is in any number.</p>
+    </div>
+    <div class="limit">
+      <span class="tag">Kill threshold fired</span>
+      <h3>Grouping similar failures didn't work</h3>
+      <p>Both ways of folding duplicate failures into one case reached 49% precision against a 70% bar. Folding is off, and Ledger makes no deduplication claim.</p>
+    </div>
+  </div>
+</section>
+  </details>
+</section>
+
+<section class="section wrap" aria-label="Links">
+  <div class="links">
+    <a href="https://github.com/hashithhh/ledger">Code on GitHub <span class="go" aria-hidden="true">↗</span></a>
+    <a href="https://github.com/hashithhh/ledger/blob/main/docs/results-ledger.md">Every measurement, pass or fail <span class="go" aria-hidden="true">↗</span></a>
+    <a href="lodestone.html">Next project: Lodestone <span class="go" aria-hidden="true">→</span></a>
+  </div>
+  <footer class="foot">
+    <p>Numbers come from the repository's results ledger, each with a target and kill threshold registered before it ran. Datasets are synthetic or a scripted Nexus workload; none are production traffic.</p>
+    <p>The diagram is a simulation of Ledger's real rules (idempotent ingest, a capped queue with 429s, leases with fencing, human promotion, exit codes 0, 1 and 2). Its timing is illustrative.</p>
+  </footer>
+</section>
+
+<script src="assets/arch.js"></script>
+<script>
+(function () {
+  "use strict";
+  const { svg, Explorer, whenVisible, reducedMotion } = Arch;
+  const $ = (s) => document.querySelector(s);
+  const INK = "#10100e", PAPER = "#fcf4de", GREEN = "#61f579", CORAL = "#ff976b", RED = "#ff5a4f", VIOLET = "#b5a7fc";
+
+  /* ── Key-number visuals ── */
+  (function () {
+    const a = $("#n-l2"); a.setAttribute("viewBox", "0 0 280 36");
+    svg("rect", { x: 0, y: 6, width: 280, height: 14, rx: 7, fill: PAPER, stroke: INK, "stroke-width": 1.5 }, a);
+    svg("rect", { x: 0, y: 6, width: 280 * 209 / 220, height: 14, rx: 7, fill: GREEN, stroke: INK, "stroke-width": 1.5 }, a);
+    svg("line", { x1: 280 * 200 / 220, x2: 280 * 200 / 220, y1: 0, y2: 26, stroke: INK, "stroke-width": 2 }, a);
+    svg("text", { x: 280 * 200 / 220, y: 36, "text-anchor": "middle", "font-size": 11, fill: INK }, a).textContent = "target 200";
+    const b = $("#n-l7"); b.setAttribute("viewBox", "0 0 280 36");
+    for (let i = 0; i < 100; i++) svg("rect", { x: (i % 50) * 5.6, y: i < 50 ? 4 : 18, width: 3.6, height: 11, rx: 1, fill: GREEN, stroke: INK, "stroke-width": 0.6 }, b);
+    const c = $("#n-l5"); c.setAttribute("viewBox", "0 0 280 36");
+    for (let i = 0; i < 5; i++) {
+      svg("rect", { x: i * 22, y: 2, width: 17, height: 14, rx: 3, fill: GREEN, stroke: INK, "stroke-width": 1.5 }, c);
+      svg("rect", { x: i * 22, y: 20, width: 17, height: 14, rx: 3, fill: i === 0 ? GREEN : PAPER, stroke: INK, "stroke-width": 1.5 }, c);
+    }
+    svg("text", { x: 118, y: 13, "font-size": 11, fill: INK }, c).textContent = "content stored";
+    svg("text", { x: 118, y: 31, "font-size": 11, fill: INK }, c).textContent = "metadata only (default)";
+  })();
+
+  /* ── Log ── */
+  const logEl = $("#log");
+  function log(html, color) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="dot" style="background:${color || PAPER}"></span>${html}`;
+    logEl.prepend(li);
+    while (logEl.children.length > 6) logEl.lastChild.remove();
+  }
+
+  /* ── Particles ── */
+  const fx = $("#l-fx");
+  const parts = [];
+  let raf = null;
+  function travel(points, fill, ms, done) {
+    if (reducedMotion()) { if (done) done(); return; }
+    const segs = []; let total = 0;
+    for (let i = 1; i < points.length; i++) {
+      const [x1, y1] = points[i - 1], [x2, y2] = points[i];
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      segs.push({ x1, y1, x2, y2, len, at: total }); total += len;
+    }
+    const el = svg("rect", { width: 16, height: 12, rx: 2, fill, stroke: INK, "stroke-width": 1.5 }, fx);
+    parts.push({ el, segs, total, start: performance.now(), ms, done });
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      let t = (now - p.start) / p.ms;
+      if (t >= 1) { p.el.remove(); parts.splice(i, 1); if (p.done) p.done(); continue; }
+      t = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const d = t * p.total;
+      const s = p.segs.find((g) => d <= g.at + g.len) || p.segs[p.segs.length - 1];
+      const k = s.len ? (d - s.at) / s.len : 1;
+      p.el.setAttribute("x", s.x1 + (s.x2 - s.x1) * k - 8);
+      p.el.setAttribute("y", s.y1 + (s.y2 - s.y1) * k - 6);
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : null;
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion() ? Math.min(ms, 60) : ms));
+
+  /* ── Domain: the kinds of turn, and how each scorer sees them ── */
+  const SCORERS = [
+    { id: "task", name: "Task completion", judge: true },
+    { id: "ground", name: "Groundedness", judge: true },
+    { id: "tool", name: "Tool-call correctness", judge: false },
+    { id: "path", name: "Path efficiency", judge: false },
+  ];
+  const KINDS = {
+    good: { label: "good turn", fails: null },
+    loop: { label: "loops on search", fails: "path", why: "called search 4 times for one question", expected: "One search call, then answer from the result", pr: "loop" },
+    tool: { label: "skips the lookup tool", fails: "tool", why: "answered without calling lookup_order", expected: "Call lookup_order with the order id before answering", pr: "tool" },
+    ground: { label: "answer not in the sources", fails: "ground", why: "the delivery date isn't in any retrieved passage", expected: "Every claim is supported by a retrieved passage" },
+    task: { label: "stops halfway", fails: "task", why: "answered one of the two questions asked", expected: "Answer every part of the question" },
+  };
+  const BAD = ["loop", "tool", "ground", "task"];
+  const QUESTIONS = ["Where is order 4417?", "Can I change my delivery address?", "Why was I charged twice?", "Is the blue jacket back in stock?", "How do I return a gift?", "What's your refund window?"];
+  const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, "0").slice(0, 8); };
+
+  /* ── State ── */
+  const S = {
+    trace: 0, turns: new Map(), jobs: [], cases: [], suite: [], audit: 0, scores: 0,
+    lastRequest: null, dups: 0, r429: 0, lost: 0, double: 0, token: 0, nextCase: 1,
+    workers: [{ name: "W1", alive: true, job: null }, { name: "W2", alive: true, job: null }],
+    CAP: 6,
+  };
+
+  /* ── Postgres tables ── */
+  const TABLES = ["traces", "turns", "scores", "jobs", "cases", "audit_log"];
+  const tableEls = {};
+  TABLES.forEach((name, i) => {
+    const y = 92 + i * 37;
+    const g = svg("g", {}, $("#l-tables"));
+    svg("rect", { x: 460, y, width: 272, height: 30, rx: 7, fill: "#fffaec", stroke: INK, "stroke-width": 1.4 }, g);
+    svg("text", { x: 472, y: y + 19, class: "t-mono" }, g).textContent = name;
+    const count = svg("text", { x: 720, y: y + 19, "text-anchor": "end", class: "t-sub", style: "fill:#10100e;font-weight:600" }, g);
+    const cells = svg("g", {}, g);
+    tableEls[name] = { count, cells, y };
+  });
+
+  /* ── Workers ── */
+  const workerEls = S.workers.map((w, i) => {
+    const y = 92 + i * 46;
+    const g = svg("g", {}, $("#l-workers"));
+    const box = svg("rect", { x: 812, y, width: 132, height: 36, rx: 8, fill: "#fffaec", stroke: INK, "stroke-width": 1.4 }, g);
+    const t = svg("text", { x: 822, y: y + 15, class: "t-sub", style: "fill:#10100e" }, g);
+    const lease = svg("rect", { x: 822, y: y + 23, width: 0, height: 5, rx: 2.5, fill: GREEN, stroke: INK, "stroke-width": 1 }, g);
+    return { box, t, lease };
+  });
+
+  /* ── Scorers ── */
+  const scorerEls = SCORERS.map((s, i) => {
+    const y = 100 + i * 56;
+    const g = svg("g", {}, $("#l-scorers"));
+    svg("text", { x: 1024, y, class: "t-sub", style: "fill:#10100e" }, g).textContent = s.name;
+    svg("text", { x: 1024, y: y + 13, class: "t-small" }, g).textContent = s.judge ? "LLM judge" : "Programmatic";
+    svg("rect", { x: 1024, y: y + 20, width: 110, height: 12, rx: 6, fill: PAPER, stroke: INK, "stroke-width": 1.3 }, g);
+    const fill = svg("rect", { x: 1024, y: y + 20, width: 0, height: 12, rx: 6, fill: GREEN, stroke: INK, "stroke-width": 1.3, style: "transition:width .5s" }, g);
+    const v = svg("text", { x: 1166, y: y + 30, "text-anchor": "end", class: "t-small", style: "fill:#10100e" }, g);
+    return { fill, v };
+  });
+
+  function render() {
+    const counts = { traces: S.trace, turns: S.turns.size, scores: S.scores, jobs: S.jobs.length, cases: S.cases.length, audit_log: S.audit };
+    TABLES.forEach((n) => { tableEls[n].count.textContent = counts[n]; });
+    const jc = tableEls.jobs.cells; jc.replaceChildren();
+    S.jobs.slice(0, 9).forEach((j, i) => {
+      svg("rect", { x: 540 + i * 19, y: tableEls.jobs.y + 8, width: 14, height: 14, rx: 3, fill: j.state === "leased" ? GREEN : PAPER, stroke: INK, "stroke-width": 1.2 }, jc);
+    });
+    S.workers.forEach((w, i) => {
+      const e = workerEls[i];
+      e.box.setAttribute("fill", w.alive ? "#fffaec" : "#e9e2cc");
+      e.box.setAttribute("stroke-dasharray", w.alive ? "" : "5 4");
+      e.t.textContent = !w.alive ? `${w.name} killed, restarting` : w.job ? `${w.name} scoring #${w.job.turn.n}` : `${w.name} idle`;
+    });
+    const open = S.cases.filter((c) => c.status === "candidate");
+    const rv = $("#l-review"); rv.replaceChildren();
+    open.slice(0, 6).forEach((c, i) => {
+      const x = 816 + i * 58;
+      svg("rect", { x, y: 436, width: 50, height: 52, rx: 6, fill: CORAL, stroke: INK, "stroke-width": 1.4 }, rv);
+      svg("text", { x: x + 25, y: 467, "text-anchor": "middle", class: "t-sub", style: "fill:#10100e;font-weight:600" }, rv).textContent = `#${c.id}`;
+    });
+    $("#t-review").textContent = open.length ? `${open.length} waiting for a person` : "A person approves every case";
+    const su = $("#l-suite"); su.replaceChildren();
+    S.suite.slice(0, 8).forEach((c, i) => {
+      const x = 536 + (i % 4) * 54, y = 438 + Math.floor(i / 4) * 30;
+      svg("rect", { x, y, width: 46, height: 24, rx: 12, fill: GREEN, stroke: INK, "stroke-width": 1.4 }, su);
+      svg("text", { x: x + 23, y: y + 16, "text-anchor": "middle", class: "t-small", style: "fill:#10100e" }, su).textContent = `#${c.id}`;
+    });
+    $("#t-suite").textContent = S.suite.length ? `${S.suite.length} promoted case${S.suite.length > 1 ? "s" : ""}` : "No promoted cases yet";
+    $("#s-turns").textContent = S.turns.size;
+    $("#s-dups").textContent = S.dups;
+    $("#s-429").textContent = S.r429;
+    $("#rq-count").textContent = open.length ? `(${open.length})` : "";
+  }
+
+  /* ── Ingest ── */
+  function makeTurn(kind) {
+    S.trace++;
+    const q = QUESTIONS[(S.trace * 7) % QUESTIONS.length];
+    const traceId = `tr-${S.trace}`;
+    return { n: S.trace, kind, q, turnId: hash(`support-bot|${traceId}|0`), traceId };
+  }
+
+  function ingest(turn, retried) {
+    S.lastRequest = turn;
+    $("#t-agent").textContent = `Sending turn #${turn.n}`;
+    travel([[176, 110], [222, 110]], turn.kind === "good" ? GREEN : CORAL, 420, () => {
+      if (S.turns.has(turn.turnId)) {
+        S.dups++;
+        $("#t-api").textContent = "200: already stored";
+        log(`Retry of turn #${turn.n}: same <code>turn_id ${turn.turnId}</code>, so it's stored once. No new job.`, VIOLET);
+        render(); return;
+      }
+      const pending = S.jobs.length;
+      if (pending >= S.CAP) {
+        S.r429++;
+        $("#t-api").textContent = "429: queue full";
+        log(`Queue full (${pending} jobs): turn #${turn.n} gets <code>429</code>. The agent backs off and retries.`, CORAL);
+        render();
+        setTimeout(() => ingest(turn, true), 2200);
+        return;
+      }
+      $("#t-api").textContent = "201: stored, job queued";
+      travel([[396, 110], [442, 110], [470, tableEls.turns.y + 15]], turn.kind === "good" ? GREEN : CORAL, 500, () => {
+        S.turns.set(turn.turnId, turn);
+        S.jobs.push({ turn, state: "queued", worker: null, token: 0 });
+        log(`Turn #${turn.n} stored as <code>${turn.turnId}</code>${retried ? " after backing off" : ""}; one scoring job queued.`);
+        render();
+        pump();
+      });
+    });
+  }
+
+  /* ── Workers: claim with SKIP LOCKED, lease, fence ── */
+  const LEASE = 3200, WORK = 1500;
+  function pump() {
+    for (const w of S.workers) {
+      if (!w.alive || w.job) continue;
+      const job = S.jobs.find((j) => j.state === "queued");
+      if (!job) break;
+      claim(w, job);
+    }
+  }
+
+  function claim(w, job) {
+    S.token++;
+    job.state = "leased"; job.worker = w; job.token = S.token; job.leaseEnd = performance.now() + LEASE;
+    w.job = job;
+    const idx = S.workers.indexOf(w);
+    log(`${w.name} claims turn #${job.turn.n} (<code>SKIP LOCKED</code>), lease with fencing token ${job.token}.`);
+    render();
+    animateLease(idx, job);
+    travel([[748, 110], [812, 110 + idx * 46]], job.turn.kind === "good" ? GREEN : CORAL, 380);
+    const myToken = job.token;
+    setTimeout(() => finish(w, job, myToken), WORK);
+  }
+
+  function animateLease(idx, job) {
+    const el = workerEls[idx].lease;
+    el.style.transition = "none"; el.setAttribute("width", 112);
+    requestAnimationFrame(() => { el.style.transition = `width ${LEASE}ms linear`; el.setAttribute("width", 0); });
+  }
+
+  function finish(w, job, token) {
+    if (!w.alive) return;                         // a dead worker's timer does nothing
+    if (job.token !== token || job.state !== "leased" || job.worker !== w) {
+      log(`${w.name}'s write for turn #${job.turn.n} carries stale token ${token}: rejected.`, RED);
+      return;
+    }
+    if (job.done) { S.double++; $("#s-double").textContent = S.double; $("#s-double").className = "bad"; }
+    job.done = true;
+    const values = scoreTurn(job.turn);
+    showScores(values);
+    S.scores += 4;
+    S.jobs.splice(S.jobs.indexOf(job), 1);
+    w.job = null;
+    const lb = workerEls[S.workers.indexOf(w)].lease; lb.style.transition = "none"; lb.setAttribute("width", 0);
+    const kind = KINDS[job.turn.kind];
+    if (kind.fails) {
+      const c = { id: S.nextCase++, turn: job.turn, kind: job.turn.kind, scorer: kind.fails, value: values[kind.fails], status: "candidate" };
+      travel([[1094, 330], [1094, 380]], CORAL, 600, () => { S.cases.push(c); addCaseCard(c); render(); });
+      log(`Turn #${job.turn.n} scored. ${SCORERS.find((s) => s.id === kind.fails).name} ${values[kind.fails].toFixed(2)} is under 0.5: candidate case #${c.id}.`, CORAL);
+    } else {
+      log(`Turn #${job.turn.n} scored: all four above threshold, nothing to review.`, GREEN);
+    }
+    travel([[1008, 316], [748, 316]], GREEN, 450);
+    render();
+    pump();
+  }
+
+  function scoreTurn(turn) {
+    const fails = KINDS[turn.kind].fails;
+    const out = {};
+    SCORERS.forEach((s) => {
+      if (s.id === fails) out[s.id] = s.id === "task" ? 0 : s.id === "tool" ? 0 : s.id === "path" ? 0.2 : 0.25;
+      else out[s.id] = s.id === "task" ? (turn.n % 5 === 0 ? 0.5 : 1) : s.id === "ground" ? 0.85 + (turn.n % 3) * 0.05 : 1;
+    });
+    return out;
+  }
+  function showScores(values) {
+    SCORERS.forEach((s, i) => {
+      const v = values[s.id];
+      scorerEls[i].fill.setAttribute("width", Math.max(3, 110 * v));
+      scorerEls[i].fill.setAttribute("fill", v < 0.5 ? RED : GREEN);
+      scorerEls[i].v.textContent = v.toFixed(2);
+    });
+  }
+
+  // Lease expiry: a leased job whose worker died goes back to the queue.
+  setInterval(() => {
+    const now = performance.now();
+    for (const j of S.jobs) {
+      if (j.state === "leased" && !j.worker.alive && now > j.leaseEnd) {
+        log(`Lease on turn #${j.turn.n} expired (token ${j.token}). Back in the queue, nothing lost.`, VIOLET);
+        j.state = "queued"; j.worker = null;
+        render(); pump();
+      }
+    }
+  }, 250);
+
+  function killWorker() {
+    const w = S.workers.find((x) => x.alive && x.job) || S.workers.find((x) => x.alive);
+    if (!w) return;
+    w.alive = false;
+    const had = w.job;
+    w.job = null;
+    workerEls[S.workers.indexOf(w)].lease.style.transition = "none";
+    log(`<code>SIGKILL</code> ${w.name}${had ? ` mid-way through turn #${had.turn.n}. Its lease still has to expire.` : "."}`, RED);
+    render();
+    setTimeout(() => { w.alive = true; log(`${w.name} restarted.`); render(); pump(); }, 5200);
+  }
+
+  /* ── Review queue (HTML) ── */
+  const casesEl = $("#cases");
+  function addCaseCard(c) {
+    if (casesEl.querySelector(".empty")) casesEl.replaceChildren();
+    const k = KINDS[c.kind];
+    const card = document.createElement("div");
+    card.className = "case"; card.dataset.case = c.id;
+    card.innerHTML = `<header>Case #${c.id}: ${k.label}<span>turn #${c.turn.n}</span></header>
+      <p class="why">"${c.turn.q}" <b>${SCORERS.find((s) => s.id === c.scorer).name} ${c.value.toFixed(2)}</b> ${k.why}.</p>
+      <label for="exp-${c.id}">Expected behaviour (required)</label>
+      <textarea id="exp-${c.id}" rows="2">${k.expected}</textarea>
+      <div class="actions">
+        <button type="button" class="btn solid" data-act="promote">Promote</button>
+        <button type="button" class="btn" data-act="discard">Discard</button>
+        <span class="err" role="alert"></span>
+      </div>`;
+    card.querySelector('[data-act="promote"]').addEventListener("click", () => {
+      const exp = card.querySelector("textarea").value.trim();
+      if (!exp) { card.querySelector(".err").textContent = "Refused: write the expected behaviour first."; return; }
+      c.status = "promoted"; c.expected = exp; S.audit++;
+      S.suite.push(c);
+      log(`Case #${c.id} promoted with "${exp}". Logged to <code>audit_log</code> as <code>reviewer</code>.`, GREEN);
+      travel([[800, 440], [764, 440]], GREEN, 400);
+      card.remove(); emptyCheck(); render();
+    });
+    card.querySelector('[data-act="discard"]').addEventListener("click", () => {
+      c.status = "discarded"; S.audit++;
+      log(`Case #${c.id} discarded. Logged to <code>audit_log</code>.`);
+      card.remove(); emptyCheck(); render();
+    });
+    casesEl.prepend(card);
+  }
+  function emptyCheck() {
+    if (!casesEl.children.length) casesEl.innerHTML = `<div class="empty">Queue empty. Send another failing turn, or open a pull request.</div>`;
+  }
+
+  /* ── The gate ── */
+  const prPill = $("#pr-pill"), prText = $("#pr-text"), exitEl = $("#t-exit"), resultEl = $("#gate-result");
+  let gating = false;
+  async function runGate(change) {
+    if (gating) return;
+    gating = true;
+    document.querySelectorAll("[data-pr]").forEach((b) => (b.disabled = true));
+    prPill.setAttribute("fill", PAPER); prText.textContent = "Checks running";
+    exitEl.textContent = "running";
+    const labels = { none: "prompt wording change", loop: "search loop", tool: "skipped lookup tool", judge: "judge API down" };
+    log(`Pull request opened (${labels[change]}). <code>ledger run</code> starts.`);
+    travel([[518, 440], [486, 440]], VIOLET, 400);
+    await wait(500);
+
+    let code = 0;
+    const rows = [];
+    if (change === "judge" && S.suite.some((c) => SCORERS.find((s) => s.id === c.scorer).judge)) code = 2;
+    for (const c of S.suite) {
+      const judgeCase = SCORERS.find((s) => s.id === c.scorer).judge;
+      const runs = [0, 1, 2].map(() => {
+        if (change === "judge" && judgeCase) return "err";
+        return KINDS[c.kind].pr === change ? "fail" : "pass";
+      });
+      if (code !== 2 && runs.includes("fail")) code = 1;
+      rows.push({ c, runs });
+    }
+    await wait(700);
+
+    const grid = rows.length
+      ? `<div class="grid-runs">${rows.map((r) => `<span>#${r.c.id} ${KINDS[r.c.kind].label}</span>${r.runs.map((x) => `<i class="${x === "pass" ? "ok" : x === "fail" ? "no" : ""}">${x === "pass" ? "✓" : x === "fail" ? "✗" : "?"}</i>`).join("")}`).join("")}</div>`
+      : "";
+    const covered = S.suite.some((c) => KINDS[c.kind].pr === change);
+    let cls, title, body;
+    if (code === 2) {
+      cls = "err"; title = "exit 2: judge or infrastructure failure";
+      body = "The judge didn't answer, so the gate can't say whether the agent regressed. CI retries; it doesn't blame the change.";
+      prPill.setAttribute("fill", "#ffe08a"); prText.textContent = "Gate error, retrying";
+    } else if (code === 1) {
+      const bad = rows.find((r) => r.runs.includes("fail"));
+      cls = "fail"; title = "exit 1: regression";
+      body = `Case #${bad.c.id} broke its expected behaviour: <code>${bad.c.expected}</code>. Merge blocked.`;
+      prPill.setAttribute("fill", RED); prText.textContent = "Merge blocked";
+    } else {
+      cls = "pass"; title = "exit 0: pass";
+      body = !S.suite.length
+        ? "No promoted cases yet, so the gate had nothing to check. Promote a case first."
+        : change !== "none" && change !== "judge" && !covered
+          ? "Passed, but this regression slipped through: no promoted case covers it. The suite only knows the failures someone approved."
+          : "Every promoted case still behaves as expected.";
+      prPill.setAttribute("fill", GREEN); prText.textContent = "Checks passed";
+    }
+    exitEl.textContent = `exit ${code}`;
+    resultEl.innerHTML = `<div class="result ${cls}"><h5>${title}</h5><p style="margin:0">${body}</p>${grid}</div>`;
+    log(`Gate finished: <code>exit ${code}</code>.`, code === 0 ? GREEN : code === 1 ? RED : "#ffe08a");
+    travel([[268, 440], [230, 440]], code === 0 ? GREEN : code === 1 ? RED : "#ffe08a", 400);
+    gating = false;
+    document.querySelectorAll("[data-pr]").forEach((b) => (b.disabled = false));
+  }
+
+  /* ── Deployment view ── */
+  const CI_JOBS = ["Python tests (pytest)", "Review UI tests (Vitest)", "Helm on kind: lint, install, test", "Image and Compose smoke test"];
+  const ciEls = CI_JOBS.map((name, i) => {
+    const y = 92 + i * 33;
+    const g = svg("g", {}, $("#l-ci"));
+    const dot = svg("circle", { cx: 238, cy: y + 10, r: 7, fill: PAPER, stroke: INK, "stroke-width": 1.4 }, g);
+    svg("text", { x: 252, y: y + 14, class: "t-sub", style: "fill:#10100e" }, g).textContent = name;
+    return dot;
+  });
+  const pods = [];
+  [["api", 0], ["api", 1], ["worker", 0], ["worker", 1]].forEach(([kind, n], i) => {
+    const x = 900 + (i % 2) * 136, y = 98 + Math.floor(i / 2) * 76;
+    const g = svg("g", {}, $("#l-pods"));
+    const box = svg("rect", { class: "pod", x, y, width: 128, height: 62, rx: 8, fill: "#fffaec", stroke: INK, "stroke-width": 1.4 }, g);
+    svg("text", { x: x + 10, y: y + 20, class: "t-sub", style: "fill:#10100e;font-weight:600" }, g).textContent = `${kind}-${n + 1}`;
+    const tag = svg("text", { x: x + 10, y: y + 38, class: "t-mono t-small" }, g);
+    const st = svg("text", { x: x + 10, y: y + 54, class: "t-small" }, g);
+    pods.push({ box, tag, st, sha: "c7f6945" });
+  });
+  const pgPod = svg("g", {}, $("#l-pods"));
+  svg("rect", { x: 900, y: 254, width: 264, height: 62, rx: 8, fill: VIOLET, stroke: INK, "stroke-width": 1.4 }, pgPod);
+  svg("text", { x: 910, y: 274, class: "t-sub", style: "fill:#10100e;font-weight:600" }, pgPod).textContent = "postgres-0";
+  svg("text", { x: 910, y: 292, class: "t-small", style: "fill:#10100e" }, pgPod).textContent = "Migrations run in an init container";
+  function renderPods() {
+    pods.forEach((p) => {
+      p.tag.textContent = `image :${p.sha}`;
+      p.st.textContent = p.state || "Running, ready";
+      p.box.setAttribute("fill", p.state && p.state.startsWith("ImagePull") ? "#ffd9d6" : p.state && p.state.startsWith("Starting") ? GREEN : "#fffaec");
+    });
+  }
+  renderPods();
+
+  let deploying = false, live = "c7f6945";
+  const randSha = () => Math.random().toString(16).slice(2, 9);
+  async function push(ok) {
+    if (deploying) return;
+    deploying = true;
+    const sha = randSha();
+    $("#t-sha").textContent = sha;
+    ciEls.forEach((d) => d.setAttribute("fill", PAPER));
+    log(`Commit <code>${sha}</code> pushed to <code>deploy/layer</code>. CI starts.`);
+    const failAt = ok ? -1 : 2;
+    for (let i = 0; i < ciEls.length; i++) {
+      await wait(550);
+      if (i === failAt) { ciEls[i].setAttribute("fill", RED); log(`CI job "${CI_JOBS[i]}" failed. The image job needs every test job, so nothing is published.`, RED); break; }
+      ciEls[i].setAttribute("fill", GREEN);
+    }
+    if (ok) {
+      await wait(300);
+      travel([[434, 110], [472, 110]], GREEN, 400);
+      $("#t-image").textContent = `:${sha}`;
+      log(`<code>publish-image</code> pushed <code>ghcr.io/…/ledger:${sha}</code>.`, GREEN);
+      await wait(500);
+    }
+    travel([[640, 110], [678, 110]], VIOLET, 400);
+    await wait(450);
+    $("#t-argo").textContent = `Synced ${sha}`;
+    log(`Argo CD syncs revision <code>${sha}</code> and sets <code>image.tag</code> to it.`, VIOLET);
+    travel([[846, 110], [884, 110]], VIOLET, 400);
+    await wait(500);
+    for (const p of pods) {
+      p.state = ok ? "Starting new pod" : "ImagePullBackOff (new pod)";
+      renderPods();
+      await wait(650);
+      if (ok) { p.sha = sha; p.state = null; renderPods(); }
+      else {
+        log(`New pod can't pull <code>:${sha}</code>; it doesn't exist. <code>maxUnavailable: 0</code> keeps the old pod serving <code>:${live}</code>.`, RED);
+        await wait(900);
+        pods.forEach((q) => (q.state = "Old pod still serving")); renderPods();
+        break;
+      }
+    }
+    if (ok) { live = sha; log(`Rolled out <code>:${sha}</code> one pod at a time; no pod went down before its replacement was ready.`, GREEN); }
+    deploying = false;
+  }
+
+  // Monitoring: Prometheus scrapes, Grafana draws.
+  const scrape = $("#l-scrape");
+  const sDots = [0, 1, 2, 3].map((i) => svg("circle", { cx: 616 + i * 20, cy: 462, r: 6, fill: PAPER, stroke: INK, "stroke-width": 1.4 }, scrape));
+  const series = Array.from({ length: 40 }, (_, i) => 0.5 + 0.3 * Math.sin(i / 3));
+  let sIdx = 0;
+  setInterval(() => {
+    if (view !== "deploy") return;
+    sDots.forEach((d, i) => d.setAttribute("fill", i === sIdx % 4 ? GREEN : PAPER));
+    sIdx++;
+    series.shift(); series.push(0.35 + Math.random() * 0.5);
+    $("#graf-line").setAttribute("d", series.map((v, i) => `${i ? "L" : "M"}${816 + i * 8.9},${478 - v * 36}`).join(""));
+  }, 700);
+
+  /* ── Views ── */
+  let view = "service";
+  function setView(v) {
+    view = v;
+    $("#view-service").style.display = v === "service" ? "" : "none";
+    $("#view-deploy").style.display = v === "deploy" ? "" : "none";
+    document.querySelectorAll(".svc-only").forEach((el) => (el.hidden = v !== "service"));
+    document.querySelectorAll(".dep-only").forEach((el) => (el.hidden = v !== "deploy"));
+    $("#svc-stats").hidden = v !== "service";
+    $("#foot-note").textContent = v === "service"
+      ? "A simulation of Ledger's real rules; numbers on the page are measured."
+      : "The flow recorded on a laptop kind cluster on 2026-11-26: merge, CI, image, Argo CD sync.";
+    document.querySelectorAll('[data-setting="view"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === v)));
+  }
+  document.querySelector('[data-setting="view"]').addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (b) setView(b.dataset.value);
+  });
+
+  /* ── Buttons ── */
+  let badIdx = 0;
+  $("#btn-good").addEventListener("click", () => ingest(makeTurn("good")));
+  $("#btn-bad").addEventListener("click", () => ingest(makeTurn(BAD[badIdx++ % BAD.length])));
+  $("#btn-dup").addEventListener("click", () => {
+    if (!S.lastRequest) { log("Nothing sent yet. Send a turn first."); return; }
+    ingest(S.lastRequest, true);
+  });
+  $("#btn-flood").addEventListener("click", () => {
+    log("Flood: 9 turns at once.");
+    for (let i = 0; i < 9; i++) setTimeout(() => ingest(makeTurn(i % 3 === 0 ? BAD[badIdx++ % BAD.length] : "good")), i * 90);
+  });
+  $("#btn-kill").addEventListener("click", killWorker);
+  document.querySelectorAll("[data-pr]").forEach((b) => b.addEventListener("click", () => runGate(b.dataset.pr)));
+  $("#btn-push-ok").addEventListener("click", () => push(true));
+  $("#btn-push-bad").addEventListener("click", () => push(false));
+
+  /* ── Inspector ── */
+  const nodes = {
+    agent: { title: "Agent", lead: "Any agent, traced with the Python client, an OpenTelemetry export, or Nexus's attribution manifests.",
+      how: "Each turn records the question, tool calls, retrieved context and the answer. With content storage off, the default, only metadata is kept: tool names, errors and durations.",
+      measure: "L2: 209 scripted Nexus turns ingested and scored (target 200).", file: "src/ledger/client.py, adapters/" },
+    api: { title: "Ingest API", lead: "Stores a trace and queues one scoring job per turn.",
+      how: "Idempotent: turn_id is a hash of project, trace id and turn index, so a retried request can't create a duplicate. When the queue is full it answers 429 rather than accept work it can't score. Each project has its own API key, stored as a SHA-256 hash.",
+      measure: "Synthetic load: 67.2 requests/s (201.5 turns/s), ingest p50 224 ms, p95 279 ms.", stack: "FastAPI, Pydantic", file: "src/ledger/api/" },
+    pg: { title: "Postgres", lead: "The system of record and the job queue, in one database.",
+      how: "Tables for traces, turns, scores, cases, the audit log, jobs and eval runs. Migrations are Alembic with raw SQL. No Redis, Celery or Kafka: one fewer system to run and to fail.",
+      file: "migrations/, src/ledger/queue.py" },
+    workers: { title: "Workers", lead: "Take jobs from the queue and run the scorers.",
+      how: "FOR UPDATE SKIP LOCKED means two workers never take the same job. A claim is a lease with a fencing token: if a worker dies the lease expires, another worker re-claims the job, and the dead worker's late write is rejected. Retries are capped; jobs that keep failing go to dead-letter.",
+      measure: "L7: 0 turns lost and 0 scored twice across 100 crash trials and 2,000 turns.", file: "src/ledger/worker.py, queue.py" },
+    scorers: { title: "Scorers", lead: "Four scorers. Each returns a value, a written rationale and a low-confidence flag.",
+      how: "Task completion and groundedness use an LLM judge, any OpenAI-compatible endpoint. Tool-call correctness and path efficiency are programmatic. A score under the case threshold creates a candidate case.",
+      measure: "Judge noise on 80 real Nexus turns: σ 0.130 task completion, 0.096 groundedness (target 0.10, kill at 0.25).", file: "src/ledger/scorers/" },
+    review: { title: "Review queue", lead: "The only UI. A person promotes or discards every candidate; nothing is promoted automatically.",
+      how: "Promotion requires a written expected behaviour and a reason. Every decision lands in the audit log under the API key's label. Try it in the panel below the diagram.",
+      stack: "React, TypeScript", file: "web/" },
+    suite: { title: "Regression suite", lead: "Promoted cases: a snapshot of the failing turn, the behaviour it should have shown, and the scorer that judged it.",
+      how: "Each case pins the scorer version it was promoted under, so a later scorer change can't quietly change what passes.", file: "src/ledger/cases.py" },
+    gate: { title: "CI gate", lead: "Re-runs the agent on every promoted case, re-scores it and compares with the case threshold.",
+      how: "Exit 0 is pass, 1 is a regression, 2 is a judge or infrastructure failure, so a broken judge never looks like a broken agent. It ships as a GitHub Action that names each failing case and the behaviour it broke.",
+      measure: "L5: 5 of 5 injected regression kinds caught with content stored; 1 of 5 with metadata only.", file: "src/ledger/gate.py, action.yml" },
+    pr: { title: "Pull request", lead: "A required check: a regression blocks the merge.",
+      how: "Shown on GitHub against a synthetic three-case suite: the unchanged agent passes and an injected path loop fails.", file: "docs/examples/ledger-gate.yml" },
+    git: { title: "Commit", lead: "Deployments follow the deploy/layer branch, never a manual kubectl.", how: "Argo CD watches the branch; the image tag is the full commit SHA.", file: "deploy/argocd/ledger-app.yaml" },
+    ci: { title: "GitHub Actions CI", lead: "Tests, the review UI, the Helm chart on a throwaway kind cluster, and a Compose smoke test.",
+      how: "The Helm job lints, validates with kubeconform, installs, runs helm test and upgrades. The smoke test stops the database and checks /healthz goes 503, then 200 again.", file: ".github/workflows/ci.yml" },
+    registry: { title: "Image registry", lead: "publish-image pushes ledger:<full SHA> only when every test job passed.",
+      how: "So a commit that failed CI has no image at all, and nothing can deploy it by accident.", file: ".github/workflows/ci.yml" },
+    argocd: { title: "Argo CD", lead: "Syncs the cluster to the branch and sets image.tag to the synced revision.",
+      how: "Recorded end to end on 2026-11-26: merge c7f6945, CI green, image published, Argo CD synced that revision, and only Argo CD's controller wrote the chart's resources.", measure: "One laptop cluster, one sync: shown, not load-tested.", file: "deploy/argocd/" },
+    cluster: { title: "Kubernetes (kind)", lead: "API and worker pods from the Helm chart, Postgres beside them.",
+      how: "Migrations run in an init container (a pre-install hook Job never finished with bundled Postgres). Readiness is /healthz, liveness is TCP, and maxUnavailable: 0 keeps old pods serving during a rollout.", file: "deploy/helm/ledger/" },
+    terraform: { title: "Terraform", lead: "Builds the local environment: a kind cluster, then Argo CD, monitoring and GitOps, each behind a flag.",
+      how: "A RAM gate applies one stage at a time and records free memory after each, because it all runs on one laptop.", measure: "All three stages came up on the laptop; stage 3 needed one retry after a chart download timed out.", file: "deploy/terraform/" },
+    otel: { title: "OpenTelemetry Collector", lead: "Receives traces from the API and the worker.", measure: "Traces reached the collector on the laptop cluster (run 3).", file: "src/ledger/observability.py" },
+    prom: { title: "Prometheus", lead: "Scrapes the API and worker pods through annotations.", measure: "Worker scrape passed on the laptop cluster (run 3).", file: "deploy/helm/ledger/" },
+    grafana: { title: "Grafana", lead: "The \"Ledger operational\" dashboard, shipped as a ConfigMap for the Grafana sidecar.", file: "deploy/grafana/ledger-operational.json" },
+  };
+
+  const tour = [
+    { id: "agent", say: "An agent answers a question. Send a failing turn to start.", onEnter: () => setView("service") },
+    { id: "api", say: "The API stores the turn once, however many times it's retried, and queues a scoring job." },
+    { id: "pg", say: "Everything lives in Postgres, including the queue itself." },
+    { id: "workers", say: "A worker leases the job. Kill a worker mid-job: the lease expires and another worker picks it up." },
+    { id: "scorers", say: "Four scorers each give a value and a reason. A low score becomes a candidate case." },
+    { id: "review", say: "Now you're the reviewer. Write the expected behaviour and promote the case in the panel below." },
+    { id: "suite", say: "Promoted cases form the regression suite." },
+    { id: "gate", say: "Open a pull request below. The gate re-runs each case three times." },
+    { id: "pr", say: "A regression blocks the merge. A broken judge doesn't: that's exit 2, not 1." },
+    { id: "cluster", say: "And this is how it ships: CI, an image per commit, Argo CD, Kubernetes.", onEnter: () => setView("deploy") },
+  ];
+
+  new Explorer({
+    stage: $("#stage"), inspector: $("#inspector"), nodes, tour,
+    intro: `<p class="kicker">Interactive</p><h3>You're the reviewer</h3>
+      <p class="lead">Send a failing turn, promote the case it creates, then open a pull request that breaks it.</p>
+      <p>Everything follows Ledger's real rules. Click any box for what it does, the code behind it and what it measured.</p>`,
+  });
+
+  /* ── Stack map ── */
+
+  render();
+  let started = false;
+  whenVisible($("#stage"), () => {
+    if (started) return; started = true;
+    setTimeout(() => ingest(makeTurn("good")), 500);
+    setTimeout(() => ingest(makeTurn("loop")), 1400);
+    badIdx = 1;
+  });
+})();
+</script>
+<script src="assets/embed.js"></script>
+</body>
+</html>

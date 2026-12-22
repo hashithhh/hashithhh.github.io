@@ -1,0 +1,26 @@
+/* Short project pages on the software side: result first, detail on request. */
+.built { margin: 0; border-top: 1px solid var(--rule); }
+.built > div { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px 32px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.built dt { font-weight: 500; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.08; letter-spacing: -0.03em; }
+.built dd { margin: 0; color: var(--mute); max-width: 56ch; }
+.tools { margin: 22px 0 0; color: var(--mute); }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.flow li { padding: 22px 28px 0 0; color: var(--mute); }
+.flow b { display: block; font-weight: 500; font-size: clamp(28px, 3vw, 44px); line-height: 1; letter-spacing: -0.04em; color: var(--ink); margin-bottom: 12px; }
+.more > .decisions .decision summary { grid-template-columns: minmax(0, 1fr) 52px; }
+.more .decision .text { padding: 0 0 30px; max-width: 70ch; }
+.more .decision .text p { margin: 0 0 14px; color: var(--mute); }
+.more .decision .text strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } }
+@media (max-width: 760px) { .built > div { grid-template-columns: minmax(0, 1fr); } .more > .decisions .decision summary { grid-template-columns: minmax(0, 1fr) 44px; } }
+
+/* Closed technical sections on the longer pages. */
+.more > details { border-top: 1px solid var(--rule); }
+.more > details:last-child { border-bottom: 1px solid var(--rule); }
+.more > details > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 52px; align-items: center; gap: 16px; padding: 24px var(--gutter); }
+.more > details > summary::-webkit-details-marker { display: none; }
+.more > details > summary h3 { margin: 0; font-weight: 500; font-size: clamp(26px, 2.8vw, 46px); line-height: 1.04; letter-spacing: -0.035em; }
+.more > details > summary .plus { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: var(--green); border: 1.5px solid var(--ink); transition: transform 0.6s var(--ease); }
+.more > details[open] > summary .plus { transform: rotate(45deg); background: var(--paper); }
+.more > details > .section { padding-top: 24px; padding-bottom: 64px; }
+@media (max-width: 760px) { .more > details > summary { grid-template-columns: minmax(0, 1fr) 44px; } .more > details > summary .plus { width: 44px; height: 44px; } }

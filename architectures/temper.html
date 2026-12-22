@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temper · Learning from code tests</title>
+<meta name="description" content="GRPO against rejection SFT on Qwen2.5-Coder with a matched token budget: 200 problems, 14,400 graded programs, one 6 GB laptop GPU.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/arch.css">
+<link rel="stylesheet" href="assets/temper.css">
+<link rel="stylesheet" href="assets/temper-results.css">
+<link rel="stylesheet" href="assets/brief-ai.css">
+</head><body>
+<div class="wrap">
+<nav class="topbar" aria-label="Page"><a href="#">Hashith Alakunta</a><a href="bellows.html">Next project: Bellows</a></nav>
+<header class="hook">
+<h1>Temper</h1>
+<p class="what">Can a coding model learn from its failed answers?</p>
+<p class="problem">I trained a coding model two ways on a 6 GB laptop GPU. One learned only from code that worked. The other, using reinforcement learning, compared its successes with its failures. The second one came out ahead.</p>
+</header>
+<section class="results" aria-label="Results">
+<div class="claim">
+<p class="gain">+1.69<span>points</span></p>
+<p class="reading"><strong>Reinforcement learning (GRPO) got 34.54% of first attempts right, against 32.85% for training on correct answers only (rejection SFT).</strong> It led in all three training runs, and the 95% interval, +0.77 to +2.67, stays above zero. This is one small model, so the gain is modest and specific to it.</p>
+</div>
+<div class="field">
+<div class="field-head"><h2>200 problems, one by one</h2>
+<div class="seg" id="pair" role="group" aria-label="Models to compare"><button data-pair="grpo-sft" aria-pressed="true">GRPO and SFT</button><button data-pair="grpo-base" aria-pressed="false">GRPO and untrained</button><button data-pair="sft-base" aria-pressed="false">SFT and untrained</button></div></div>
+<p class="field-note" id="tie-note"></p>
+<div class="dots" id="dots" tabindex="0" role="group"></div>
+<div class="readout" id="readout" aria-live="polite"></div>
+</div>
+
+</section></div>
+
+
+
+
+<section class="section wrap" aria-labelledby="built"><div class="section-head"><h2 id="built">What I built</h2></div>
+<dl class="built">
+<div><dt>A training loop that fits in 6 GB</dt><dd>GRPO written directly in PyTorch and checked against Hugging Face TRL. It trains small LoRA adapters on Qwen2.5-Coder and can resume after a crash.</dd></div>
+<div><dt>A safe place to run model-written code</dt><dd>Every program the model writes is executed and tested inside a sandbox before it earns a reward.</dd></div>
+<div><dt>A fair test</dt><dd>Both methods got the same budget of 245,760 generated tokens per run. I then graded 14,400 programs on 200 problems kept out of training.</dd></div>
+</dl>
+<p class="tools">Python, PyTorch, Qwen2.5-Coder, GRPO, LoRA, CUDA, WebAssembly sandbox</p></section>
+<section class="section wrap" aria-labelledby="flow"><div class="section-head"><h2 id="flow">How it works</h2></div>
+<ol class="flow"><li><b>Write</b>The model writes four programs for one problem.</li><li><b>Test</b>Each program runs in the sandbox and passes or fails.</li><li><b>Learn</b>GRPO makes the better answers more likely and the worse ones less likely.</li><li><b>Compare</b>Both trained models face the same 200 new problems.</li></ol></section>
+<section class="section more" aria-label="Technical details">
+<details id="more-run"><summary><h3>Replay a real training run</h3><span class="plus">+</span></summary><section class="section" id="lab" aria-labelledby="arch-title">
+<div class="wrap"><div class="section-head"><h2 id="arch-title">Inside a training run</h2>
+<p>Replay the recorded training runs behind these results. Each method writes its own answers to the same problem. Choose Next difference to find a group where only one method updates. In Sandbox, you set the rewards for both methods.</p></div></div>
+<div class="explorer"><div class="stage-col">
+<div class="controls" role="group" aria-label="Training controls">
+  <div class="seg" id="mode" role="group" aria-label="Source"><button aria-pressed="true">Replay</button><button aria-pressed="false">Sandbox</button></div>
+  <div class="control-group" id="record"><span>Seed</span><div class="seg" id="seed" role="group" aria-label="Seed"><button aria-pressed="true">17</button><button aria-pressed="false">42</button><button aria-pressed="false">91</button></div></div>
+  <div class="control-group" id="playback">
+    <button class="btn primary" id="play">Play</button><button class="btn" id="next">Step</button>
+    <button class="btn" id="restart">Restart</button><button class="btn" id="difference">Next difference</button>
+    <div class="seg" id="speed" role="group" aria-label="Playback speed"><button aria-pressed="true">1×</button><button aria-pressed="false">5×</button></div>
+  </div>
+  <div class="control-group" id="custom" hidden><span>Rewards</span><div class="seg" id="answers" role="group" aria-label="Answer rewards"></div><button class="btn" id="reset">Reset</button></div>
+</div>
+<div id="recorded">
+  <div id="scrub">
+    <div class="run-label"><label for="step" id="position">Training group</label><span id="task"></span></div>
+    <div class="tracks">
+      <span>SFT</span><span>GRPO</span>
+      <div class="timeline">
+        <svg id="strip" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input id="step" type="range" min="1" value="1" aria-describedby="strip-key">
+      </div>
+    </div>
+    <p id="strip-key">Tall marks show updates. Short marks show skips.</p>
+  </div>
+  <table id="training">
+    <caption class="sr-only">Training through the selected group</caption>
+    <thead><tr><th scope="col">Training</th><th scope="col">SFT</th><th scope="col">GRPO</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" id="generated-label"></th><td></td><td></td></tr>
+      <tr><th scope="row">Optimized tokens</th><td></td><td></td></tr>
+      <tr><th scope="row">Updates</th><td></td><td></td></tr>
+      <tr><th scope="row" id="rate-label"></th><td></td><td></td></tr>
+      <tr><th scope="row">KL per token vs. frozen model<br>Current group</th><td></td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+<div id="outcomes" aria-live="polite" aria-atomic="true"><p></p><p></p></div>
+<p class="stage-hint">Swipe sideways to follow the arrows. Tap a component for details.</p>
+<div class="stage-scroll">
+<svg id="stage" class="stage" viewBox="0 0 1200 622" role="group" aria-label="Temper training and evaluation">
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#888"/></marker></defs>
+<g id="edges"></g><g id="blocks"></g><g id="fx" pointer-events="none"></g>
+</svg></div>
+<div class="controls">
+  <div class="control-group"><span>Pass@k</span><div class="seg" id="k" role="group" aria-label="Pass@k"><button aria-pressed="true">1</button><button aria-pressed="false">4</button><button aria-pressed="false">8</button></div></div>
+  <div id="final" aria-live="polite"></div>
+</div>
+</div><aside class="inspector" id="inspector" aria-live="polite"></aside></div>
+</section></details>
+<details id="more-stats"><summary><h3>Check the statistics</h3><span class="plus">+</span></summary><div class="wrap"><div class="boot">
+<div><h2>Would it hold on similar problems?</h2>
+<p>Draw 200 problems at random from these 200, with repeats, and measure the gain again. Do that 10,000 times and the spread shows how much the result depends on which problems were picked.</p>
+<button class="btn primary" id="resample">Resample 10,000 times</button>
+<output id="boot-out" aria-live="off"></output></div>
+<div><svg id="boot-plot" viewBox="0 0 640 260" role="img" aria-labelledby="boot-name"></svg><p id="boot-name"></p></div>
+</div>
+<table class="scores">
+<caption>Chance of at least one passing program in 1, 4 or 8 attempts. GRPO's lead is clearest on the first attempt. At 4 and 8 attempts the interval includes zero.</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">1 attempt</th><th scope="col">4 attempts</th><th scope="col">8 attempts</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="key" style="background:#d9d9d9"></span>Untrained</th><td>32.25%</td><td>51.81%</td><td>59.17%</td></tr>
+<tr><th scope="row"><span class="key" style="background:#61f579"></span>Rejection SFT</th><td>32.85%</td><td>52.59%</td><td>59.33%</td></tr>
+<tr><th scope="row"><span class="key" style="background:#a696ff"></span>GRPO</th><td>34.54%</td><td>53.91%</td><td>60.17%</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">GRPO minus SFT, 95% interval</th><td>+0.77 to +2.67</td><td>−0.07 to +2.67</td><td>−1.33 to +3.00</td></tr></tfoot>
+</table></div></details>
+<details id="more-code"><summary><h3>Read the training objective</h3><span class="plus">+</span></summary><section class="section wrap loss" aria-labelledby="loss-heading"><div class="section-head"><h2 id="loss-heading">The objective in ten lines</h2><p>The GRPO loss is written directly in PyTorch. On fixed inputs, its loss and gradients match Hugging Face TRL 0.24.0. Select a line to see what it does.</p></div>
+<div class="code"><div class="lines" id="loss-lines" role="group" aria-label="GRPO loss code"><button aria-pressed="false" data-title="One group, four answers" data-text="The reward is 1 if a program passes its tests and 0 if it fails. A group is four answers to the same problem.">def advantages(rewards):</button><button aria-pressed="false" data-title="Judge each answer against its group" data-text="A pass in a group of failures earns a large positive score. If all four pass or all four fail, every score is zero and the group teaches nothing.">    return (rewards - rewards.mean(dim=-1, keepdim=True)) / (</button><button aria-pressed="false" data-title="Keep the scale steady" data-text="Dividing by the sample deviation puts easy and hard problems on one scale. The small constant prevents division by zero.">        rewards.std(dim=-1, keepdim=True) + 1e-4)</button><br><button aria-pressed="false" data-title="The whole objective" data-text="Log probabilities come in for the current policy, the policy that sampled the answers, and the frozen model. Temper trains with beta = 0.04.">def grpo_loss(current, old, adv, mask, eps=0.2, ref=None, beta=0.0):</button><button aria-pressed="false" data-title="How far the policy has moved" data-text="The ratio starts at exactly 1, because each batch is used for one step. Its gradient is still nonzero, and that is what trains the model.">    ratio = (current - old).exp()</button><button aria-pressed="false" data-title="Reward the better answers" data-text="Tokens from above-average answers become more likely. Tokens from failed answers in a mixed group become less likely, which rejection SFT never does.">    gains = torch.minimum(ratio * adv[:, None],</button><button aria-pressed="false" data-title="Limit the step" data-text="Clipping matters when a batch is reused. Temper uses each batch once, so the ratio stays at 1 and the clip never triggers. It is here to match the standard objective.">        ratio.clamp(1 - eps, 1 + eps) * adv[:, None])</button><button aria-pressed="false" data-title="Compare with the frozen model" data-text="The same weights with the adapter switched off act as the reference, so no second model has to fit in 6 GB.">    diff = ref - current</button><button aria-pressed="false" data-title="Stay close to the original" data-text="This KL estimate is never negative. It charges the policy for drifting away from what the base model knew.">    gains = gains - beta * (diff.exp() - diff - 1)</button><button aria-pressed="false" data-title="Average over real tokens" data-text="The mask drops padding, and each answer counts equally whatever its length.">    return -((gains * mask).sum(1) / mask.sum(1).clamp_min(1)).mean()</button></div><div class="explain" aria-live="polite"><h3 id="loss-title"></h3><p id="loss-text"></p></div></div></section></details>
+<details id="more-limits"><summary><h3>Design choices and limits</h3><span class="plus">+</span></summary><section class="section wrap"><div class="section-head"><h2>Choices that made it fair</h2></div>
+<div class="decisions">
+<details class="decision" open><summary><h3>Match generated tokens, not steps</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>The two methods skip different groups. Equal update counts would give one of them more samples.</p></div><div><h5>Choice</h5><p>Every run stops at exactly 245,760 generated tokens. In profiling, generation took about 83% of a training step, so it is the cost that matters.</p></div><div><h5>What it leaves open</h5><p>The methods still optimize different numbers of tokens, so total compute still differs.</p></div></div></details>
+<details class="decision"><summary><h3>Run untrusted code in a sandbox</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>The reward comes from executing whatever Python the model writes.</p></div><div><h5>Choice</h5><p>Training answers run in CPython compiled to WebAssembly. Held-out answers run in Linux workers with resource limits and seccomp.</p></div><div><h5>What it leaves open</h5><p>A program can pass every available test and still be wrong on an input nobody wrote a test for.</p></div></div></details>
+<details class="decision"><summary><h3>Compare problem by problem</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>14,400 attempts sound like a lot, but they cover 200 separate problems, and some are far harder than others.</p></div><div><h5>Choice</h5><p>Average the seeds within each problem, subtract one method from the other, then resample problems.</p></div><div><h5>Check</h5><p>Resampling the training seeds as well gives a wider interval, +0.50 to +2.98. It still excludes zero.</p></div></div></details>
+</div></section><section class="section wrap"><div class="section-head"><h2>Limits</h2></div><div class="limits">
+<div class="limit"><h3>One small model</h3><div><p>This is one 0.5B model, one family of Python problems and three training seeds. The gain is real here and modest. Whether it grows or disappears in larger models is untested.</p></div></div>
+<div class="limit"><h3>Two differences, one result</h3><div><p>GRPO learns from failed answers, and it also samples from its own updated model. Rejection SFT samples from the original model throughout. The result compares the two methods as a whole and does not separate those causes.</p></div></div>
+<div class="limit"><h3>Rejection SFT barely moved</h3><div><p>It gained 0.60 points on the untrained model, with an interval of −0.38 to +1.58. GRPO gained 2.29, with an interval of +1.38 to +3.23.</p></div></div>
+<div class="limit"><h3>One change to the plan</h3><div><p>The locked plan had 16 attempts per problem. It was cut to 8 after training finished and before any held-out answer was generated. The change is dated in the repository.</p></div></div>
+<div class="limit"><h3>The first study found nothing</h3><div><p>With a tenth of the training budget and 24 problems, the difference was −0.87 points, from −2.08 to +0.26. That result led to this larger study. The two use different problems, so their scores cannot be compared.</p></div></div>
+</div></section></details>
+</section>
+<section class="section wrap" aria-label="Links"><div class="links">
+<a href="https://github.com/hashithhh/Temper">Code on GitHub</a>
+<a href="https://github.com/hashithhh/Temper/blob/main/docs/v2-results.md">Full results</a>
+<a href="mailto:hashith_alakunta@srmap.edu.in?subject=Temper%20code%20walkthrough">Ask for a code walkthrough</a></div>
+<footer class="foot"><p>Qwen2.5-Coder-0.5B-Instruct, RTX 4050 Laptop GPU with 6 GB. Training and evaluation took about 6 GPU-hours.</p><p>Results and replay use recorded runs. Sandbox outcomes are illustrative. Nothing on this page runs the model.</p></footer></section>
+<script src="assets/arch.js"></script>
+<script src="assets/temper-results-data.js"></script>
+<script src="assets/temper-results.js"></script>
+<script src="assets/temper-data.js"></script>
+<script src="assets/temper.js"></script>
+<script src="assets/embed.js"></script>
+</body></html>

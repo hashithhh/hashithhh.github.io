@@ -1,0 +1,36 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1oyrul_afd568.js"
+3:"/_next/static/chunks/33wihdf0dcea8.js"
+4:"/_next/static/chunks/2da_ij3oooqoz.js"
+5:I[1801,["$2","$3","$4"],"Providers"]
+6:I[39756,["$2","$3","$4"],"default"]
+7:I[37457,["$2","$3","$4"],"default"]
+8:"/_next/static/chunks/2-ue40fbvxqhl.js"
+9:I[22016,["$2","$3","$4","$8"],""]
+12:"/_next/static/chunks/1o_m_nbkx6fbo.js"
+13:"/_next/static/chunks/14q45gi5fy4-f.js"
+14:I[79122,["$2","$3","$4","$12","$13"],"ProjectPage"]
+15:I[97367,["$2","$3","$4"],"OutletBoundary"]
+16:"$Sreact.suspense"
+19:"ViewportBoundary"
+1a:I[97367,["$2","$3","$4"],"$19"]
+1b:"MetadataBoundary"
+1c:I[97367,["$2","$3","$4"],"$1b"]
+1d:I[27201,["$2","$3","$4"],"IconMark"]
+:HL["/_next/static/chunks/0gg8ioak1dg-b.css","style"]
+b:X
+e:X
+e:C
+11:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L14",null,{"project":{"id":"visionguide-ai","mode":"creative","title":"VisionGuide AI","kind":["Assistive","vision"],"year":"2026","category":"Research prototype","cover":"/images/projects/visionguide-ai.jpg","summary":"Laptop software for a smart cane for visually impaired users: YOLOv8 object and hazard detection (stairs, poles, doors) with ByteTrack tracking, priority speech warnings, offline voice commands, OCR and a two-step Telegram SOS. The trained hazard detector reaches 0.72 AP50 on a public held-out test set, and the pipeline runs at 15 fps on a laptop GPU. That's public-data accuracy, not tested at our own camera mount, and the physical cane is still unbuilt. My UROP, graded 95/100.","madeWith":"Python, PyTorch, YOLOv8 (Ultralytics), ByteTrack, OpenCV, Vosk, Piper, faster-whisper, Gemini API, Telegram Bot API, NCNN, pytest","role":"Team member (team of three)","at":"SRM University AP · UROP","images":["/images/projects/visionguide-ai.jpg"],"credits":["Praveen Yerrapati, teammate","Pranay Bommidi, teammate","Anitha Rani Inturi, guide"],"thanks":[]}}],[["$","script","script-0",{"src":"/_next/static/chunks/1o_m_nbkx6fbo.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/14q45gi5fy4-f.js","async":true}]],["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":"$@18","v":null,"s":"$b"}}]]
+f:[["children",{"s":{"n":"id","t":"d","k":"visionguide-ai","s":[]},"h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@10","v":"$e","s":"$b"},"c":"$Q11"}]]
+c:[["children",{"s":"projects","h":262240,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
+0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1oyrul_afd568.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/33wihdf0dcea8.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/2da_ij3oooqoz.js","async":true}]],["$","html",null,{"lang":"en","className":"xktYVG_variable -WjKUq_variable antialiased","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[["$","main",null,{"className":"grid min-h-svh place-content-center gap-6 bg-ink px-6 text-center text-white","children":[["$","p",null,{"className":"text-sm text-white/70","children":["Hashith Alakunta"," ",["$","span",null,{"aria-hidden":"true","children":"/"}]," 404"]}],["$","h1",null,{"className":"font-serif text-[clamp(3rem,8vw,7rem)] leading-none tracking-tight","children":["Page ",["$","span",null,{"className":"italic","children":"not found"}]]}],["$","nav",null,{"aria-label":"Portfolio","className":"flex flex-wrap justify-center gap-3 text-sm","children":[["$","$L9",null,{"href":"/","className":"rounded-full bg-cream px-6 py-3 text-ink hover:bg-highlight","children":"← Home"}],["$","$L9",null,{"href":"/about","className":"rounded-full border border-white/35 px-6 py-3 hover:border-white","children":"About me"}]]}]]}],[]]}]}]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"VisionGuide AI · Hashith Alakunta"}],["$","meta","1",{"name":"description","content":"Laptop software for a smart cane for visually impaired users: YOLOv8 object and hazard detection (stairs, poles, doors) with ByteTrack tracking, priority speech warnings, offline voice commands, OCR and a two-step Telegram SOS. The trained hazard detector reaches 0.72 AP50 on a public held-out test set, and the pipeline runs at 15 fps on a laptop GPU. That's public-data accuracy, not tested at our own camera mount, and the physical cane is still unbuilt. My UROP, graded 95/100."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.207h6ixzpxgd_.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1d","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$b"}},"u":"$@1f","b":"664oBVVsEhLXXmmPSRJtg"}
+17:null
+b:300
+1f:true
+b:C
+10:"$undefined"
+d:"$undefined"
+a:"$undefined"
+1e:"$undefined"
+18:"$undefined"

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lodestone: a crash-safe vector store in C++</title>
+<meta name="description" content="Lodestone is a vector store written from scratch in C++: a write-ahead log, crash recovery and HNSW search, tested by killing it hundreds of times.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/swe.css">
+<style>
+  .art .spin { transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1); }
+  .art:hover .spin { transform: rotate(32deg); }
+  .zone { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 5 6; }
+  .zone-label { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+  .rec { transition: transform 0.55s var(--ease), opacity 0.4s; }
+  .rec.gone { opacity: 0; }
+  .step-row { transition: fill 0.2s; }
+  .stage.crashed #mem-frame { stroke: var(--red); stroke-width: 3; stroke-dasharray: none; }
+  .reader-dot { animation: pulse 1.2s infinite; }
+  .reader-dot:nth-child(2) { animation-delay: 0.3s; }
+  .reader-dot:nth-child(3) { animation-delay: 0.6s; }
+  .reader-dot:nth-child(4) { animation-delay: 0.9s; }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  .stage.crashed .reader-dot { animation: none; opacity: 0.2; }
+  .pt { transition: r 0.2s, fill 0.2s; }
+  .verdict { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+  .hook h1 { font-size: clamp(52px, 8.2vw, 150px); }
+  #l-planes .node.is-selected .box, #l-planes .node.is-lit .box { fill: #d9fbdf; }
+  .warn-build { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--red); }
+</style>
+<link rel="stylesheet" href="assets/brief.css">
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="topbar" aria-label="Page">
+    <a class="brand" href="#">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="4"><path d="M12 0v24"/><path d="M12 0v24" transform="rotate(45 12 12)"/><path d="M12 0v24" transform="rotate(90 12 12)"/><path d="M12 0v24" transform="rotate(135 12 12)"/></g></svg>
+      Hashith Alakunta
+    </a>
+    <nav aria-label="Sections">
+      
+      
+      
+      <a href="ledger.html">Previous: Ledger</a>
+    </nav>
+  </nav>
+
+  <!-- 1 · Hook -->
+  <header class="hook">
+    <div>
+      
+      <h1><span class="marker"><span>Lodestone</span></span></h1>
+      <p class="what">A vector database in C++ that keeps its data when the power goes out.</p>
+      <p class="problem">AI search apps store text and images as vectors, which are long lists of numbers. I built the storage and the search from scratch, then crashed it hundreds of times to check that nothing it had confirmed was lost.</p>
+    </div>
+    <div class="art" aria-hidden="true" style="background:#ff976b">
+      <svg viewBox="0 0 400 300" fill="none" stroke="#10100e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="translate(200 150) rotate(-22)" id="art-rings"></g>
+      </svg>
+    </div>
+  </header>
+
+  <!-- 2 · Key numbers -->
+  <section class="numbers" aria-label="Key results">
+    <div class="number">
+      
+      <div class="figure">0</div>
+      <p><strong>Confirmed writes lost</strong> in 200 crash tests, half of them simulated power cuts. The tests checked 77,628 operations.</p>
+      <svg id="n-d1" aria-hidden="true"></svg>
+    </div>
+    <div class="number">
+      
+      <div class="figure">96.3<small>%</small></div>
+      <p><strong>Of the true top 10 results found</strong> when searching a million vectors, typically in 0.19 milliseconds on a laptop.</p>
+      <svg id="n-d4" aria-hidden="true"></svg>
+    </div>
+    <div class="number">
+      
+      <div class="figure">1.6<small>× slower</small></div>
+      <p><strong>Than hnswlib and FAISS</strong>, two widely used search libraries, at 95% accuracy, comparing the slowest 5% of searches. I haven't pinned down the cause yet.</p>
+      <svg id="n-d3" aria-hidden="true"></svg>
+    </div>
+  </section>
+</div>
+
+<!-- 3 · Architecture -->
+
+
+<!-- 4 · Stack -->
+
+
+<!-- 5 · Decisions -->
+
+
+<!-- 6 · Limits -->
+
+
+<!-- 7 · Links -->
+<section class="section wrap" aria-labelledby="built">
+  <div class="section-head"><h2 id="built">What I built</h2></div>
+  <dl class="built">
+    <div><dt>Storage that recovers</dt><dd>Each write is saved to a log and flushed to disk before it is confirmed. After a crash, the log is replayed.</dd></div>
+    <div><dt>Search from the research paper</dt><dd>An HNSW index, written without a search library. Readers never wait while new vectors are being added.</dd></div>
+    <div><dt>A test that tries to break it</dt><dd>It kills the database at chosen moments and checks every confirmed write. I also gave it two deliberately broken versions, and it caught both.</dd></div>
+  </dl>
+  <p class="tools">C++20, write-ahead log, HNSW, AVX2, LazyFS, GoogleTest, ThreadSanitizer, CMake, HTTP API, Python client</p>
+</section>
+
+<section class="section wrap" aria-labelledby="flow">
+  <div class="section-head"><h2 id="flow">How it works</h2></div>
+  <ol class="flow"><li><b>Write</b>The vector goes into a log first.</li><li><b>Flush</b>It is confirmed only once it is safely on disk.</li><li><b>Crash</b>Anything still in memory is lost.</li><li><b>Recover</b>The log rebuilds everything that was confirmed.</li></ol>
+</section>
+
+<section class="section more" aria-label="Technical details">
+  <details id="more-try"><summary><h3>Pull the plug yourself</h3><span class="plus">+</span></summary>
+<section class="section" aria-labelledby="arch-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="arch-title">Try it</h2>
+      <p>Write some vectors, then crash the store and watch it recover. Switch to a deliberately broken build to see the kill test catch it. Click any part for details.</p>
+    </div>
+  </div>
+
+  <div class="explorer">
+    <div class="stage-col">
+      <div class="controls" role="group" aria-label="Controls">
+        <div class="control-group"><span id="lbl-view">Show</span>
+          <div class="seg" data-setting="view" aria-labelledby="lbl-view">
+            <button type="button" data-value="write" aria-pressed="true">Writes and crashes</button>
+            <button type="button" data-value="search">Search</button>
+          </div>
+        </div>
+        <div class="control-group w-only"><span id="lbl-build">Build</span>
+          <div class="seg" data-setting="build" aria-labelledby="lbl-build">
+            <button type="button" data-value="correct" aria-pressed="true">Correct</button>
+            <button type="button" data-value="skip">Broken: no fsync</button>
+            <button type="button" data-value="early">Broken: ack before flush</button>
+          </div>
+        </div>
+        <div class="control-group w-only">
+          <button type="button" class="btn solid" id="btn-insert">Insert a vector</button>
+          <button type="button" class="btn" id="btn-burst">Insert 6</button>
+          <button type="button" class="btn" id="btn-delete">Delete one</button>
+          <button type="button" class="btn" id="btn-ckpt">Checkpoint</button>
+          <button type="button" class="btn danger" id="btn-power">Pull the plug</button>
+          <button type="button" class="btn danger" id="btn-kill">SIGKILL</button>
+        </div>
+        <div class="control-group s-only" hidden><span id="lbl-ef">ef</span>
+          <div class="seg" data-setting="ef" aria-labelledby="lbl-ef">
+            <button type="button" data-value="16">16</button>
+            <button type="button" data-value="32">32</button>
+            <button type="button" data-value="64" aria-pressed="true">64</button>
+            <button type="button" data-value="128">128</button>
+          </div>
+          <button type="button" class="btn solid" id="btn-query">Run a new query</button>
+        </div>
+      </div>
+
+      <p class="stage-hint">Swipe sideways to see the whole diagram.</p>
+      <div class="stage-scroll">
+        <svg id="stage" class="stage" viewBox="0 0 1200 545" role="group" aria-label="Lodestone architecture">
+          <defs>
+            <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 z" fill="#10100e" />
+            </marker>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#ff5a4f" /><path d="M0 0V6" stroke="#10100e" stroke-width="1.5" />
+            </pattern>
+          </defs>
+
+          <!-- ── Writes and crashes ── -->
+          <g id="view-write">
+            <rect id="mem-frame" class="zone" x="612" y="14" width="568" height="204" rx="14" />
+            <text class="zone-label" x="628" y="36">Process memory</text>
+            <text class="t-small" x="744" y="36">gone after any crash</text>
+            <rect class="zone" x="24" y="344" width="1156" height="192" rx="14" />
+            <text class="zone-label" x="40" y="366">Disk</text>
+            <text class="t-small" x="76" y="366">survives a power cut, but only what was flushed</text>
+
+            <path class="edge" d="M174 74 H194" marker-end="url(#arrow)" />
+            <path class="edge" d="M366 74 H386" marker-end="url(#arrow)" />
+            <path class="edge" d="M588 112 H626" marker-end="url(#arrow)" />
+            <path class="edge" d="M488 200 V238" marker-end="url(#arrow)" />
+            <path class="edge" d="M488 326 V380" marker-end="url(#arrow)" />
+            <text class="t-small" x="498" y="223">write()</text>
+            <text class="t-small" x="498" y="336">fdatasync</text>
+
+            <g class="node" data-node="client">
+              <rect class="box" x="24" y="30" width="150" height="110" rx="12" />
+              <text class="t-title" x="40" y="58">Client</text>
+              <text class="t-sub" x="40" y="76">Python, or curl</text>
+              <text class="t-small" x="40" y="118" id="t-client">0 confirmed writes</text>
+            </g>
+            <g class="node" data-node="server">
+              <rect class="box" x="196" y="30" width="170" height="110" rx="12" />
+              <text class="t-title" x="212" y="58">HTTP server</text>
+              <text class="t-sub" x="212" y="76">HTTP/1.1 + JSON</text>
+              <text class="t-small" x="212" y="118">200 means durable</text>
+            </g>
+            <g class="node" data-node="writer">
+              <rect class="box" x="388" y="30" width="200" height="170" rx="12" />
+              <text class="t-title" x="404" y="58">Writer</text>
+              <text class="t-sub" x="404" y="76">One thread</text>
+              <text class="t-sub" x="572" y="58" text-anchor="end" id="t-lsn" style="fill:#10100e">LSN 0</text>
+              <g id="l-steps"></g>
+            </g>
+            <g class="node" data-node="table">
+              <rect class="box" x="628" y="50" width="262" height="152" rx="10" />
+              <text class="t-title" x="642" y="74">Vector table</text>
+              <text class="t-sub" x="642" y="91" id="t-table">0 live vectors</text>
+              <g id="l-table"></g>
+            </g>
+            <g class="node" data-node="hnsw">
+              <rect class="box" x="902" y="50" width="130" height="152" rx="10" />
+              <text class="t-title" x="916" y="74">HNSW graph</text>
+              <g id="l-hnsw"></g>
+            </g>
+            <g class="node" data-node="readers">
+              <rect class="box" x="1044" y="50" width="122" height="152" rx="10" />
+              <text class="t-title" x="1058" y="74">Readers</text>
+              <text class="t-sub" x="1058" y="91">4 threads</text>
+              <text class="t-small" x="1058" y="130">See LSN</text>
+              <text class="t-title" x="1058" y="156" id="t-visible" style="font-size:24px;font-weight:500">0</text>
+              <g>
+                <circle class="reader-dot" cx="1064" cy="182" r="5" fill="#61f579" stroke="#10100e" stroke-width="1.3" />
+                <circle class="reader-dot" cx="1084" cy="182" r="5" fill="#61f579" stroke="#10100e" stroke-width="1.3" />
+                <circle class="reader-dot" cx="1104" cy="182" r="5" fill="#61f579" stroke="#10100e" stroke-width="1.3" />
+                <circle class="reader-dot" cx="1124" cy="182" r="5" fill="#61f579" stroke="#10100e" stroke-width="1.3" />
+              </g>
+            </g>
+
+            <g class="node" data-node="harness">
+              <rect class="box" x="24" y="164" width="342" height="162" rx="12" />
+              <text class="t-title" x="40" y="192">Kill test</text>
+              <text class="t-sub" x="40" y="210">Checks every confirmed write after recovery</text>
+              <text class="t-small" x="40" y="240" id="t-trials">Trials run: 0</text>
+              <text class="t-small" x="40" y="258" id="t-checked">Confirmed operations checked: 0</text>
+              <text class="verdict" x="40" y="302" id="t-verdict">Waiting for a crash</text>
+            </g>
+
+            <g class="node" data-node="cache">
+              <rect class="box" x="388" y="240" width="792" height="86" rx="12" />
+              <text class="t-title" x="404" y="266">Page cache</text>
+              <text class="t-small" x="404" y="284">Kernel memory. Survives</text>
+              <text class="t-small" x="404" y="298">a kill, not a power cut.</text>
+            </g>
+
+            <g class="node" data-node="files">
+              <rect class="box" x="40" y="382" width="326" height="138" rx="12" />
+              <text class="t-title" x="56" y="408">Checkpoint files</text>
+              <text class="t-sub t-mono" x="56" y="434" id="t-manifest">MANIFEST → LSN 0</text>
+              <text class="t-sub t-mono" x="56" y="454" id="t-snap">snap/ (none yet)</text>
+              <text class="t-sub t-mono" x="56" y="474" id="t-index">index/ (none yet)</text>
+              <text class="t-small" x="56" y="504">Temp file, fsync, rename, fsync dir</text>
+            </g>
+
+            <g class="node" data-node="wal">
+              <rect class="box" x="388" y="382" width="792" height="138" rx="12" />
+              <text class="t-title" x="404" y="408">Write-ahead log</text>
+              <text class="t-sub t-mono" x="404" y="426">wal/000001.log</text>
+              <text class="t-small" x="404" y="458">len · crc32c · lsn</text>
+              <text class="t-small" x="404" y="472">type · id · vector</text>
+              <text class="t-small" x="404" y="504" id="t-wal-more"></text>
+            </g>
+
+            <g id="l-recs"></g>
+            <g id="l-legend" transform="translate(580 504)">
+              <rect width="12" height="12" rx="2" fill="#fffaec" stroke="#10100e" stroke-dasharray="3 2" /><text class="t-small" x="18" y="10">only in page cache</text>
+              <rect x="140" width="12" height="12" rx="2" fill="#61f579" stroke="#10100e" /><text class="t-small" x="158" y="10">flushed to disk</text>
+              <rect x="262" width="12" height="12" rx="2" fill="url(#hatch)" stroke="#10100e" /><text class="t-small" x="280" y="10">torn</text>
+              <circle cx="338" cy="6" r="4" fill="#10100e" /><text class="t-small" x="348" y="10">acknowledged to the client</text>
+            </g>
+          </g>
+
+          <!-- ── Search ── -->
+          <g id="view-search" style="display:none">
+            <g id="l-planes"></g>
+            <g class="node" data-node="query">
+              <rect class="box" x="920" y="30" width="260" height="140" rx="12" />
+              <text class="t-title" x="936" y="58">Query</text>
+              <text class="t-sub" x="936" y="76">Greedy descent through the</text>
+              <text class="t-sub" x="936" y="92">top layers, then a search of</text>
+              <text class="t-sub" x="936" y="108">width ef on layer 0</text>
+              <text class="t-title" x="936" y="148" id="t-ef" style="font-size:24px;font-weight:500">ef 64</text>
+            </g>
+            <g class="node" data-node="results">
+              <rect class="box" x="920" y="190" width="260" height="140" rx="12" />
+              <text class="t-title" x="936" y="218">Top 5 here</text>
+              <text class="t-sub" x="936" y="236">On this 2-D drawing of 90 points</text>
+              <text class="t-small" x="936" y="270" id="t-dist">Distances computed: –</text>
+              <text class="t-small" x="936" y="288" id="t-match">Same as a full scan: –</text>
+              <text class="t-small" x="936" y="306">The real index: 1M vectors, 128-d</text>
+            </g>
+            <g class="node" data-node="measured">
+              <rect class="box" x="920" y="350" width="260" height="170" rx="12" />
+              <text class="t-title" x="936" y="378">Measured on SIFT1M</text>
+              <text class="t-sub" x="936" y="396">One laptop thread, AVX2</text>
+              <text class="t-small" x="936" y="430">Recall@10</text>
+              <text class="t-title" x="936" y="458" id="t-recall" style="font-size:26px;font-weight:500">0.963</text>
+              <text class="t-small" x="1060" y="430">p50 latency</text>
+              <text class="t-title" x="1060" y="458" id="t-p50" style="font-size:26px;font-weight:500">188 µs</text>
+              <text class="t-small" x="936" y="500" id="t-sweep">M 16, ef_construction 200</text>
+            </g>
+          </g>
+
+          <g id="l-fx"></g>
+        </svg>
+      </div>
+
+      <div class="stage-foot">
+        <div class="stats" id="w-stats">
+          <span>Confirmed<b id="s-acked">0</b></span>
+          <span>Confirmed but not on disk<b id="s-exposed" class="good">0</b></span>
+          <span>Crashes<b id="s-crashes">0</b></span>
+          <span>Lost, all trials<b id="s-lost" class="good">0</b></span>
+        </div>
+        <div class="legend" id="foot-note">A simulation of Lodestone's real write, flush and recovery rules. Timing is slowed down to watch.</div>
+      </div>
+
+      <ol class="log" id="log" aria-label="What just happened" aria-live="polite"></ol>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-live="polite"></aside>
+  </div>
+</section>
+  </details>
+  <details id="more-why"><summary><h3>Why it's built this way</h3><span class="plus">+</span></summary>
+<section class="section wrap" aria-labelledby="dec-title">
+  <div class="section-head">
+    <h2 id="dec-title">Why it's built this way</h2>
+    <p>Three choices an interviewer will push on, with what each one cost.</p>
+  </div>
+  <div class="decisions">
+    <details class="decision">
+      <summary><span class="num">01</span><h3>Why flush to disk on every write?</h3><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="body">
+        <div><h5>Chose</h5><p>One <strong>fdatasync per write</strong>. A write is confirmed only after the flush covering it returns. A failed fsync stops the store; it never retries.</p></div>
+        <div><h5>Instead of</h5><p>Group commit, or flushing on a timer.</p></div>
+        <div><h5>Because, and the cost</h5><p>The API is synchronous with one writer, so group commit would cover nothing. Retrying a failed fsync can report success over lost data (PostgreSQL's 2018 "fsyncgate"). The cost: about <strong>1 ms per flush</strong>, which caps one writer near 800 to 1,000 confirmed writes a second.</p></div>
+      </div>
+    </details>
+    <details class="decision">
+      <summary><span class="num">02</span><h3>How do searches run while the graph is changing?</h3><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="body">
+        <div><h5>Chose</h5><p>Fixed-size neighbour lists made of <strong>atomics</strong>, rewritten in place by the single writer. Readers take no lock.</p></div>
+        <div><h5>Instead of</h5><p>A lock per node, as hnswlib does, or copy-on-write lists with epoch-based memory reclamation.</p></div>
+        <div><h5>Because, and the cost</h5><p>Readers never wait and nothing needs reclaiming. The cost: a reader can see a list halfway through a rewrite and take a slightly different route. Measured: with a writer inserting 500k vectors, <strong>no search pass scored below the quiet graph</strong>.</p></div>
+      </div>
+    </details>
+    <details class="decision">
+      <summary><span class="num">03</span><h3>Why refuse to start when the log is damaged?</h3><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="body">
+        <div><h5>Chose</h5><p>A bad record at the very end of the log is a crash artefact: truncate it. A bad record <strong>anywhere else</strong>: refuse to open and report its LSN.</p></div>
+        <div><h5>Instead of</h5><p>Skipping bad records and opening anyway.</p></div>
+        <div><h5>Because, and the cost</h5><p>A torn tail was never confirmed, so dropping it loses nothing. Damage in the middle may hold confirmed writes, and skipping it would turn that into silent loss. The cost is availability: <strong>a person has to look</strong> before the store opens again.</p></div>
+      </div>
+    </details>
+  </div>
+</section>
+  </details>
+  <details id="more-limits"><summary><h3>Where it falls short</h3><span class="plus">+</span></summary>
+<section class="section wrap" aria-labelledby="lim-title">
+  <div class="section-head">
+    <h2 id="lim-title">What it doesn't do</h2>
+    <p>Each of these is in the repository's measurement notes.</p>
+  </div>
+  <div class="limits">
+    <div class="limit">
+      <span class="tag">Slower</span>
+      <h3>About 1.6× slower than hnswlib and FAISS</h3>
+      <p>At recall 0.95 on SIFT1M, p95 latency is 1.57× hnswlib's and 1.56× FAISS's, on a 4-vCPU cloud VM with about ±15% noise.</p>
+      <p>The gap only appears once the data stops fitting in cache. Its exact cause isn't pinned down yet.</p>
+    </div>
+    <div class="limit">
+      <span class="tag">One writer</span>
+      <h3>Built for durability, not write throughput</h3>
+      <p>One writer and a flush per write: roughly 800 to 1,000 confirmed writes a second. A checkpoint briefly needs about twice the data in memory.</p>
+      <p>The HTTP API has no authentication or TLS, and binds to localhost by default.</p>
+    </div>
+    <div class="limit">
+      <span class="tag">Integration only</span>
+      <h3>Inside Nexus, it works; it isn't benchmarked</h3>
+      <p>As Nexus's optional vector backend, it returned the same results as an exact scan on 405 real chunks (recall@10 0.997).</p>
+      <p>That corpus is small and used hash embeddings, so no speed comparison with pgvector is claimed.</p>
+    </div>
+  </div>
+</section>
+  </details>
+</section>
+
+<section class="section wrap" aria-label="Links">
+  <div class="links">
+    <a href="mailto:hashith_alakunta@srmap.edu.in?subject=Lodestone%20code%20walkthrough">Ask for a code walkthrough <span class="go" aria-hidden="true">↗</span></a>
+    <a href="nexus.html">Next project: Nexus <span class="go" aria-hidden="true">→</span></a>
+    <a href="ledger.html">Previous project: Ledger <span class="go" aria-hidden="true">→</span></a>
+    <a href="bellows.html">AI side: Bellows <span class="go" aria-hidden="true">→</span></a>
+  </div>
+  <footer class="foot">
+    <p>The repository is private for now; the code, measurement notes and kill-test logs are shared on request.</p>
+    <p>Crash numbers: laptop, LazyFS for power loss, 2026-12-13. Search numbers: SIFT1M on a Ryzen 7 7735HS laptop, one thread. Comparison numbers: 4-vCPU cloud VM, median of 3 runs, hnswlib 0.9.0 and FAISS 1.16.1 built from pinned tags.</p>
+    <p>The write diagram simulates Lodestone's real rules (ack only after the covering flush, torn-tail truncation, replay from the checkpoint). The search diagram is a small 2-D graph drawn to show the walk; the measured index is 1M vectors of 128 dimensions.</p>
+  </footer>
+</section>
+
+<script src="assets/arch.js"></script>
+<script>
+(function () {
+  "use strict";
+  const { svg, Explorer, whenVisible, reducedMotion } = Arch;
+  const $ = (s) => document.querySelector(s);
+  const INK = "#10100e", PAPER = "#fcf4de", CARD = "#fffaec", GREEN = "#61f579", CORAL = "#ff976b", RED = "#ff5a4f", VIOLET = "#b5a7fc";
+  const stage = $("#stage");
+
+  /* ── Hero art (the portfolio's Lodestone drawing) ── */
+  (function () {
+    const g = $("#art-rings");
+    for (let i = 0; i < 10; i++) {
+      const e = svg("ellipse", { rx: 74 + i * 10, ry: 21 + i * 10, "stroke-width": 1.45 }, g);
+      if (i % 3 === 0) e.setAttribute("stroke-dasharray", "3 5");
+    }
+    const s = svg("g", { class: "spin" }, g);
+    svg("path", { d: "M-124 0 0-36 124 0 0 36Z", fill: PAPER }, s);
+    svg("path", { d: "m-124 0 124-36V0h124L0 36V0Z", fill: INK }, s);
+    svg("circle", { r: 13, fill: GREEN }, s);
+    svg("circle", { r: 4, fill: INK }, s);
+  })();
+
+  /* ── Key-number visuals ── */
+  (function () {
+    const a = $("#n-d1"); a.setAttribute("viewBox", "0 0 280 36");
+    for (let i = 0; i < 200; i++) svg("rect", { x: (i % 50) * 5.6, y: Math.floor(i / 50) * 9, width: 3.8, height: 6.5, rx: 1, fill: i < 100 ? GREEN : VIOLET, stroke: INK, "stroke-width": 0.5 }, a);
+    const SWEEP = [[10, .7087], [16, .8023], [24, .8658], [32, .9033], [48, .9432], [64, .9630], [96, .9816], [128, .9894], [192, .9953], [256, .9974]];
+    const b = $("#n-d4"); b.setAttribute("viewBox", "0 0 280 36");
+    const bx = (ef) => (Math.log(ef) - Math.log(10)) / (Math.log(256) - Math.log(10)) * 270 + 4;
+    const by = (r) => 32 - (r - 0.68) / 0.33 * 30;
+    svg("path", { d: SWEEP.map(([e, r], i) => `${i ? "L" : "M"}${bx(e)},${by(r)}`).join(""), fill: "none", stroke: INK, "stroke-width": 2 }, b);
+    svg("circle", { cx: bx(64), cy: by(.963), r: 5, fill: GREEN, stroke: INK, "stroke-width": 1.5 }, b);
+    svg("text", { x: bx(64) + 9, y: by(.963) + 14, "font-size": 11, fill: INK }, b).textContent = "ef 64";
+    const c = $("#n-d3"); c.setAttribute("viewBox", "0 0 280 36");
+    [["hnswlib", 1, PAPER], ["Lodestone", 1.57, GREEN]].forEach(([name, v, fill], i) => {
+      svg("rect", { x: 1, y: 2 + i * 18, width: v * 120, height: 12, rx: 3, fill, stroke: INK, "stroke-width": 1.2 }, c);
+      svg("text", { x: v * 120 + 9, y: 12 + i * 18, "font-size": 11, fill: INK }, c).textContent = name;
+    });
+  })();
+
+  /* ── Log, particles ── */
+  const logEl = $("#log");
+  function log(html, color) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="dot" style="background:${color || PAPER}"></span>${html}`;
+    logEl.prepend(li);
+    while (logEl.children.length > 6) logEl.lastChild.remove();
+  }
+  const fx = $("#l-fx"); const parts = []; let raf = null;
+  function travel(points, fill, ms) {
+    return new Promise((done) => {
+      if (reducedMotion()) { done(); return; }
+      const segs = []; let total = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [x1, y1] = points[i - 1], [x2, y2] = points[i];
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        segs.push({ x1, y1, x2, y2, len, at: total }); total += len;
+      }
+      const el = svg("rect", { width: 16, height: 12, rx: 2, fill, stroke: INK, "stroke-width": 1.5 }, fx);
+      parts.push({ el, segs, total, start: performance.now(), ms, done });
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+  }
+  function tick(now) {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      let t = (now - p.start) / p.ms;
+      if (t >= 1) { p.el.remove(); parts.splice(i, 1); p.done(); continue; }
+      t = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const d = t * p.total;
+      const s = p.segs.find((g) => d <= g.at + g.len) || p.segs[p.segs.length - 1];
+      const k = s.len ? (d - s.at) / s.len : 1;
+      p.el.setAttribute("x", s.x1 + (s.x2 - s.x1) * k - 8);
+      p.el.setAttribute("y", s.y1 + (s.y2 - s.y1) * k - 6);
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : null;
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion() ? Math.min(ms, 40) : ms));
+
+  /* ══════════════ Writes and crashes ══════════════ */
+  const W = {
+    build: "correct", lsn: 0, records: [], snap: { lsn: 0, live: [], index: false },
+    table: new Map(), visible: 0, expect: new Map(), sinceTrial: 0, acked: 0,
+    queue: [], busy: false, down: false, recovering: false, nextId: 101, epoch: 0,
+    trials: 0, checked: 0, lostTotal: 0, crashes: 0, step: -1,
+  };
+
+  /* Writer steps, per build */
+  const STEPS = {
+    correct: ["Validate, assign LSN", "write() the record", "fdatasync", "Apply and publish", "Acknowledge"],
+    skip: ["Validate, assign LSN", "write() the record", "fdatasync (skipped)", "Apply and publish", "Acknowledge"],
+    early: ["Validate, assign LSN", "write() the record", "Acknowledge (too early)", "fdatasync", "Apply and publish"],
+  };
+  const stepsG = $("#l-steps");
+  function renderSteps() {
+    stepsG.replaceChildren();
+    STEPS[W.build].forEach((label, i) => {
+      const y = 94 + i * 20;
+      svg("rect", { class: "step-row", x: 400, y: y - 13, width: 176, height: 18, rx: 4, fill: i === W.step ? GREEN : "transparent", stroke: i === W.step ? INK : "none", "stroke-width": 1.2 }, stepsG);
+      const t = svg("text", { x: 408, y, class: "t-sub", style: `fill:${INK}` }, stepsG);
+      t.textContent = `${i + 1}  ${label}`;
+      if (label.includes("skipped")) t.setAttribute("text-decoration", "line-through");
+    });
+  }
+  function setStep(name) { W.step = name < 0 ? -1 : name; renderSteps(); }
+  const stepIdx = (key) => STEPS[W.build].findIndex((l) => l.toLowerCase().startsWith(key));
+
+  /* Records: the WAL drawing */
+  const recG = $("#l-recs"); const recEls = new Map();
+  const COLS = 19, X0 = 590, CW = 30, Y_CACHE = 262, Y_DISK = 438;
+  function recPos(i) { return [X0 + i * CW, 0]; }
+  function renderRecords() {
+    const shown = W.records.slice(-COLS);
+    const keep = new Set(shown.map((r) => r.lsn));
+    for (const [lsn, el] of recEls) if (!keep.has(lsn)) { el.classList.add("gone"); setTimeout(() => el.remove(), 400); recEls.delete(lsn); }
+    shown.forEach((r, i) => {
+      let el = recEls.get(r.lsn);
+      if (!el) {
+        el = svg("g", { class: "rec" }, recG);
+        el.innerHTML = `<rect width="24" height="40" rx="3" stroke="#10100e" stroke-width="1.4"></rect>
+          <text x="12" y="17" text-anchor="middle" class="t-small" style="fill:#10100e;font-size:10px"></text>
+          <text x="12" y="31" text-anchor="middle" class="t-small" style="fill:#10100e;font-size:9px"></text>
+          <circle cx="12" cy="49" r="3.5" fill="#10100e"></circle>`;
+        el.style.transform = `translate(${X0 + i * CW}px, ${Y_CACHE - 30}px)`;
+        recEls.set(r.lsn, el);
+        requestAnimationFrame(() => place(el, r, i));
+      } else place(el, r, i);
+    });
+    const hidden = W.records.length - shown.length;
+    $("#t-wal-more").textContent = hidden > 0 ? `+${hidden} earlier records` : "";
+  }
+  function place(el, r, i) {
+    const y = r.state === "cache" ? Y_CACHE : Y_DISK;
+    el.style.transform = `translate(${X0 + i * CW}px, ${y}px)`;
+    const rect = el.querySelector("rect");
+    rect.setAttribute("fill", r.state === "cache" ? CARD : r.state === "torn" ? "url(#hatch)" : GREEN);
+    rect.setAttribute("stroke-dasharray", r.state === "cache" ? "4 3" : "");
+    const [t1, t2] = el.querySelectorAll("text");
+    t1.textContent = r.lsn;
+    t2.textContent = r.op === "del" ? "DEL" : "INS";
+    const dot = el.querySelector("circle");
+    dot.style.display = r.acked ? "" : "none";
+    dot.setAttribute("fill", r.acked && r.state === "cache" ? RED : INK);
+  }
+
+  /* Memory: table, graph, readers */
+  const tableG = $("#l-table"), hnswG = $("#l-hnsw");
+  const hpos = (id) => { const h = Math.sin(id * 12.9898) * 43758.5453; const f = h - Math.floor(h); const g = Math.sin(id * 78.233) * 12345.678; const e = g - Math.floor(g); return [914 + f * 106, 104 + e * 88]; };
+  function renderMemory() {
+    tableG.replaceChildren(); hnswG.replaceChildren();
+    const slots = [...W.table.entries()];
+    const show = slots.slice(-70);
+    show.forEach(([id, s], i) => {
+      const x = 642 + (i % 14) * 17, y = 104 + Math.floor(i / 14) * 18;
+      svg("rect", { x, y, width: 13, height: 13, rx: 2.5, fill: s.death ? CORAL : GREEN, stroke: INK, "stroke-width": 1.1 }, tableG);
+      if (s.death) svg("path", { d: `M${x + 3} ${y + 3}l7 7m0-7l-7 7`, stroke: INK, "stroke-width": 1.3 }, tableG);
+    });
+    const live = slots.filter(([, s]) => !s.death).map(([id]) => id);
+    $("#t-table").textContent = W.down ? "Empty: the process died" : `${live.length} live vector${live.length === 1 ? "" : "s"}`;
+    const pts = live.slice(-40).map((id) => ({ id, p: hpos(id) }));
+    pts.forEach((a) => {
+      pts.map((b) => ({ b, d: Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]) })).filter((x) => x.b !== a).sort((x, y) => x.d - y.d).slice(0, 2)
+        .forEach(({ b }) => svg("line", { x1: a.p[0], y1: a.p[1], x2: b.p[0], y2: b.p[1], stroke: INK, "stroke-width": 0.8, "stroke-opacity": 0.5 }, hnswG));
+    });
+    pts.forEach(({ p }) => svg("circle", { cx: p[0], cy: p[1], r: 3.2, fill: GREEN, stroke: INK, "stroke-width": 1 }, hnswG));
+    $("#t-visible").textContent = W.down ? "–" : W.visible;
+    stage.classList.toggle("crashed", W.down);
+  }
+  function renderFiles() {
+    const s = W.snap.lsn;
+    const pad = (n) => String(n).padStart(6, "0");
+    $("#t-manifest").textContent = `MANIFEST → LSN ${s}`;
+    $("#t-snap").textContent = s ? `snap/${pad(s)}.vec  (${W.snap.live.length} vectors)` : "snap/ (none yet)";
+    $("#t-index").textContent = W.snap.index ? `index/${pad(s)}.hnsw` : "index/ (none yet)";
+  }
+  function renderStats() {
+    $("#t-lsn").textContent = `LSN ${W.lsn}`;
+    $("#t-client").textContent = `${W.acked} confirmed write${W.acked === 1 ? "" : "s"}`;
+    $("#s-acked").textContent = W.acked;
+    const exposed = W.records.filter((r) => r.acked && r.state === "cache").length;
+    const ex = $("#s-exposed"); ex.textContent = exposed; ex.className = exposed ? "bad" : "good";
+    $("#s-crashes").textContent = W.crashes;
+    const l = $("#s-lost"); l.textContent = W.lostTotal; l.className = W.lostTotal ? "bad" : "good";
+    $("#t-trials").textContent = `Trials run: ${W.trials}`;
+    $("#t-checked").textContent = `Confirmed operations checked: ${W.checked}`;
+  }
+  function renderW() { renderRecords(); renderMemory(); renderFiles(); renderStats(); renderSteps(); }
+
+  /* The writer loop */
+  function enqueue(op) {
+    if (W.recovering) { log("Recovery is running. Writes wait until the store opens."); return; }
+    W.queue.push(op);
+    pump();
+  }
+  async function pump() {
+    if (W.busy || W.down) return;
+    W.busy = true;
+    const ep = W.epoch;
+    while (W.queue.length && ep === W.epoch && !W.down) {
+      const op = W.queue.shift();
+      if (op.op === "ckpt") await checkpoint(ep); else await write(op, ep);
+    }
+    if (ep === W.epoch) { W.busy = false; setStep(-1); }
+  }
+  const alive = (ep) => ep === W.epoch && !W.down;
+
+  async function write(op, ep) {
+    setStep(0);
+    await travel([[174, 74], [196, 74], [366, 74], [388, 74]], op.op === "del" ? CORAL : GREEN, 520);
+    if (!alive(ep)) return;
+    const rec = { lsn: ++W.lsn, op: op.op, id: op.id, state: "cache", acked: false, born: performance.now() };
+    setStep(1);
+    W.records.push(rec); renderRecords(); renderStats();
+    await wait(380);
+    if (!alive(ep)) return;
+    if (W.build === "early") {
+      setStep(2); ack(rec);
+      await wait(1100);
+      if (!alive(ep)) return;
+      setStep(3); await wait(420); if (!alive(ep)) return;
+      rec.state = "disk"; renderRecords(); renderStats();
+      setStep(4); apply(rec); await wait(200);
+      return;
+    }
+    setStep(2);
+    if (W.build === "correct") {
+      await wait(480); if (!alive(ep)) return;
+      rec.state = "disk"; renderRecords();
+    } else await wait(120);
+    if (!alive(ep)) return;
+    setStep(3); apply(rec); await wait(220);
+    if (!alive(ep)) return;
+    setStep(4); ack(rec); await wait(160);
+  }
+  function apply(rec) {
+    if (rec.op === "ins") W.table.set(rec.id, { birth: rec.lsn, death: null });
+    else { const s = W.table.get(rec.id); if (s) s.death = rec.lsn; }
+    W.visible = rec.lsn;
+    renderMemory();
+  }
+  function ack(rec) {
+    rec.acked = true; W.acked++; W.sinceTrial++;
+    W.expect.set(rec.id, rec.op === "ins");
+    renderRecords(); renderStats();
+    travel([[388, 96], [196, 96], [174, 96]], GREEN, 420);
+    const exposed = rec.state === "cache";
+    log(`<code>200 OK</code> for ${rec.op === "ins" ? "insert" : "delete"} of id ${rec.id} (LSN ${rec.lsn})${exposed ? ". <b>Not on disk yet.</b>" : ", already on disk."}`, exposed ? RED : GREEN);
+  }
+
+  async function checkpoint(ep) {
+    const L = W.visible;
+    if (!L || L === W.snap.lsn) { log("Nothing new to checkpoint."); return; }
+    setStep(-1);
+    log(`Checkpoint at LSN ${L}: write the snapshot to a temp file, fsync, rename, fsync the directory.`, VIOLET);
+    await travel([[488, 200], [470, 330], [300, 420]], VIOLET, 600);
+    if (!alive(ep)) return;
+    await wait(300); if (!alive(ep)) return;
+    log("Write the graph to <code>index/</code> the same way, so the next start can skip a rebuild.", VIOLET);
+    await wait(500); if (!alive(ep)) return;
+    W.snap = { lsn: L, live: [...W.table.entries()].filter(([, s]) => !s.death).map(([id]) => id), index: true };
+    renderFiles();
+    log(`MANIFEST now points at LSN ${L}. Only now are older log records deleted.`, VIOLET);
+    await wait(300); if (!alive(ep)) return;
+    W.records = W.records.filter((r) => r.lsn > L);
+    renderRecords(); renderStats();
+  }
+
+  // The kernel writes dirty pages back on its own schedule.
+  setInterval(() => {
+    if (W.down || W.recovering) return;
+    const now = performance.now();
+    const old = W.records.filter((r) => r.state === "cache" && now - r.born > 9000);
+    if (old.length) {
+      old.forEach((r) => (r.state = "disk"));
+      renderRecords(); renderStats();
+      log(`The kernel wrote ${old.length} record${old.length > 1 ? "s" : ""} back to disk on its own schedule. Lucky, not guaranteed.`);
+    }
+  }, 1000);
+
+  /* Crashes and recovery */
+  function crash(kind) {
+    if (W.recovering) return;
+    W.epoch++; W.down = true; W.busy = false; W.queue = []; W.crashes++;
+    setStep(-1);
+    if (kind === "power") {
+      const cached = W.records.filter((r) => r.state === "cache");
+      const last = W.records[W.records.length - 1];
+      let torn = null;
+      if (last && last.state === "cache" && Math.random() < 0.6) { torn = last; last.state = "torn"; }
+      W.records = W.records.filter((r) => r.state !== "cache");
+      const gone = cached.filter((r) => r !== torn);
+      const ackedLost = cached.filter((r) => r.acked).length;
+      const parts = [];
+      if (gone.length) parts.push(`${gone.length} record${gone.length === 1 ? "" : "s"} still in the page cache vanished`);
+      if (torn) parts.push(`LSN ${torn.lsn} reached disk half-written`);
+      log(`Power cut. ${parts.length ? parts.join(", and ") + "." : "Nothing was waiting in the page cache."}${ackedLost ? ` <b>${ackedLost} of those had been confirmed to the client.</b>` : ""}`, RED);
+    } else {
+      const cached = W.records.filter((r) => r.state === "cache").length;
+      log(`<code>SIGKILL</code>. The process is gone, but the page cache isn't: ${cached ? `${cached} unflushed record${cached > 1 ? "s are" : " is"} still readable.` : "nothing was waiting in it."} A kill can't catch a missing fsync.`, RED);
+    }
+    W.table = new Map(); W.visible = 0;
+    renderW();
+    W.recovering = true;
+    setTimeout(() => recover(kind), 1100);
+  }
+
+  async function recover(kind) {
+    const ep = W.epoch;
+    log(`Restart: take <code>LOCK</code>, read MANIFEST (LSN ${W.snap.lsn}).`);
+    await wait(600); if (ep !== W.epoch) return;
+    W.snap.live.forEach((id) => W.table.set(id, { birth: W.snap.lsn, death: null }));
+    W.visible = W.snap.lsn;
+    W.down = false; renderMemory(); W.down = true;
+    if (W.snap.lsn) log(`Loaded <code>snap/</code> at LSN ${W.snap.lsn}: ${W.snap.live.length} vectors.`);
+    await wait(450); if (ep !== W.epoch) return;
+    const tail = W.records.filter((r) => r.lsn > W.snap.lsn).sort((a, b) => a.lsn - b.lsn);
+    let replayed = 0;
+    for (const r of tail) {
+      if (r.state === "torn") {
+        log(`LSN ${r.lsn} fails its CRC and nothing valid follows: a torn tail. Truncated. It was never confirmed.`, CORAL);
+        W.records = W.records.filter((x) => x !== r);
+        renderRecords();
+        continue;
+      }
+      if (r.state === "cache") r.state = "disk";   // after a kill the kernel still holds it and writes it back
+      if (r.op === "ins") W.table.set(r.id, { birth: r.lsn, death: null });
+      else { const s = W.table.get(r.id); if (s) s.death = r.lsn; }
+      W.visible = r.lsn; replayed++;
+      W.down = false; renderMemory(); W.down = true; renderRecords();
+      await wait(110); if (ep !== W.epoch) return;
+    }
+    log(`Replayed ${replayed} log record${replayed === 1 ? "" : "s"} after the checkpoint. ${W.snap.index ? "Loaded the saved graph and added them." : "Rebuilt the graph from the table."}`);
+    W.lsn = Math.max(W.snap.lsn, ...W.records.map((r) => r.lsn), 0);
+    await wait(400); if (ep !== W.epoch) return;
+    W.down = false; W.recovering = false;
+    verify(kind);
+    renderW();
+    if (W.queue.length) pump();
+  }
+
+  function verify(kind) {
+    let lost = 0;
+    for (const [id, present] of W.expect) {
+      const s = W.table.get(id);
+      const isLive = !!(s && !s.death);
+      if (present !== isLive) lost++;
+    }
+    W.trials++; W.checked += W.sinceTrial; W.lostTotal += lost;
+    const v = $("#t-verdict");
+    if (lost) {
+      v.textContent = `${lost} confirmed write${lost > 1 ? "s" : ""} lost`;
+      v.style.fill = "#b3261e";
+      log(`Kill test: <b>${lost} confirmed write${lost > 1 ? "s" : ""} missing</b> after ${kind === "power" ? "the power cut" : "the kill"}. This build fails.`, RED);
+    } else {
+      v.textContent = "0 confirmed writes lost";
+      v.style.fill = INK;
+      log(`Kill test: every confirmed write is back, byte for byte. Store open at LSN ${W.visible}.`, GREEN);
+    }
+    // the next trial starts from what is actually stored
+    W.expect = new Map([...W.table.entries()].map(([id, s]) => [id, !s.death]));
+    W.sinceTrial = 0;
+  }
+
+  /* Buttons */
+  $("#btn-insert").addEventListener("click", () => enqueue({ op: "ins", id: W.nextId++ }));
+  $("#btn-burst").addEventListener("click", () => { for (let i = 0; i < 6; i++) enqueue({ op: "ins", id: W.nextId++ }); });
+  $("#btn-delete").addEventListener("click", () => {
+    const pending = new Set(W.queue.filter((q) => q.op === "del").map((q) => q.id));
+    const live = [...W.table.entries()].filter(([id, s]) => !s.death && !pending.has(id)).map(([id]) => id);
+    if (!live.length) { log("No live vector to delete. Insert one first."); return; }
+    enqueue({ op: "del", id: live[Math.floor(Math.random() * live.length)] });
+  });
+  $("#btn-ckpt").addEventListener("click", () => enqueue({ op: "ckpt" }));
+  $("#btn-power").addEventListener("click", () => crash("power"));
+  $("#btn-kill").addEventListener("click", () => crash("kill"));
+  document.querySelector('[data-setting="build"]').addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    W.build = b.dataset.value;
+    document.querySelectorAll('[data-setting="build"] button').forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderSteps();
+    log(W.build === "correct" ? "Back to the correct build." : W.build === "skip"
+      ? "Broken build: never fsyncs. Insert some vectors, then try SIGKILL, then pull the plug."
+      : "Broken build: confirms a write before flushing it. Pull the plug right after a confirmation.", W.build === "correct" ? GREEN : RED);
+  });
+
+  /* ══════════════ Search ══════════════ */
+  const SWEEP = { 16: [0.8023, 65, 90], 32: [0.9033, 107, 138], 64: [0.9630, 188, 230], 128: [0.9894, 342, 419] };
+  const BEAM = { 16: 5, 32: 7, 64: 10, 128: 16 };
+  let ef = 64;
+  // A small seeded 2-D graph, built the HNSW way: random levels, nearest neighbours per layer.
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const N = 90;
+  const P = Array.from({ length: N }, () => ({ u: 0.04 + rnd() * 0.92, v: 0.06 + rnd() * 0.88, level: 0 }));
+  P.forEach((p) => (p.level = Math.min(2, Math.floor(-Math.log(rnd()) / Math.log(4)))));
+  const tops = P.filter((p) => p.level === 2);
+  for (let i = 0; tops.length < 3; i++) if (P[i].level < 2) { P[i].level = 2; tops.push(P[i]); }
+  const layerIds = [0, 1, 2].map((L) => P.map((p, i) => (p.level >= L ? i : -1)).filter((i) => i >= 0));
+  const d2 = (a, b) => (a.u - b.u) ** 2 + (a.v - b.v) ** 2;
+  const NB = [0, 1, 2].map((L) => {
+    const ids = layerIds[L], m = L === 0 ? 6 : 3, nb = new Map(ids.map((i) => [i, new Set()]));
+    ids.forEach((i) => ids.filter((j) => j !== i).sort((a, b) => d2(P[i], P[a]) - d2(P[i], P[b])).slice(0, m).forEach((j) => { nb.get(i).add(j); nb.get(j).add(i); }));
+    return nb;
+  });
+  const ENTRY = layerIds[2][0];
+
+  const Y0 = { 2: 24, 1: 186, 0: 348 };
+  const proj = (u, v, L) => [40 + u * 600 + (1 - v) * 170, Y0[L] + 22 + v * 122];
+  const planes = $("#l-planes");
+  const ptEls = [{}, {}, {}];
+  const qEls = [];
+  const LAYER_TEXT = { 2: ["Layer 2", "Long hops"], 1: ["Layer 1", "Shorter hops"], 0: ["Layer 0", "Every vector"] };
+  [2, 1, 0].forEach((L) => {
+    const g = svg("g", { class: "node", "data-node": `layer${L}` }, planes);
+    const c = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => proj(u, v, L));
+    svg("polygon", { class: "box", points: c.map((p) => p.join(",")).join(" "), "stroke-linejoin": "round" }, g);
+    svg("text", { class: "t-title", x: 820, y: Y0[L] + 70 }, g).textContent = LAYER_TEXT[L][0];
+    svg("text", { class: "t-small", x: 820, y: Y0[L] + 88 }, g).textContent = `${layerIds[L].length} points`;
+    const eg = svg("g", {}, g);
+    NB[L].forEach((set, i) => set.forEach((j) => { if (j > i) { const a = proj(P[i].u, P[i].v, L), b = proj(P[j].u, P[j].v, L); svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: INK, "stroke-width": 0.8, "stroke-opacity": 0.35 }, eg); } }));
+    layerIds[L].forEach((i) => {
+      const [x, y] = proj(P[i].u, P[i].v, L);
+      ptEls[L][i] = svg("circle", { class: "pt", cx: x, cy: y, r: L ? 5 : 3.6, fill: PAPER, stroke: INK, "stroke-width": 1.3 }, g);
+    });
+    qEls[L] = svg("path", { d: "", fill: CORAL, stroke: INK, "stroke-width": 1.5 }, g);
+  });
+  // the user's sentence for layer 0 lives in LAYER_TEXT; the walk is drawn on top
+  const pathG = svg("g", {}, planes);
+  [0, 1, 2].forEach((L) => svg("text", { class: "t-small", x: 820, y: Y0[L] + 104 }, planes).textContent = LAYER_TEXT[L][1]);
+
+  let q = { u: 0.62, v: 0.55 };
+  let searching = 0;
+  function drawQuery() {
+    [0, 1, 2].forEach((L) => { const [x, y] = proj(q.u, q.v, L); qEls[L].setAttribute("d", `M${x} ${y - 9}l9 9-9 9-9-9z`); });
+  }
+  function resetPts() {
+    [0, 1, 2].forEach((L) => Object.values(ptEls[L]).forEach((el) => { el.setAttribute("fill", PAPER); el.setAttribute("r", L ? 5 : 3.6); el.setAttribute("stroke-width", 1.3); }));
+    pathG.replaceChildren();
+  }
+  function plan() {
+    const ev = []; let cur = ENTRY, dist = 0;
+    const dq = (i) => { dist++; return d2(P[i], q); };
+    dq(cur);
+    for (const L of [2, 1]) {
+      ev.push({ L, i: cur, t: "at" });
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (const j of NB[L].get(cur)) { ev.push({ L, i: j, t: "look" }); if (dq(j) < d2(P[cur], q)) { ev.push({ L, i: j, t: "move", from: cur }); cur = j; moved = true; } }
+      }
+      ev.push({ L, i: cur, t: "down" });
+    }
+    const W0 = BEAM[ef], seen = new Set([cur]);
+    let cand = [cur], best = [cur]; dq(cur);
+    ev.push({ L: 0, i: cur, t: "at" });
+    while (cand.length) {
+      cand.sort((a, b) => d2(P[a], q) - d2(P[b], q));
+      const c = cand.shift();
+      const worst = best.slice().sort((a, b) => d2(P[a], q) - d2(P[b], q))[best.length - 1];
+      if (best.length >= W0 && d2(P[c], q) > d2(P[worst], q)) break;
+      for (const j of NB[0].get(c)) {
+        if (seen.has(j)) continue; seen.add(j); dq(j);
+        ev.push({ L: 0, i: j, t: "look" });
+        best.push(j); best.sort((a, b) => d2(P[a], q) - d2(P[b], q)); if (best.length > W0) best.pop();
+        if (best.includes(j)) cand.push(j);
+      }
+    }
+    const top = best.slice(0, 5);
+    const exact = layerIds[0].slice().sort((a, b) => d2(P[a], q) - d2(P[b], q)).slice(0, 5);
+    return { ev, top, exact, dist };
+  }
+  async function runSearch() {
+    const me = ++searching;
+    resetPts(); drawQuery();
+    $("#t-dist").textContent = "Distances computed: …"; $("#t-match").textContent = "Same as a full scan: …";
+    const { ev, top, exact, dist } = plan();
+    for (const e of ev) {
+      if (me !== searching) return;
+      const el = ptEls[e.L][e.i];
+      if (e.t === "look") { if (el.getAttribute("fill") === PAPER) el.setAttribute("fill", VIOLET); await wait(view === "search" ? 45 : 0); }
+      else if (e.t === "move" || e.t === "at") {
+        el.setAttribute("fill", GREEN); el.setAttribute("r", e.L ? 7 : 5);
+        if (e.from !== undefined) { const a = proj(P[e.from].u, P[e.from].v, e.L), b = proj(P[e.i].u, P[e.i].v, e.L); svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: INK, "stroke-width": 2.5 }, pathG); }
+        await wait(260);
+      } else if (e.t === "down") {
+        const a = proj(P[e.i].u, P[e.i].v, e.L), b = proj(P[e.i].u, P[e.i].v, e.L - 1);
+        svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: INK, "stroke-width": 2, "stroke-dasharray": "4 4" }, pathG);
+        await wait(380);
+      }
+    }
+    if (me !== searching) return;
+    top.forEach((i) => { const el = ptEls[0][i]; el.setAttribute("fill", GREEN); el.setAttribute("r", 6); el.setAttribute("stroke-width", 2.2); });
+    const hit = top.filter((i) => exact.includes(i)).length;
+    $("#t-dist").textContent = `Distances computed: ${dist} of ${N}`;
+    $("#t-match").textContent = `Same as a full scan: ${hit} of 5`;
+  }
+  function setEf(v) {
+    ef = +v;
+    document.querySelectorAll('[data-setting="ef"] button').forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.value === ef)));
+    const [r, p50] = SWEEP[ef];
+    $("#t-ef").textContent = `ef ${ef}`;
+    $("#t-recall").textContent = r.toFixed(3);
+    $("#t-p50").textContent = `${p50} µs`;
+    if (view === "search") runSearch();
+  }
+  document.querySelector('[data-setting="ef"]').addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setEf(b.dataset.value); });
+  $("#btn-query").addEventListener("click", () => { q = { u: 0.1 + Math.random() * 0.8, v: 0.1 + Math.random() * 0.8 }; runSearch(); });
+
+  /* Views */
+  let view = "write";
+  function setView(v) {
+    view = v;
+    $("#view-write").style.display = v === "write" ? "" : "none";
+    $("#view-search").style.display = v === "search" ? "" : "none";
+    document.querySelectorAll(".w-only").forEach((el) => (el.hidden = v !== "write"));
+    document.querySelectorAll(".s-only").forEach((el) => (el.hidden = v !== "search"));
+    $("#w-stats").hidden = v !== "write";
+    $("#foot-note").textContent = v === "write"
+      ? "A simulation of Lodestone's real write, flush and recovery rules. Timing is slowed down to watch."
+      : "Violet: distances computed. Green: the path, then the 5 results. A 2-D drawing; the real index is 1M vectors of 128 dimensions.";
+    document.querySelectorAll('[data-setting="view"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === v)));
+    if (v === "search") runSearch();
+  }
+  document.querySelector('[data-setting="view"]').addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setView(b.dataset.value); });
+
+  /* ── Inspector ── */
+  const nodes = {
+    client: { title: "Client", lead: "Anything that speaks HTTP. The Python client uses only the standard library, so Nexus calls it with no extra install.",
+      how: "A write is confirmed when the server answers 200. That 200 carries the same promise as an OK from the library: the record is on disk.", file: "clients/python/lodestone_client.py" },
+    server: { title: "HTTP server", lead: "lodestone_server serves one store over HTTP/1.1 with JSON bodies.",
+      how: "Networking and JSON libraries are linked into the server only. The storage library itself has no dependencies. No authentication or TLS; it binds to 127.0.0.1 by default.",
+      measure: "Search round trip from Python: p50 733 µs at ef 64 (cloud VM, 10k vectors).", stack: "cpp-httplib, nlohmann/json", file: "server/http_api.cc" },
+    writer: { title: "Writer", lead: "One thread does every write, in order: validate, assign the next LSN, write the record, flush, apply, acknowledge.",
+      how: "Durable first, visible second: a reader can never see a write that could still vanish in a crash. NaN and infinite values are rejected before anything is written. If fsync fails, the store stops accepting writes rather than retry.",
+      measure: "About 1 ms per flush on the laptop, so roughly 800 to 1,000 confirmed writes a second.", file: "src/store.cc, src/wal.cc" },
+    cache: { title: "Page cache", lead: "Where write() puts the bytes. Kernel memory, not disk.",
+      how: "This is the whole trick. After a SIGKILL the kernel still holds these pages and writes them out later, so a build that never fsyncs looks fine. After a power cut they're gone. That's why the kill test also runs on LazyFS, which throws away every unflushed byte.",
+      measure: "Build with no fsync: 99 of 100 power-loss trials failed.", file: "scripts/killtest-powerloss.sh" },
+    wal: { title: "Write-ahead log", lead: "Every insert and delete becomes one record, written with a single write() call.",
+      how: "Each record carries its length, a CRC32C checksum, the LSN, the type, the id and the vector. On restart a bad record at the very end is a torn write and is cut off; a bad record anywhere else stops the store from opening.",
+      measure: "Recovery reads 100,000 records (56 MB) in 137 ms. The store checkpoints every 64 MiB of log to keep this short.", file: "src/wal.cc, src/format.cc" },
+    files: { title: "Checkpoint files", lead: "A snapshot of every live vector, the HNSW graph, and a MANIFEST that says which ones are current.",
+      how: "Each file is written under a temporary name, fsynced, renamed, then the directory is fsynced. A crash between any two steps leaves either the old MANIFEST or the new one, never a mix. Old log segments are deleted only after the new MANIFEST is on disk.",
+      measure: "With the saved graph, a 100k store opens in 0.16 s instead of 56 s of rebuild (cloud VM).", file: "src/store.cc" },
+    table: { title: "Vector table", lead: "Vectors in slots that never move, in chunks that double in size.",
+      how: "Each slot records the LSN that created it and the LSN that deleted it. A reader at LSN V sees a slot only if it was born at or before V and not yet dead: that's how deletes stay invisible without a lock. Compaction rebuilds the table once half the slots are dead.",
+      file: "src/vector_table.h, src/slot_store.h" },
+    hnsw: { title: "HNSW graph", lead: "The search index, written from the original paper rather than copied from hnswlib.",
+      how: "Neighbour lists are fixed-size arrays of atomics, so the writer can update them while searches run. Distances use a hand-written AVX2+FMA kernel, chosen at runtime, which made build and search 1.7× faster than the scalar loop. See the Search view.",
+      measure: "Recall@10 0.963 at ef 64 on SIFT1M. After deleting 50% and compacting: 0.964.", file: "src/hnsw.h, src/distance.cc" },
+    readers: { title: "Readers", lead: "Any number of threads search while the writer works, without ever taking its lock.",
+      how: "The writer publishes the last flushed LSN with a release store; a reader loads it once and sees the store exactly as of that LSN for the whole query.",
+      measure: "7.5 million reads re-checked during 200 crash trials: 0 torn. A broken build that publishes too early passed the value checks but failed under ThreadSanitizer, so CI runs both.", stack: "std::atomic, ThreadSanitizer", file: "src/store.cc" },
+    harness: { title: "Kill test", lead: "Kills the store at random moments and at 8 named points inside the write path and checkpoint, then checks every confirmed write.",
+      how: "The harness records confirmations in its own process. After each recovery: every confirmed write is back byte for byte, every confirmed delete stayed deleted, and nothing appeared that was never written. Two deliberately broken builds run through the same harness to prove it can fail. Try them with the Build switch.",
+      measure: "0 lost in 100 power-loss trials (57,605 operations) and 100 SIGKILL trials (20,023). The two broken builds failed 99/100 and 23/100.", file: "tools/killtest/, scripts/killtest.sh" },
+    layer2: { title: "Top layer", lead: "A handful of points with long links. The search starts here and jumps greedily toward the query.",
+      how: "Each point's top layer is drawn at random: most stop at layer 0, a few reach higher. That makes the upper layers a sparse express lane." },
+    layer1: { title: "Middle layer", lead: "More points, shorter links. The search keeps moving to whichever neighbour is closer, then drops a layer." },
+    layer0: { title: "Bottom layer", lead: "Every vector. Here the search keeps a list of ef candidates and widens out from the entry point.",
+      how: "Larger ef means more distances computed and better recall. The neighbour lists are atomics, so this walk runs while the writer is inserting.",
+      measure: "With a writer inserting 500k vectors, no search pass scored below the quiet graph.", file: "src/hnsw.h" },
+    query: { title: "Query", lead: "A vector to find neighbours for. Change ef above to trade speed for recall." },
+    results: { title: "Results", lead: "The 5 nearest points this walk found, checked against a full scan of all 90.",
+      how: "The real check is the same idea at scale: the exact index's top 10 for each of 10,000 queries, itself checked against the published ground truth first." },
+    measured: { title: "Measured", lead: "The real numbers for the ef you picked: SIFT1M, a million 128-dimensional vectors, M 16, ef_construction 200, one laptop thread.",
+      how: "Against hnswlib and FAISS on a cloud VM, at recall 0.95 Lodestone's p95 is 1.57× and 1.56× theirs. Same recall at the same ef as hnswlib, to the third decimal.",
+      file: "docs/measurements/d4-2026-12-14.md" },
+  };
+  const tour = [
+    { id: "client", say: "A client sends a vector over HTTP.", onEnter: () => setView("write") },
+    { id: "writer", say: "One writer thread handles it, step by step. Insert a vector and watch the steps light up." },
+    { id: "cache", say: "write() only reaches the kernel's page cache. That's memory, not disk." },
+    { id: "wal", say: "fdatasync pushes it to disk. Only then does the client get its 200." },
+    { id: "table", say: "Then the vector becomes visible in memory, tagged with its LSN." },
+    { id: "readers", say: "Readers search at one LSN and never wait for the writer." },
+    { id: "files", say: "Checkpoints save the table and graph, so restarts don't replay everything." },
+    { id: "harness", say: "Now pull the plug. Then switch to a broken build and do it again." },
+    { id: "layer0", say: "Search walks the HNSW graph: greedy from the top, wider at the bottom.", onEnter: () => setView("search") },
+    { id: "measured", say: "And these are the measured numbers for each ef, on a million vectors." },
+  ];
+  new Explorer({
+    stage, inspector: $("#inspector"), nodes, tour,
+    intro: `<p class="kicker">Interactive</p><h3>Crash it</h3>
+      <p class="lead">Insert a few vectors, then pull the plug. Recovery brings back every confirmed write.</p>
+      <p>Then switch to a broken build and try again. Click any box for what it does, where it lives in the code and what it measured.</p>`,
+  });
+
+  /* ── Stack map ── */
+
+  drawQuery(); renderW(); setEf(64);
+  let started = false;
+  whenVisible(stage, () => {
+    if (started) return; started = true;
+    for (let i = 0; i < 4; i++) enqueue({ op: "ins", id: W.nextId++ });
+  });
+})();
+</script>
+<script src="assets/embed.js"></script>
+</body>
+</html>

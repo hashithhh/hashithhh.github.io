@@ -1,0 +1,35 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1oyrul_afd568.js"
+3:"/_next/static/chunks/33wihdf0dcea8.js"
+4:"/_next/static/chunks/2da_ij3oooqoz.js"
+5:I[1801,["$2","$3","$4"],"Providers"]
+6:I[39756,["$2","$3","$4"],"default"]
+7:I[37457,["$2","$3","$4"],"default"]
+8:"/_next/static/chunks/2-ue40fbvxqhl.js"
+9:I[22016,["$2","$3","$4","$8"],""]
+10:"/_next/static/chunks/1drmf8ipxesj6.js"
+11:I[27670,["$2","$3","$4","$10"],"MoreProjects"]
+15:"ViewportBoundary"
+16:I[97367,["$2","$3","$4"],"$15"]
+17:"MetadataBoundary"
+18:I[97367,["$2","$3","$4"],"$17"]
+19:"$Sreact.suspense"
+1a:I[27201,["$2","$3","$4"],"IconMark"]
+:HL["/_next/static/chunks/0gg8ioak1dg-b.css","style"]
+b:X
+e:X
+e:C
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L11",null,{"projects":[{"id":"right-prediction-wrong-reasons","mode":"creative","title":"Right Prediction, Wrong Reasons","kind":["XAI","study"],"year":"2026","category":"Research paper","cover":"/images/projects/right-prediction-wrong-reasons.jpg","summary":"Tests whether tabular foundation models explain small medical datasets more truthfully than classic models. It compares SHAP, LIME and Shapley-interaction explanations across LR, SVM-RBF, XGBoost and TabPFN v2 on NHANES data, checked against a known cardiovascular risk formula.","madeWith":"Python, XGBoost, TabPFN v2, SVM-RBF, logistic regression, SHAP, LIME, shapiq, NHANES, LaTeX","role":"First author","at":"SRM University AP","images":["/images/projects/right-prediction-wrong-reasons.jpg"],"credits":["Akshaya Seemakurthi, co-author","Kashif Mazhar, co-author, Assistant Professor, SRM AP"],"thanks":[]},{"id":"visionguide-ai","mode":"creative","title":"VisionGuide AI","kind":["Assistive","vision"],"year":"2026","category":"Research prototype","cover":"/images/projects/visionguide-ai.jpg","summary":"Laptop software for a smart cane for visually impaired users: YOLOv8 object and hazard detection (stairs, poles, doors) with ByteTrack tracking, priority speech warnings, offline voice commands, OCR and a two-step Telegram SOS. The trained hazard detector reaches 0.72 AP50 on a public held-out test set, and the pipeline runs at 15 fps on a laptop GPU. That's public-data accuracy, not tested at our own camera mount, and the physical cane is still unbuilt. My UROP, graded 95/100.","madeWith":"Python, PyTorch, YOLOv8 (Ultralytics), ByteTrack, OpenCV, Vosk, Piper, faster-whisper, Gemini API, Telegram Bot API, NCNN, pytest","role":"Team member (team of three)","at":"SRM University AP · UROP","images":["/images/projects/visionguide-ai.jpg"],"credits":["Praveen Yerrapati, teammate","Pranay Bommidi, teammate","Anitha Rani Inturi, guide"],"thanks":[]},{"id":"human-activity-recognition","mode":"creative","title":"Human Activity Recognition","kind":["Model","reproduction"],"year":"","category":"Paper reproduction","cover":"/images/projects/human-activity-recognition.jpg","summary":"A TensorFlow reproduction of a published spatio-temporal attention ConvBiLSTM on the UCF11 dataset. I wrote 18 pytest cases and documented three places where the source paper contradicts itself.","madeWith":"TensorFlow, pytest, UCF11","role":"","at":"","images":["/images/projects/human-activity-recognition.jpg"],"link":"https://github.com/hashithhh/human-activity-recognition","credits":[],"thanks":[]}]}],["$L12"],"$L13"]}],"p":"$@14","v":null,"s":"$b"}}]]
+c:[["children",{"s":"projects","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gg8ioak1dg-b.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1oyrul_afd568.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/33wihdf0dcea8.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/2da_ij3oooqoz.js","async":true}]],["$","html",null,{"lang":"en","className":"xktYVG_variable -WjKUq_variable antialiased","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[["$","main",null,{"className":"grid min-h-svh place-content-center gap-6 bg-ink px-6 text-center text-white","children":[["$","p",null,{"className":"text-sm text-white/70","children":["Hashith Alakunta"," ",["$","span",null,{"aria-hidden":"true","children":"/"}]," 404"]}],["$","h1",null,{"className":"font-serif text-[clamp(3rem,8vw,7rem)] leading-none tracking-tight","children":["Page ",["$","span",null,{"className":"italic","children":"not found"}]]}],["$","nav",null,{"aria-label":"Portfolio","className":"flex flex-wrap justify-center gap-3 text-sm","children":[["$","$L9",null,{"href":"/","className":"rounded-full bg-cream px-6 py-3 text-ink hover:bg-highlight","children":"← Home"}],["$","$L9",null,{"href":"/about","className":"rounded-full border border-white/35 px-6 py-3 hover:border-white","children":"About me"}]]}]]}],[]]}]}]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L16",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L18",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$19",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"More projects · Hashith Alakunta"}],["$","meta","1",{"name":"description","content":"More AI engineering work by Hashith Alakunta."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.207h6ixzpxgd_.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1a","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1b","v":null,"s":"$b"}},"u":"$@1c","b":"664oBVVsEhLXXmmPSRJtg"}
+1d:I[97367,["$2","$3","$4"],"OutletBoundary"]
+12:["$","script","script-0",{"src":"/_next/static/chunks/1drmf8ipxesj6.js","async":true}]
+13:["$","$L1d",null,{"children":["$","$19",null,{"name":"Next.MetadataOutlet","children":"$@1e"}]}]
+b:300
+1e:null
+1c:true
+b:C
+d:"$undefined"
+a:"$undefined"
+1b:"$undefined"
+14:"$undefined"
