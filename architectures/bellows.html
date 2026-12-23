@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bellows: an LLM inference server built from scratch</title>
 <meta name="description" content="Bellows serves many LLM requests at once from one 6 GB laptop GPU, with a paged KV cache, continuous batching and prefix caching.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://hashithhh.github.io/projects/bellows">
+<script src="assets/embed.js"></script>
+<link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="assets/arch.css">
 <style>
   /* Bellows-only stage pieces */
@@ -21,8 +23,12 @@
   .padded-only[hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="assets/brief-ai.css">
+<link rel="stylesheet" href="assets/bellows-race.css">
+<link rel="stylesheet" href="assets/bellows-results.css">
+<link rel="stylesheet" href="assets/bellows-phone.css">
 </head>
 <body>
+<main>
 
 <div class="wrap">
   <nav class="topbar" aria-label="Page">
@@ -36,6 +42,29 @@
     <p class="what">A server that lets one small GPU answer many people at once.</p>
     <p class="problem">Answering one request at a time leaves everyone else waiting, and reserving memory for long answers wastes it. I built the scheduling and memory management to fix both on a 6&nbsp;GB laptop GPU, in plain PyTorch.</p>
   </header>
+
+  <section class="race" id="race" tabindex="-1" aria-labelledby="race-title">
+    <div class="race-head">
+      <h2 id="race-title">16 people ask at once</h2>
+      <div class="race-controls">
+        <button type="button" class="btn primary" id="race-play">Replay at real speed</button>
+        <button type="button" class="btn" id="race-vllm" aria-pressed="false">With vLLM</button>
+      </div>
+    </div>
+    <div class="race-time">
+      <output id="race-clock" aria-live="off">0.0<small>seconds</small></output>
+      <input type="range" id="race-seek" min="0" step="20" value="0" aria-label="Seconds since everyone asked">
+    </div>
+    <div class="lanes" id="lanes">
+      <div class="lane" data-lane="one"><h3>One at a time</h3><p class="count"><b>0</b> of 16 answered</p><div class="people" aria-hidden="true"></div></div>
+      <div class="lane" data-lane="bellows"><h3>Bellows</h3><p class="count"><b>0</b> of 16 answered</p><div class="people" aria-hidden="true"></div></div>
+      <div class="lane" data-lane="vllm" hidden><h3>vLLM</h3><p class="count"><b>0</b> of 16 answered</p><div class="people" aria-hidden="true"></div></div>
+    </div>
+    <p class="race-result">Bellows answers everyone in 4.6 seconds. One at a time, the last person waits 13.7.</p>
+    <p class="race-note">The first person does better alone: 0.9 seconds against 4.4. Everyone from the sixth person on is better off sharing.</p>
+    <p class="race-note" id="race-vllm-note" hidden>vLLM, the industry tool, answers everyone in about half a second on the same laptop. I built Bellows to understand how that works, and this is the gap.</p>
+    <p class="race-note">Recorded measurement, replayed at real speed: the first 16 requests of the first of five trials. Each person sends 128 tokens and gets 32 back. The vLLM times come from a separate run of the same test.</p>
+  </section>
 
   <!-- 2 · Key numbers -->
   <section class="numbers" aria-label="Key results">
@@ -57,6 +86,70 @@
   </section>
 </div>
 
+
+<section class="section wrap" id="measured" tabindex="-1" aria-labelledby="measured-title">
+  <div class="section-head"><h2 id="measured-title">What I measured</h2><p>Everything here was recorded on one laptop: an RTX 4050 with 6&nbsp;GB of memory, held at 60&nbsp;W. Each person sends 128 tokens and gets 32 back.</p></div>
+
+  <figure class="fig" aria-labelledby="fig-load">
+    <div class="fig-head"><h3 id="fig-load">More people, more text, until the seats run out</h3><p class="source">Recorded measurement</p></div>
+    <p>Up to 16 people, sharing the GPU keeps adding text and the first word still comes in about a quarter of a second. <strong>Bellows has 16 seats.</strong> At 32 people it writes no faster, and half of them wait for a seat.</p>
+    <div class="curves">
+      <div class="curve"><h4>Tokens a second, all together</h4><p class="source" id="chart-rate-now" aria-live="polite"></p><div id="chart-rate"></div></div>
+      <div class="curve"><h4>Typical wait for the first word</h4><p class="source" id="chart-wait-now" aria-live="polite"></p><div id="chart-wait"></div></div>
+    </div>
+    <p class="source">People asking at once, from 1 to 32. Orange is Bellows, white is one at a time. The wait uses a log scale: each line up is ten times longer.</p>
+    <details><summary>Read the numbers</summary><div class="scroller"><table class="data" id="load-data">
+      <caption class="sr-only">Throughput and first-token wait by number of people, middle of two trials</caption>
+      <thead><tr><th scope="col">People</th><th scope="col">One at a time, tokens/s</th><th scope="col">Bellows, tokens/s</th><th scope="col">One at a time, first word</th><th scope="col">Bellows, first word</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>35.8</td><td>36.3</td><td data-v="42">0.04 s</td><td data-v="42">0.04 s</td></tr>
+        <tr><th scope="row">2</th><td>36.4</td><td>53.4</td><td data-v="901">0.90 s</td><td data-v="59">0.06 s</td></tr>
+        <tr><th scope="row">4</th><td>36.5</td><td>75.2</td><td data-v="2647">2.6 s</td><td data-v="80">0.08 s</td></tr>
+        <tr><th scope="row">8</th><td>36.5</td><td>95.1</td><td data-v="6142">6.1 s</td><td data-v="132">0.13 s</td></tr>
+        <tr><th scope="row">16</th><td>36.4</td><td>110.4</td><td data-v="13162">13.2 s</td><td data-v="255">0.26 s</td></tr>
+        <tr><th scope="row">32</th><td>36.7</td><td>110.6</td><td data-v="18874">18.9 s</td><td data-v="4763">4.8 s</td></tr>
+      </tbody></table></div>
+      <p class="source">Qwen3-0.6B, two trials, 64 requests at each level. Source: curve41-n2-20261208 in the repository.</p></details>
+  </figure>
+
+  <figure class="fig" aria-labelledby="fig-modes">
+    <div class="fig-head"><h3 id="fig-modes">Three ways to share a GPU, on two models</h3><p class="source">Recorded measurement</p></div>
+    <p>16 people ask at once. These are two separate benchmarks: the models have different sizes and number formats, so compare rows inside a table, never across them.</p>
+    <div class="benches">
+      <div class="bench"><h4>Qwen3-0.6B</h4><p>A public model, stored in 16-bit numbers. Middle of five trials.</p>
+      <table><thead><tr><th scope="col">How it runs</th><th scope="col">Tokens a second</th><th scope="col">First word after</th></tr></thead><tbody>
+        <tr class="one"><th scope="row">One at a time<small>Each person waits for everyone ahead</small></th><td>37.3<i style="--v:0.0396"></i></td><td>12.9 s<i style="--v:1.0000"></i></td></tr>
+        <tr class="one"><th scope="row">Fixed groups<small>Static batching: nobody joins until the group ends</small></th><td>98.5<i style="--v:0.1047"></i></td><td>1.1 s<i style="--v:0.0835"></i></td></tr>
+        <tr class="mine"><th scope="row">Join any time<small>Continuous batching, as Bellows ships</small></th><td>112.1<i style="--v:0.1191"></i></td><td>0.26 s<i style="--v:0.0198"></i></td></tr>
+        <tr class="other"><th scope="row">vLLM 0.34.0<small>The industry tool, in a separate run beside Bellows at 110.1</small></th><td>941.0<i style="--v:1.0000"></i></td><td>0.10 s<i style="--v:0.0080"></i></td></tr>
+      </tbody></table></div>
+      <div class="bench"><h4>Crucible</h4><p>My own 26M-parameter model, stored in 32-bit numbers. Middle of five trials.</p>
+      <table><thead><tr><th scope="col">How it runs</th><th scope="col">Tokens a second</th><th scope="col">First word after</th></tr></thead><tbody>
+        <tr class="one"><th scope="row">One at a time</th><td>136.8<i style="--v:0.5270"></i></td><td>3.5 s<i style="--v:1.0000"></i></td></tr>
+        <tr class="one"><th scope="row">Fixed groups</th><td>208.6<i style="--v:0.8035"></i></td><td>1.8 s<i style="--v:0.5218"></i></td></tr>
+        <tr class="mine"><th scope="row">Join any time</th><td>259.6<i style="--v:1.0000"></i></td><td>0.11 s<i style="--v:0.0320"></i></td></tr>
+      </tbody></table></div>
+    </div>
+    <p><strong>vLLM is about 8.5 times faster than Bellows</strong> on the same laptop, and its first word comes 2.5 times sooner. A profile shows Bellows keeping the GPU busy for only 1.11 of 8.48 seconds. That fits the gap, but I haven't proven it is the whole cause.</p>
+  </figure>
+
+  <figure class="fig" aria-labelledby="fig-match">
+    <div class="fig-head"><h3 id="fig-match">4,096 tokens, and not one changed</h3><p class="source">Recorded measurement</p></div>
+    <p>A fast server that quietly changes answers is broken. So 32 story openings went through Bellows at the same time, 128 tokens each, while it ran short of memory on purpose and pushed requests out 42 times. Two slower programs then answered the same openings. <strong>All three chose the same token at all 4,096 steps.</strong></p>
+    <div class="match">
+      <div><canvas id="match-grid" width="768" height="192" role="img" aria-label="A grid of 32 answers by 128 tokens. Every token matched in all three programs."></canvas>
+        <div class="match-pick">
+          <label for="match-prompt">Answer</label><input type="range" id="match-prompt" min="1" max="32" value="1" disabled><output id="match-prompt-out" for="match-prompt">1 of 32</output>
+          <label for="match-step">Token</label><input type="range" id="match-step" min="1" max="128" value="24" disabled><output id="match-step-out" for="match-step">24 of 128</output>
+        </div>
+        <p class="source">Each row is one answer and each square is one token. Point at a square to read it.</p></div>
+      <div><p class="story" id="match-story" tabindex="0" aria-label="The recorded answer">Loading the recorded answers…</p>
+        <dl class="verdicts"><dt>Bellows, sharing the GPU</dt><dd></dd><dt>A slow version with no cache</dt><dd></dd><dt>Crucible's own training code</dt><dd></dd></dl></div>
+    </div>
+    <p>The check has limits. It covers 32 openings, always takes the most likely token, and uses 32-bit numbers. To see whether it can fail, I planted 32 bugs in the server's code. It caught all 32.</p>
+  </figure>
+</section>
+
 <!-- 3 · Architecture explorer -->
 
 
@@ -76,6 +169,7 @@
     <div><dt>A scheduler</dt><dd>New requests join the running batch between steps, so nobody waits for a whole group to finish.</dd></div>
     <div><dt>Memory in small blocks</dt><dd>Each conversation takes memory as it grows. When memory runs out, the newest request steps aside and continues later.</dd></div>
     <div><dt>A check before every speed test</dt><dd>Batched answers must match single answers exactly. I planted 28 scheduler bugs to test the check, and it caught all 28.</dd></div>
+    <div><dt>It runs my own model too</dt><dd>Bellows also serves <a href="crucible.html">Crucible</a>, the language model I trained from scratch. All 4,096 tokens I compared matched Crucible's own training code.</dd></div>
     <div><dt>No wasted work</dt><dd>When someone leaves mid-answer, their request stops and its memory is freed. It also works with the OpenAI client library.</dd></div>
     <div><dt>A fair comparison</dt><dd>vLLM, the industry tool, is about 8.5 times faster on the same laptop: 941 tokens per second against 110. Bellows was built to understand the mechanism, and I published the gap.</dd></div>
   </dl>
@@ -92,7 +186,7 @@
 <section class="section" aria-labelledby="arch-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="arch-title">Try it</h2>
+      <h2 id="arch-title">Change a rule and watch</h2>
       <p>The real scheduling and memory rules, running live. Click any part to see what it does and what it measured, or flip the switches to compare designs.</p>
     </div>
   </div>
@@ -132,7 +226,7 @@
         </div>
       </div>
 
-      <p class="stage-hint">Swipe sideways to see the whole diagram.</p>
+      <p class="diagram-kind sr-only" id="diagram-kind">Runs live in your browser</p>
       <div class="stage-scroll">
         <svg id="stage" class="stage" viewBox="0 0 1200 600" role="group" aria-label="Bellows architecture, live simulation">
           <defs>
@@ -234,6 +328,11 @@
         </svg>
       </div>
 
+      <div class="sr-only"><table>
+        <caption>Current requests and cache use</caption>
+        <thead><tr><th>Client</th><th>Request</th><th>State</th><th>Generated tokens</th><th>Cache blocks</th><th>Preemptions</th></tr></thead>
+        <tbody id="request-body"></tbody>
+      </table></div>
       <div class="stage-foot">
         <div class="stats" aria-live="off">
           <span>Tokens out<b id="s-tokens">0</b></span>
@@ -318,16 +417,16 @@
 
 <section class="section wrap" aria-label="Links">
   <div class="links">
-    <a href="mailto:hashith_alakunta@srmap.edu.in?subject=Bellows%20code%20walkthrough">Ask for a code walkthrough</a>
+    <a href="https://github.com/hashithhh/bellows">Code on GitHub</a>
+    <a href="https://github.com/hashithhh/bellows/blob/main/docs/details.md">Full results and conditions</a>
     <a href="crucible.html">Crucible, the model it serves</a>
-    <p class="note">The repository is private for now. The walkthrough covers the scheduler, the block allocator and the correctness gate.</p>
   </div>
   <footer class="foot">
     <p>All measurements: RTX 4050 Laptop GPU (6 GB) at a 60 W cap, CUDA 13.2, PyTorch 2.15. Each benchmark was registered with its pass bar before it ran, and its raw data is kept in the repository.</p>
     <p>The diagram is a scaled-down simulation of the real policies (8 seats and 36 blocks instead of 16 and 320). Its timing is illustrative; the numbers on this page are measured.</p>
   </footer>
 </section>
-
+</main>
 <script src="assets/arch.js"></script>
 <script>
 (function () {
@@ -353,6 +452,17 @@
     for (let i = 0; i < 40; i++) svg("rect", { x: i * 6.4, y: 4, width: 4, height: 20, rx: 1, fill: "#61f579", opacity: 0.35 + 0.65 * ((i * 37) % 11) / 10 }, c);
   })();
 
+  const section = $("#more-try");
+  // Open where there is room for it. Built as it comes near; while closed it has no size, so it stays unbuilt.
+  if (matchMedia("(min-width: 900px)").matches) section.open = true;
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    near.disconnect();
+    startSimulation();
+  }, { rootMargin: "400px" });
+  near.observe($(".explorer"));
+
+  function startSimulation() {
   /* ── Simulation constants (scaled down from the real server) ── */
   const POOL = 36, BS = 16, MAXB = 8, MAXLEN = 128, NCLIENT = 12, PREFIX = 32, PREFIX_BLOCKS = PREFIX / BS;
   const COLORS = ["#61f579", "#67c8ff", "#ff7ac6", "#f5c542", "#e9e9e9", "#7ef0e0", "#c9f26b", "#ffb08a", "#9fd3ff", "#ffd36b"];
@@ -401,7 +511,7 @@
     };
     S.clients[client] = q;
     const world = S;
-    travel([[56, dotY(client)], [130, 300], [300, 300], [336, 320]], q.color, 650, () => {
+    travel(phone ? arrival(client) : [[56, dotY(client)], [130, 300], [300, 300], [336, 320]], q.color, 650, () => {
       if (S !== world || q.state !== "arriving") return;
       q.state = "waiting";
       insertWaiting(q);
@@ -527,7 +637,7 @@
       if (!admitted.includes(q)) q.cached += 1;
       q.gen += 1;
       S.tokens++;
-      if (!reducedMotion()) travel([[1060, 58], [1060, 30], [205, 30], [205, 250], [96, dotY(q.client)], [62, dotY(q.client)]], q.color, 900);
+      if (!reducedMotion()) travel(phone ? reply(q.client) : [[1060, 58], [1060, 30], [205, 30], [205, 250], [96, dotY(q.client)], [62, dotY(q.client)]], q.color, 900);
       if (q.gen >= q.out) finish(q);
     }
     S.recent.push(made);
@@ -579,7 +689,7 @@
 
   const pulseEl = $("#m-pulse");
   function pulse(on) {
-    if (!on) return;
+    if (!on || reducedMotion()) return;
     pulseEl.style.transition = "none";
     pulseEl.setAttribute("opacity", "0.22");
     requestAnimationFrame(() => {
@@ -615,6 +725,96 @@
     g.addEventListener("click", (e) => { e.stopPropagation(); explainBlock(i); });
   }
 
+  const stage = $("#stage");
+  const mobileEdges = svg("g", {}, stage);
+  stage.insertBefore(mobileEdges, $("#l-edges"));
+  const rows = Array.from(stage.querySelectorAll(".node"), node => {
+    const box = node.querySelector(".box");
+    const [x, y, width, height] = ["x", "y", "width", "height"].map(key => Number(box.getAttribute(key)));
+    return { node, box, x, y, width, height, id: node.dataset.node };
+  });
+  const cacheLabels = svg("g", { "pointer-events": "none" }, kvEl.parentNode);
+  const labels = blocks.map(() => svg("text", { class: "t-small", "text-anchor": "middle" }, cacheLabels));
+  let phone = false, width = 0;
+  const top = {};
+  const clientX = i => width / 2 + (i - (NCLIENT - 1) / 2) * 21;
+  function arrival(i) {
+    return [[clientX(i), top.clients + 54], [width/2, top.clients + 76],
+      [width/2, top.server], [width - 30, top.server + 46],
+      [width/2, top.server + 92], [width/2, top.queue + 70]];
+  }
+  function reply(i) {
+    return [[width - 16, top.model + 76], [width - 6, top.model + 76],
+      [width - 6, top.server + 46], [width - 16, top.server + 46],
+      [width/2, top.server], [width/2, top.clients + 76], [clientX(i), top.clients + 54]];
+  }
+  function layout() {
+    const available = stage.parentElement.clientWidth;
+    if (!available || available === width) return;
+    if (phone || available < 700) {
+      // Complete pending arrivals exactly once before switching coordinates.
+      for (const p of particles.splice(0)) { p.el.remove(); p.done?.(); }
+    }
+    width = available;
+    phone = width < 700;
+    const center = width / 2;
+    const heights = { clients: 76, kv: 420 };
+    let y = 14;
+    mobileEdges.replaceChildren();
+    $("#l-edges").style.display = phone ? "none" : "";
+    const arrow = (d, dash = false) => svg("path", {
+      d, class: dash ? "edge dash" : "edge", "marker-end": "url(#arrow)"
+    }, mobileEdges);
+    for (const row of rows) {
+      const { id, node, box } = row;
+      top[id] = y;
+      const height = heights[id] || row.height;
+      box.setAttribute("width", phone ? width - 32 : row.width);
+      box.setAttribute("height", phone ? height : row.height);
+      if (phone) node.setAttribute("transform", `translate(${16-row.x} ${y-row.y})`);
+      else node.removeAttribute("transform");
+      y += height;
+      if (phone && id !== "metrics" && id !== "prefix") {
+        arrow(`M${center} ${y+2}v24`, id === "model" || id === "kv");
+      }
+      y += 30;
+    }
+    if (phone) {
+      svg("text", { x: 30, y: top.server - 10, class: "t-small" }, mobileEdges).textContent = "Tokens return";
+      svg("text", { x: 30, y: top.kv - 10, class: "t-small" }, mobileEdges).textContent = "Cache access";
+      arrow(`M16 ${top.server+46}H6V${top.metrics+70}H14`);
+      arrow(`M${width-16} ${top.model+76}h10V${top.server+46}h-8`, true);
+      arrow(`M16 ${top.scheduler+46}H11V${top.kv+28}H14`);
+    }
+    stage.setAttribute("viewBox", phone ? `0 0 ${width} ${y-16}` : "0 0 1200 600");
+    const shift = (el, dx, dy = 0) => {
+      if (phone) el.setAttribute("transform", `translate(${dx} ${dy})`);
+      else el.removeAttribute("transform");
+    };
+    shift(dotsEl.previousElementSibling, -20, 2);
+    dotsEl.previousElementSibling.setAttribute("text-anchor", phone ? "start" : "middle");
+    dots.forEach((dot, i) => shift(dot, clientX(i) - 52, 124 - dotY(i)));
+    shift(slotsEl, center - 132);
+    shift($("#t-step"), center - 101);
+    shift(pulseEl, center - 101);
+    shift($("#t-kv-used"), width - 472);
+    const pitch = Math.min(44, (width - 60) / 6);
+    cacheLabels.style.display = phone ? "" : "none";
+    blocks.forEach(({ g, x, y }, i) => {
+      // Only scale the cells. Text stays in CSS pixels.
+      if (!phone) {
+        g.removeAttribute("transform");
+        return;
+      }
+      const cx = 740 + center - 16 + (i%6 - 2.5)*pitch;
+      const cy = 322 + Math.floor(i/6)*57;
+      g.setAttribute("transform", `translate(${cx-15} ${cy}) scale(1 .56) translate(${-x} ${-y})`);
+      labels[i].setAttribute("x", cx);
+      labels[i].setAttribute("y", cy + 48);
+    });
+    render();
+  }
+
   /* ── Render dynamic state ────────────────────────── */
   function blockFill(b) {
     const o = S.owner[b];
@@ -626,6 +826,13 @@
   }
 
   function render() {
+    const requests = $("#request-body");
+    requests.replaceChildren();
+    S.clients.forEach((q, i) => {
+      const row = requests.insertRow();
+      const values = [i+1, q ? "#" + q.id : "", q?.state || "Idle", q?.gen, q?.blocks.join(", "), q?.preempted];
+      for (const value of values) row.insertCell().textContent = value ?? "";
+    });
     // clients
     S.clients.forEach((q, i) => {
       const d = dots[i];
@@ -664,6 +871,7 @@
       const f = blockFill(i);
       const o = S.owner[i];
       if (o !== null) used++;
+      if (phone) labels[i].textContent = f.prefix ? "Prefix" : f.seq ? "#" + f.seq.id : "";
       const color = f.prefix ? "#a696ff" : f.seq ? f.seq.color : "transparent";
       const h = (CH - 2) * (f.tokens / BS);
       bk.fill.setAttribute("fill", color);
@@ -680,6 +888,8 @@
     $("#t-kv-sub").textContent = padded()
       ? "Padded: 128 tokens reserved per request"
       : "Paged: blocks taken as tokens are written";
+    if (phone && width < 380) $("#t-kv-sub").textContent = padded()
+      ? "Padded, 128 tokens per request" : "Paged, allocated as tokens arrive";
     $("#t-batch-sub").textContent = {
       sequential: "One seat, one request",
       static: "Nobody joins until all finish",
@@ -732,10 +942,6 @@
     engineStep();
     timer = setTimeout(loop, SPEED);
   }
-  whenVisible($("#stage"), () => {
-    if (!visible) { visible = true; if (S.nextId === 1) burst(); loop(); }
-  }, () => { visible = false; clearTimeout(timer); });
-
   $("#btn-burst").addEventListener("click", () => { burst(); render(); });
   const playBtn = $("#btn-play");
   function syncPlay() {
@@ -858,18 +1064,48 @@
     inspector: $("#inspector"),
     nodes,
     tour,
+    onSelect: () => {
+      if (!phone) return;
+      const nav = document.createElement("div");
+      nav.className = "tour-nav";
+      nav.innerHTML = '<button class="btn">Back to overview</button>';
+      nav.firstChild.onclick = () => explorer.showIntro();
+      $("#inspector").append(nav);
+    },
     intro: `<p class="kicker">Live simulation</p>
       <h3>Follow a request</h3>
       <p class="lead">This is the real design running at small scale: 8 seats and 36 memory blocks instead of 16 and 320.</p>
       <p>Click any part to see what it does, the code behind it and what it measured. Then switch <em>Batching</em> to One at a time, or <em>Memory</em> to Padded, and watch tokens per step drop.</p>`,
   });
 
-  /* ── Tech stack map ──────────────────────────────── */
+  const inspector = $("#inspector");
+  new MutationObserver(() => {
+    if (phone) inspector.scrollIntoView({ block: "start" });
+  }).observe(inspector, { childList: true });
+  blocks.forEach(({ g }, i) => {
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", `Inspect block ${i}`);
+    g.setAttribute("tabindex", "0");
+    g.addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      explainBlock(i);
+    });
+  });
 
   reset();
+  layout();
+  new ResizeObserver(layout).observe(stage.parentElement);
   syncPlay();
+  whenVisible($("#stage"), () => {
+    if (!visible) { visible = true; if (S.nextId === 1) burst(); loop(); }
+  }, () => { visible = false; clearTimeout(timer); });
+  }
 })();
 </script>
-<script src="assets/embed.js"></script>
+<script src="assets/bellows-race-data.js"></script>
+<script src="assets/bellows-race.js"></script>
+<script src="assets/bellows-results.js"></script>
 </body>
 </html>

@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lodestone: a crash-safe vector store in C++</title>
 <meta name="description" content="Lodestone is a vector store written from scratch in C++: a write-ahead log, crash recovery and HNSW search, tested by killing it hundreds of times.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://hashithhh.github.io/projects/lodestone">
+<script src="assets/embed.js"></script>
+<link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="assets/swe.css">
 <style>
   .art .spin { transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1); }
@@ -28,11 +29,13 @@
   .verdict { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
   .hook h1 { font-size: clamp(52px, 8.2vw, 150px); }
   #l-planes .node.is-selected .box, #l-planes .node.is-lit .box { fill: #d9fbdf; }
-  .warn-build { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--red); }
+
 </style>
 <link rel="stylesheet" href="assets/brief.css">
+<link rel="stylesheet" href="assets/lodestone-results.css">
 </head>
 <body>
+<main>
 
 <div class="wrap">
   <nav class="topbar" aria-label="Page">
@@ -41,9 +44,9 @@
       Hashith Alakunta
     </a>
     <nav aria-label="Sections">
-      
-      
-      
+
+
+
       <a href="ledger.html">Previous: Ledger</a>
     </nav>
   </nav>
@@ -51,7 +54,7 @@
   <!-- 1 · Hook -->
   <header class="hook">
     <div>
-      
+
       <h1><span class="marker"><span>Lodestone</span></span></h1>
       <p class="what">A vector database in C++ that keeps its data when the power goes out.</p>
       <p class="problem">AI search apps store text and images as vectors, which are long lists of numbers. I built the storage and the search from scratch, then crashed it hundreds of times to check that nothing it had confirmed was lost.</p>
@@ -66,61 +69,34 @@
   <!-- 2 · Key numbers -->
   <section class="numbers" aria-label="Key results">
     <div class="number">
-      
       <div class="figure">0</div>
       <p><strong>Confirmed writes lost</strong> in 200 crash tests, half of them simulated power cuts. The tests checked 77,628 operations.</p>
-      <svg id="n-d1" aria-hidden="true"></svg>
+      <svg aria-describedby="crash-data" id="n-d1" role="img" aria-label="Process stops and simulated power cuts"></svg>
     </div>
     <div class="number">
-      
       <div class="figure">96.3<small>%</small></div>
-      <p><strong>Of the true top 10 results found</strong> when searching a million vectors, typically in 0.19 milliseconds on a laptop.</p>
+      <p><strong>Of the true top 10 results found</strong> when searching a million vectors, with a search width (ef) of 64. The median was 155 microseconds (µs) on one laptop thread.</p>
       <svg id="n-d4" aria-hidden="true"></svg>
+      <table class="sr-data"><caption>Recall@10 on a million vectors by search width</caption>
+        <thead><tr><th>Width</th><th>Recall@10</th></tr></thead>
+        <tbody id="sweep-data"></tbody>
+      </table>
     </div>
     <div class="number">
-      
-      <div class="figure">1.6<small>× slower</small></div>
-      <p><strong>Than hnswlib and FAISS</strong>, two widely used search libraries, at 95% accuracy, comparing the slowest 5% of searches. I haven't pinned down the cause yet.</p>
-      <svg id="n-d3" aria-hidden="true"></svg>
+      <div class="figure">168.7<small>µs</small></div>
+      <p><strong>95% of searches finished within this time</strong> at 95% recall on the laptop. Recall measures the share of the nearest 10 found. The bars compare five-round medians against hnswlib, a search library.</p>
+      <svg aria-describedby="speed-data" id="n-d3" role="img" aria-label="Laptop times at 95% recall"></svg>
     </div>
   </section>
 </div>
 
-<!-- 3 · Architecture -->
-
-
-<!-- 4 · Stack -->
-
-
-<!-- 5 · Decisions -->
-
-
-<!-- 6 · Limits -->
-
-
-<!-- 7 · Links -->
-<section class="section wrap" aria-labelledby="built">
-  <div class="section-head"><h2 id="built">What I built</h2></div>
-  <dl class="built">
-    <div><dt>Storage that recovers</dt><dd>Each write is saved to a log and flushed to disk before it is confirmed. After a crash, the log is replayed.</dd></div>
-    <div><dt>Search from the research paper</dt><dd>An HNSW index, written without a search library. Readers never wait while new vectors are being added.</dd></div>
-    <div><dt>A test that tries to break it</dt><dd>It kills the database at chosen moments and checks every confirmed write. I also gave it two deliberately broken versions, and it caught both.</dd></div>
-  </dl>
-  <p class="tools">C++20, write-ahead log, HNSW, AVX2, LazyFS, GoogleTest, ThreadSanitizer, CMake, HTTP API, Python client</p>
-</section>
-
-<section class="section wrap" aria-labelledby="flow">
-  <div class="section-head"><h2 id="flow">How it works</h2></div>
-  <ol class="flow"><li><b>Write</b>The vector goes into a log first.</li><li><b>Flush</b>It is confirmed only once it is safely on disk.</li><li><b>Crash</b>Anything still in memory is lost.</li><li><b>Recover</b>The log rebuilds everything that was confirmed.</li></ol>
-</section>
-
-<section class="section more" aria-label="Technical details">
-  <details id="more-try"><summary><h3>Pull the plug yourself</h3><span class="plus">+</span></summary>
+<section class="section more" aria-label="Interactive simulation">
+  <details id="more-try" open><summary><h3 aria-level="2">Pull the plug yourself</h3><span class="plus" aria-hidden="true">+</span></summary>
 <section class="section" aria-labelledby="arch-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="arch-title">Try it</h2>
-      <p>Write some vectors, then crash the store and watch it recover. Switch to a deliberately broken build to see the kill test catch it. Click any part for details.</p>
+      <h2 id="arch-title">Runs live in your browser</h2>
+      <p>Insert a vector. A flush saves it to disk. Pull the plug to clear memory, or stop just the process (SIGKILL). Try both with a broken build. Select any box for details.</p>
     </div>
   </div>
 
@@ -136,8 +112,8 @@
         <div class="control-group w-only"><span id="lbl-build">Build</span>
           <div class="seg" data-setting="build" aria-labelledby="lbl-build">
             <button type="button" data-value="correct" aria-pressed="true">Correct</button>
-            <button type="button" data-value="skip">Broken: no fsync</button>
-            <button type="button" data-value="early">Broken: ack before flush</button>
+            <button type="button" data-value="skip">Skip the flush</button>
+            <button type="button" data-value="early">Confirm too early</button>
           </div>
         </div>
         <div class="control-group w-only">
@@ -146,9 +122,9 @@
           <button type="button" class="btn" id="btn-delete">Delete one</button>
           <button type="button" class="btn" id="btn-ckpt">Checkpoint</button>
           <button type="button" class="btn danger" id="btn-power">Pull the plug</button>
-          <button type="button" class="btn danger" id="btn-kill">SIGKILL</button>
+          <button type="button" class="btn danger" id="btn-kill">Stop process</button>
         </div>
-        <div class="control-group s-only" hidden><span id="lbl-ef">ef</span>
+        <div class="control-group s-only" hidden><span id="lbl-ef">Search width (ef)</span>
           <div class="seg" data-setting="ef" aria-labelledby="lbl-ef">
             <button type="button" data-value="16">16</button>
             <button type="button" data-value="32">32</button>
@@ -159,7 +135,8 @@
         </div>
       </div>
 
-      <p class="stage-hint">Swipe sideways to see the whole diagram.</p>
+      <p class="guide w-only">Each write gets a log number (LSN). A checkpoint saves a snapshot so recovery can start there. The HNSW graph links nearby vectors for search. Dashed records are in memory. Solid records are on disk. Stripes mark partial writes. A dot means the client got confirmation.</p>
+      <p class="guide s-only" hidden>Wider searches check more neighbours. Recall@10 is the share of the true nearest 10 found. The laptop times show the median (p50) in microseconds (µs).</p>
       <div class="stage-scroll">
         <svg id="stage" class="stage" viewBox="0 0 1200 545" role="group" aria-label="Lodestone architecture">
           <defs>
@@ -175,7 +152,7 @@
           <g id="view-write">
             <rect id="mem-frame" class="zone" x="612" y="14" width="568" height="204" rx="14" />
             <text class="zone-label" x="628" y="36">Process memory</text>
-            <text class="t-small" x="744" y="36">gone after any crash</text>
+            <text class="t-small" x="765" y="36">gone after any crash</text>
             <rect class="zone" x="24" y="344" width="1156" height="192" rx="14" />
             <text class="zone-label" x="40" y="366">Disk</text>
             <text class="t-small" x="76" y="366">survives a power cut, but only what was flushed</text>
@@ -191,14 +168,14 @@
             <g class="node" data-node="client">
               <rect class="box" x="24" y="30" width="150" height="110" rx="12" />
               <text class="t-title" x="40" y="58">Client</text>
-              <text class="t-sub" x="40" y="76">Python, or curl</text>
+              <text class="t-sub" x="40" y="76">Python or curl</text>
               <text class="t-small" x="40" y="118" id="t-client">0 confirmed writes</text>
             </g>
             <g class="node" data-node="server">
               <rect class="box" x="196" y="30" width="170" height="110" rx="12" />
               <text class="t-title" x="212" y="58">HTTP server</text>
               <text class="t-sub" x="212" y="76">HTTP/1.1 + JSON</text>
-              <text class="t-small" x="212" y="118">200 means durable</text>
+              <text class="t-small" x="212" y="118">200 confirms a write</text>
             </g>
             <g class="node" data-node="writer">
               <rect class="box" x="388" y="30" width="200" height="170" rx="12" />
@@ -222,7 +199,7 @@
               <rect class="box" x="1044" y="50" width="122" height="152" rx="10" />
               <text class="t-title" x="1058" y="74">Readers</text>
               <text class="t-sub" x="1058" y="91">4 threads</text>
-              <text class="t-small" x="1058" y="130">See LSN</text>
+              <text class="t-small" x="1058" y="130">Log number</text>
               <text class="t-title" x="1058" y="156" id="t-visible" style="font-size:24px;font-weight:500">0</text>
               <g>
                 <circle class="reader-dot" cx="1064" cy="182" r="5" fill="#61f579" stroke="#10100e" stroke-width="1.3" />
@@ -235,7 +212,7 @@
             <g class="node" data-node="harness">
               <rect class="box" x="24" y="164" width="342" height="162" rx="12" />
               <text class="t-title" x="40" y="192">Kill test</text>
-              <text class="t-sub" x="40" y="210">Checks every confirmed write after recovery</text>
+              <text class="t-sub" x="40" y="210">Checks writes after recovery</text>
               <text class="t-small" x="40" y="240" id="t-trials">Trials run: 0</text>
               <text class="t-small" x="40" y="258" id="t-checked">Confirmed operations checked: 0</text>
               <text class="verdict" x="40" y="302" id="t-verdict">Waiting for a crash</text>
@@ -254,15 +231,15 @@
               <text class="t-sub t-mono" x="56" y="434" id="t-manifest">MANIFEST → LSN 0</text>
               <text class="t-sub t-mono" x="56" y="454" id="t-snap">snap/ (none yet)</text>
               <text class="t-sub t-mono" x="56" y="474" id="t-index">index/ (none yet)</text>
-              <text class="t-small" x="56" y="504">Temp file, fsync, rename, fsync dir</text>
+              <text class="t-small" x="56" y="504">Flush file, rename, flush folder</text>
             </g>
 
             <g class="node" data-node="wal">
               <rect class="box" x="388" y="382" width="792" height="138" rx="12" />
               <text class="t-title" x="404" y="408">Write-ahead log</text>
               <text class="t-sub t-mono" x="404" y="426">wal/000001.log</text>
-              <text class="t-small" x="404" y="458">len · crc32c · lsn</text>
-              <text class="t-small" x="404" y="472">type · id · vector</text>
+              <text class="t-small" x="404" y="458">Length and checksum</text>
+              <text class="t-small" x="404" y="472">Number, type, id, vector</text>
               <text class="t-small" x="404" y="504" id="t-wal-more"></text>
             </g>
 
@@ -296,12 +273,12 @@
             </g>
             <g class="node" data-node="measured">
               <rect class="box" x="920" y="350" width="260" height="170" rx="12" />
-              <text class="t-title" x="936" y="378">Measured on SIFT1M</text>
-              <text class="t-sub" x="936" y="396">One laptop thread, AVX2</text>
+              <text class="t-title" x="936" y="378">Recorded measurement</text>
+              <text class="t-sub" x="936" y="396">SIFT1M, one laptop thread</text>
               <text class="t-small" x="936" y="430">Recall@10</text>
               <text class="t-title" x="936" y="458" id="t-recall" style="font-size:26px;font-weight:500">0.963</text>
               <text class="t-small" x="1060" y="430">p50 latency</text>
-              <text class="t-title" x="1060" y="458" id="t-p50" style="font-size:26px;font-weight:500">188 µs</text>
+              <text class="t-title" x="1060" y="458" id="t-p50" style="font-size:26px;font-weight:500">155 µs</text>
               <text class="t-small" x="936" y="500" id="t-sweep">M 16, ef_construction 200</text>
             </g>
           </g>
@@ -310,8 +287,12 @@
         </svg>
       </div>
 
+      <table class="sr-data s-only" hidden>
+        <caption>Live search and recorded laptop measurement</caption>
+        <tbody id="search-data"></tbody>
+      </table>
       <div class="stage-foot">
-        <div class="stats" id="w-stats">
+        <div class="stats" id="w-stats" aria-live="polite">
           <span>Confirmed<b id="s-acked">0</b></span>
           <span>Confirmed but not on disk<b id="s-exposed" class="good">0</b></span>
           <span>Crashes<b id="s-crashes">0</b></span>
@@ -327,17 +308,135 @@
   </div>
 </section>
   </details>
+</section>
+
+<figure class="section wrap evidence crashes">
+  <figcaption>
+    <h2>What survived a crash</h2>
+    <p>On 13 December 2026, Lodestone lost <strong>0 confirmed writes in 200 trials</strong> on a laptop. In half, I stopped the process. In the rest, a tool called LazyFS simulated power loss by discarding unflushed data. I repeated the power cuts with two deliberately broken builds.</p>
+  </figcaption>
+  <table id="crash-data" style="--scale:100">
+    <caption>Failed trials by build and crash type</caption>
+    <tbody>
+      <tr><th scope="row">Correct · process stopped</th><td>0 of 100<i aria-hidden="true" style="--high:0"></i></td></tr>
+      <tr><th scope="row">Correct · power cut</th><td>0 of 100<i aria-hidden="true" style="--high:0"></i></td></tr>
+      <tr><th scope="row">Skipped flush · power cut</th><td>99 of 100<i aria-hidden="true" style="--high:99"></i></td></tr>
+      <tr><th scope="row">Confirmed too early · power cut</th><td>23 of 100<i aria-hidden="true" style="--high:23"></i></td></tr>
+    </tbody>
+  </table>
+  <p>For each crash type, the correct build had zero failures in 100 trials. At 95% confidence, that puts the failure rate below about 3% per trial under these conditions. It cannot rule out rare failures.</p>
+</figure>
+
+<figure class="section wrap evidence laptop">
+  <figcaption>
+    <h2>Search speed against hnswlib</h2>
+    <p>On 22 December 2026, I searched a million vectors (SIFT1M) on one Ryzen 7 7735HS laptop thread. I made two fixes. Lodestone now requests nearby vectors before it needs them. It also skips repeated deletion checks when every row is still present.</p>
+    <p>Recall@10 measures how many of the nearest 10 results a search finds. The p95 latency is the time by which 95% of searches finish. Lower is faster. I estimated times between tested recall values in each of five alternating rounds.</p>
+    <p>Dots show the median p95 in microseconds. Lines span the minimum to the maximum, also printed under each median. Each scale starts at zero and ends at 892.9 µs.</p>
+  </figcaption>
+  <div class="plots">
+  <table style="--scale:892.9"><caption>Recall@10 of 0.90</caption>
+    <tbody>
+      <tr><th scope="row">Lodestone before</th><td>138.0 µs<span>134.3 to 143.6 µs</span>
+        <i aria-hidden="true" style="--low:134.3;--high:143.6;--value:138.0"></i></td></tr>
+      <tr><th scope="row">Lodestone now</th><td>113.5 µs<span>110.4 to 122.6 µs</span>
+        <i aria-hidden="true" style="--low:110.4;--high:122.6;--value:113.5"></i></td></tr>
+      <tr><th scope="row">hnswlib</th><td>107.1 µs<span>98.8 to 231.7 µs</span>
+        <i aria-hidden="true" style="--low:98.8;--high:231.7;--value:107.1"></i></td></tr>
+    </tbody>
+  </table>
+  <table id="speed-data" style="--scale:892.9"><caption>Recall@10 of 0.95</caption>
+    <tbody>
+      <tr><th scope="row">Lodestone before</th><td>205.1 µs<span>194.0 to 211.7 µs</span>
+        <i aria-hidden="true" style="--low:194.0;--high:211.7;--value:205.1"></i></td></tr>
+      <tr><th scope="row">Lodestone now</th><td>168.7 µs<span>163.0 to 187.0 µs</span>
+        <i aria-hidden="true" style="--low:163.0;--high:187.0;--value:168.7"></i></td></tr>
+      <tr><th scope="row">hnswlib</th><td>167.8 µs<span>146.0 to 223.1 µs</span>
+        <i aria-hidden="true" style="--low:146.0;--high:223.1;--value:167.8"></i></td></tr>
+    </tbody>
+  </table>
+  <table style="--scale:892.9"><caption>Recall@10 of 0.99</caption>
+    <tbody>
+      <tr><th scope="row">Lodestone before</th><td>441.2 µs<span>420.3 to 892.9 µs</span>
+        <i aria-hidden="true" style="--low:420.3;--high:892.9;--value:441.2"></i></td></tr>
+      <tr><th scope="row">Lodestone now</th><td>365.9 µs<span>354.2 to 387.5 µs</span>
+        <i aria-hidden="true" style="--low:354.2;--high:387.5;--value:365.9"></i></td></tr>
+      <tr><th scope="row">hnswlib</th><td>325.5 µs<span>308.7 to 646.4 µs</span>
+        <i aria-hidden="true" style="--low:308.7;--high:646.4;--value:325.5"></i></td></tr>
+    </tbody>
+  </table>
+</div>
+  <p><strong>About level at 0.95 recall.</strong> Lodestone took 168.7 µs against 167.8 µs for hnswlib. At 0.99 it was still <strong>12% slower</strong>. Even hnswlib’s own times moved a lot between rounds, from 308.7 to 646.4 µs at 0.99.</p>
+</figure>
+
+<figure class="section wrap evidence cloud">
+  <figcaption>
+    <h2>Earlier cloud test with FAISS</h2>
+    <p>On 14 December 2026, before the fixes, I ran the same SIFT1M search task on a shared Intel Xeon cloud machine. Each system used one thread and handled one query at a time. I took the median p95 over three runs at each search width, then estimated times between measured recall values. Bars run from zero to 876 µs.</p>
+  </figcaption>
+  <div class="plots">
+  <table style="--scale:876.0"><caption>Recall@10 of 0.90</caption>
+    <tbody>
+      <tr><th scope="row">Lodestone</th><td>236 µs
+        <i aria-hidden="true" style="--low:0;--high:236;--value:236"></i></td></tr>
+      <tr><th scope="row">hnswlib</th><td>179 µs
+        <i aria-hidden="true" style="--low:0;--high:179;--value:179"></i></td></tr>
+      <tr><th scope="row">FAISS</th><td>175 µs
+        <i aria-hidden="true" style="--low:0;--high:175;--value:175"></i></td></tr>
+    </tbody>
+  </table>
+  <table style="--scale:876.0"><caption>Recall@10 of 0.95</caption>
+    <tbody>
+      <tr><th scope="row">Lodestone</th><td>410 µs
+        <i aria-hidden="true" style="--low:0;--high:410;--value:410"></i></td></tr>
+      <tr><th scope="row">hnswlib</th><td>261 µs
+        <i aria-hidden="true" style="--low:0;--high:261;--value:261"></i></td></tr>
+      <tr><th scope="row">FAISS</th><td>263 µs
+        <i aria-hidden="true" style="--low:0;--high:263;--value:263"></i></td></tr>
+    </tbody>
+  </table>
+  <table style="--scale:876.0"><caption>Recall@10 of 0.99</caption>
+    <tbody>
+      <tr><th scope="row">Lodestone</th><td>876 µs
+        <i aria-hidden="true" style="--low:0;--high:876;--value:876"></i></td></tr>
+      <tr><th scope="row">hnswlib</th><td>547 µs
+        <i aria-hidden="true" style="--low:0;--high:547;--value:547"></i></td></tr>
+      <tr><th scope="row">FAISS</th><td>559 µs
+        <i aria-hidden="true" style="--low:0;--high:559;--value:559"></i></td></tr>
+    </tbody>
+  </table>
+</div>
+  <p><strong>Lodestone took about 1.6 times as long</strong> as either library at 0.95 recall. It lost at every recall shown. The shared machine was noisy. I haven’t repeated this test since the fixes, so the laptop results can’t tell us how Lodestone now compares with FAISS.</p>
+</figure>
+
+<section class="section wrap" aria-labelledby="built">
+  <div class="section-head"><h2 id="built">What I built</h2></div>
+  <dl class="built">
+    <div><dt>Storage that recovers</dt><dd>Each write is saved to a log and flushed to disk before it is confirmed. After a crash, the log is replayed.</dd></div>
+    <div><dt>Search from the research paper</dt><dd>An HNSW index, written without a search library. Readers never wait while new vectors are being added.</dd></div>
+    <div><dt>A test that tries to break it</dt><dd>It kills the database at chosen moments and checks every confirmed write. I also gave it two deliberately broken versions, and it caught both.</dd></div>
+    <div><dt>How Nexus uses Lodestone</dt><dd>Nexus can send vector searches to Lodestone. PostgreSQL stays the source of truth. Its vector extension, pgvector, is the default. I tested the connection on 405 text chunks. This integration test checked that the parts worked together. It did not measure speed.</dd></div>
+  </dl>
+  <p class="tools">C++20, write-ahead log, HNSW, AVX2, LazyFS, GoogleTest, ThreadSanitizer, CMake, HTTP API, Python client</p>
+</section>
+
+<section class="section wrap" aria-labelledby="flow">
+  <div class="section-head"><h2 id="flow">How it works</h2></div>
+  <ol class="flow"><li><b>Write</b>The vector goes into a log first.</li><li><b>Flush</b>It is confirmed only once it is safely on disk.</li><li><b>Crash</b>Anything still in memory is lost.</li><li><b>Recover</b>The log rebuilds everything that was confirmed.</li></ol>
+</section>
+
+<section class="section more" aria-label="Technical details">
   <details id="more-why"><summary><h3>Why it's built this way</h3><span class="plus">+</span></summary>
 <section class="section wrap" aria-labelledby="dec-title">
   <div class="section-head">
     <h2 id="dec-title">Why it's built this way</h2>
-    <p>Three choices an interviewer will push on, with what each one cost.</p>
+    <p>What each choice cost.</p>
   </div>
   <div class="decisions">
     <details class="decision">
       <summary><span class="num">01</span><h3>Why flush to disk on every write?</h3><span class="plus" aria-hidden="true">+</span></summary>
       <div class="body">
-        <div><h5>Chose</h5><p>One <strong>fdatasync per write</strong>. A write is confirmed only after the flush covering it returns. A failed fsync stops the store; it never retries.</p></div>
+        <div><h5>Chose</h5><p>One <strong>disk flush (fdatasync) per write</strong>. A write is confirmed only after the flush covering it returns. If the flush fails, the store stops.</p></div>
         <div><h5>Instead of</h5><p>Group commit, or flushing on a timer.</p></div>
         <div><h5>Because, and the cost</h5><p>The API is synchronous with one writer, so group commit would cover nothing. Retrying a failed fsync can report success over lost data (PostgreSQL's 2018 "fsyncgate"). The cost: about <strong>1 ms per flush</strong>, which caps one writer near 800 to 1,000 confirmed writes a second.</p></div>
       </div>
@@ -369,10 +468,10 @@
   </div>
   <div class="limits">
     <div class="limit">
-      <span class="tag">Slower</span>
-      <h3>About 1.6× slower than hnswlib and FAISS</h3>
-      <p>At recall 0.95 on SIFT1M, p95 latency is 1.57× hnswlib's and 1.56× FAISS's, on a 4-vCPU cloud VM with about ±15% noise.</p>
-      <p>The gap only appears once the data stops fitting in cache. Its exact cause isn't pinned down yet.</p>
+      <span class="tag">Speed</span>
+      <h3>Level with hnswlib, but not everywhere</h3>
+      <p>The laptop test used a store with no deleted rows. After a deletion or replacement, searches need extra checks until clean-up. At 99% recall it is 12% slower than hnswlib.</p>
+      <p>hnswlib's own times moved a lot between rounds, so this means about level, not equal.</p>
     </div>
     <div class="limit">
       <span class="tag">One writer</span>
@@ -382,8 +481,8 @@
     </div>
     <div class="limit">
       <span class="tag">Integration only</span>
-      <h3>Inside Nexus, it works; it isn't benchmarked</h3>
-      <p>As Nexus's optional vector backend, it returned the same results as an exact scan on 405 real chunks (recall@10 0.997).</p>
+      <h3>What the Nexus test covers</h3>
+      <p>As Nexus's optional vector backend, it reached 0.997 recall@10 against an exact scan on 405 real chunks.</p>
       <p>That corpus is small and used hash embeddings, so no speed comparison with pgvector is claimed.</p>
     </div>
   </div>
@@ -393,18 +492,18 @@
 
 <section class="section wrap" aria-label="Links">
   <div class="links">
-    <a href="mailto:hashith_alakunta@srmap.edu.in?subject=Lodestone%20code%20walkthrough">Ask for a code walkthrough <span class="go" aria-hidden="true">↗</span></a>
+    <a href="https://github.com/hashithhh/loadstone">Code on GitHub <span class="go" aria-hidden="true">↗</span></a>
+    <a href="https://github.com/hashithhh/loadstone/tree/main/docs/measurements">Every measurement <span class="go" aria-hidden="true">↗</span></a>
     <a href="nexus.html">Next project: Nexus <span class="go" aria-hidden="true">→</span></a>
     <a href="ledger.html">Previous project: Ledger <span class="go" aria-hidden="true">→</span></a>
     <a href="bellows.html">AI side: Bellows <span class="go" aria-hidden="true">→</span></a>
   </div>
   <footer class="foot">
-    <p>The repository is private for now; the code, measurement notes and kill-test logs are shared on request.</p>
-    <p>Crash numbers: laptop, LazyFS for power loss, 2026-12-13. Search numbers: SIFT1M on a Ryzen 7 7735HS laptop, one thread. Comparison numbers: 4-vCPU cloud VM, median of 3 runs, hnswlib 0.9.0 and FAISS 1.16.1 built from pinned tags.</p>
+    <p>Crash numbers: laptop, LazyFS for power loss, 2026-12-13. Search numbers: SIFT1M on a Ryzen 7 7735HS laptop, one thread. Comparison with hnswlib 0.9.0: the same laptop, median of five alternating rounds, 2026-12-22. An earlier comparison on a cloud machine, before the fixes, also included FAISS and had Lodestone about 1.6× slower.</p>
     <p>The write diagram simulates Lodestone's real rules (ack only after the covering flush, torn-tail truncation, replay from the checkpoint). The search diagram is a small 2-D graph drawn to show the walk; the measured index is 1M vectors of 128 dimensions.</p>
   </footer>
 </section>
-
+</main>
 <script src="assets/arch.js"></script>
 <script>
 (function () {
@@ -430,22 +529,51 @@
 
   /* ── Key-number visuals ── */
   (function () {
-    const a = $("#n-d1"); a.setAttribute("viewBox", "0 0 280 36");
-    for (let i = 0; i < 200; i++) svg("rect", { x: (i % 50) * 5.6, y: Math.floor(i / 50) * 9, width: 3.8, height: 6.5, rx: 1, fill: i < 100 ? GREEN : VIOLET, stroke: INK, "stroke-width": 0.5 }, a);
+    const a = $("#n-d1");
+    a.setAttribute("viewBox", "0 0 280 48");
+    ["Process stops", "Power cuts"].forEach((label, row) => {
+      svg("text", { x: 0, y: 17 + row * 24, "font-size": 16 }, a).textContent = label;
+      for (let i = 0; i < 100; i++) {
+        svg("rect", { x: 121 + (i % 50) * 3.15, y: row * 24 + Math.floor(i / 50) * 9 + 3,
+          width: 2.2, height: 6.5, fill: row ? VIOLET : GREEN, stroke: INK, "stroke-width": 0.5 }, a);
+      }
+    });
     const SWEEP = [[10, .7087], [16, .8023], [24, .8658], [32, .9033], [48, .9432], [64, .9630], [96, .9816], [128, .9894], [192, .9953], [256, .9974]];
+    $("#sweep-data").innerHTML = SWEEP.map(([width, recall]) =>
+      `<tr><th scope="row">${width}</th><td>${recall}</td></tr>`).join("");
     const b = $("#n-d4"); b.setAttribute("viewBox", "0 0 280 36");
     const bx = (ef) => (Math.log(ef) - Math.log(10)) / (Math.log(256) - Math.log(10)) * 270 + 4;
     const by = (r) => 32 - (r - 0.68) / 0.33 * 30;
     svg("path", { d: SWEEP.map(([e, r], i) => `${i ? "L" : "M"}${bx(e)},${by(r)}`).join(""), fill: "none", stroke: INK, "stroke-width": 2 }, b);
     svg("circle", { cx: bx(64), cy: by(.963), r: 5, fill: GREEN, stroke: INK, "stroke-width": 1.5 }, b);
-    svg("text", { x: bx(64) + 9, y: by(.963) + 14, "font-size": 11, fill: INK }, b).textContent = "ef 64";
-    const c = $("#n-d3"); c.setAttribute("viewBox", "0 0 280 36");
-    [["hnswlib", 1, PAPER], ["Lodestone", 1.57, GREEN]].forEach(([name, v, fill], i) => {
-      svg("rect", { x: 1, y: 2 + i * 18, width: v * 120, height: 12, rx: 3, fill, stroke: INK, "stroke-width": 1.2 }, c);
-      svg("text", { x: v * 120 + 9, y: 12 + i * 18, "font-size": 11, fill: INK }, c).textContent = name;
+    svg("text", { x: bx(64) + 9, y: by(.963) + 14, "font-size": 16, fill: INK }, b).textContent = "ef 64";
+    const c = $("#n-d3"); c.setAttribute("viewBox", "0 0 280 54");
+    [["Before", 205.1, CORAL], ["Now", 168.7, GREEN], ["hnswlib", 167.8, PAPER]].forEach(([name, v, fill], i) => {
+      svg("rect", { x: 1, y: 3 + i * 18, width: v, height: 9, rx: 2, fill, stroke: INK, "stroke-width": 1.2 }, c);
+      svg("text", { x: v + 8, y: 13 + i * 18, "font-size": 16, fill: INK }, c).textContent = name;
     });
   })();
 
+  const panel = $("#more-try");
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) start();
+  }, { rootMargin: "240px" });
+  observer.observe($(".explorer"));
+  panel.addEventListener("focusin", start);
+  panel.addEventListener("pointerdown", start);
+
+  let initialized = false;
+  function start() {
+    if (initialized || !panel.open) return;
+    initialized = true;
+    observer.disconnect();
+    panel.removeEventListener("focusin", start);
+    panel.removeEventListener("pointerdown", start);
+
+    init();
+  }
+
+  function init() {
   /* ── Log, particles ── */
   const logEl = $("#log");
   function log(html, color) {
@@ -455,7 +583,8 @@
     while (logEl.children.length > 6) logEl.lastChild.remove();
   }
   const fx = $("#l-fx"); const parts = []; let raf = null;
-  function travel(points, fill, ms) {
+  function travel(points, fill, ms, compactPath) {
+    if (compact) points = compactPath;
     return new Promise((done) => {
       if (reducedMotion()) { done(); return; }
       const segs = []; let total = 0;
@@ -515,10 +644,11 @@
 
   /* Records: the WAL drawing */
   const recG = $("#l-recs"); const recEls = new Map();
+  let compact = false, paired = false;
   const COLS = 19, X0 = 590, CW = 30, Y_CACHE = 262, Y_DISK = 438;
   function recPos(i) { return [X0 + i * CW, 0]; }
   function renderRecords() {
-    const shown = W.records.slice(-COLS);
+    const shown = W.records.slice(compact ? -8 : -COLS);
     const keep = new Set(shown.map((r) => r.lsn));
     for (const [lsn, el] of recEls) if (!keep.has(lsn)) { el.classList.add("gone"); setTimeout(() => el.remove(), 400); recEls.delete(lsn); }
     shown.forEach((r, i) => {
@@ -529,7 +659,7 @@
           <text x="12" y="17" text-anchor="middle" class="t-small" style="fill:#10100e;font-size:10px"></text>
           <text x="12" y="31" text-anchor="middle" class="t-small" style="fill:#10100e;font-size:9px"></text>
           <circle cx="12" cy="49" r="3.5" fill="#10100e"></circle>`;
-        el.style.transform = `translate(${X0 + i * CW}px, ${Y_CACHE - 30}px)`;
+        if (!compact) el.style.transform = `translate(${X0 + i * CW}px, ${Y_CACHE - 30}px)`;
         recEls.set(r.lsn, el);
         requestAnimationFrame(() => place(el, r, i));
       } else place(el, r, i);
@@ -538,8 +668,10 @@
     $("#t-wal-more").textContent = hidden > 0 ? `+${hidden} earlier records` : "";
   }
   function place(el, r, i) {
-    const y = r.state === "cache" ? Y_CACHE : Y_DISK;
-    el.style.transform = `translate(${X0 + i * CW}px, ${y}px)`;
+    const cached = r.state === "cache";
+    const x = compact ? 20 + i * 32 : X0 + i * CW;
+    const y = compact ? (cached ? 516 : 707) : (cached ? Y_CACHE : Y_DISK);
+    el.style.transform = `translate(${x}px, ${y}px)`;
     const rect = el.querySelector("rect");
     rect.setAttribute("fill", r.state === "cache" ? CARD : r.state === "torn" ? "url(#hatch)" : GREEN);
     rect.setAttribute("stroke-dasharray", r.state === "cache" ? "4 3" : "");
@@ -614,7 +746,7 @@
 
   async function write(op, ep) {
     setStep(0);
-    await travel([[174, 74], [196, 74], [366, 74], [388, 74]], op.op === "del" ? CORAL : GREEN, 520);
+    await travel([[174, 74], [196, 74], [366, 74], [388, 74]], op.op === "del" ? CORAL : GREEN, 520, [[250, 100], [250, 276]]);
     if (!alive(ep)) return;
     const rec = { lsn: ++W.lsn, op: op.op, id: op.id, state: "cache", acked: false, born: performance.now() };
     setStep(1);
@@ -650,7 +782,7 @@
     rec.acked = true; W.acked++; W.sinceTrial++;
     W.expect.set(rec.id, rec.op === "ins");
     renderRecords(); renderStats();
-    travel([[388, 96], [196, 96], [174, 96]], GREEN, 420);
+    travel([[388, 96], [196, 96], [174, 96]], GREEN, 420, [[250, 276], [250, 100]]);
     const exposed = rec.state === "cache";
     log(`<code>200 OK</code> for ${rec.op === "ins" ? "insert" : "delete"} of id ${rec.id} (LSN ${rec.lsn})${exposed ? ". <b>Not on disk yet.</b>" : ", already on disk."}`, exposed ? RED : GREEN);
   }
@@ -660,7 +792,7 @@
     if (!L || L === W.snap.lsn) { log("Nothing new to checkpoint."); return; }
     setStep(-1);
     log(`Checkpoint at LSN ${L}: write the snapshot to a temp file, fsync, rename, fsync the directory.`, VIOLET);
-    await travel([[488, 200], [470, 330], [300, 420]], VIOLET, 600);
+    await travel([[488, 200], [470, 330], [300, 420]], VIOLET, 600, paired ? [[250, 400], [310, 120]] : [[250, 400], [250, 820]]);
     if (!alive(ep)) return;
     await wait(300); if (!alive(ep)) return;
     log("Write the graph to <code>index/</code> the same way, so the next start can skip a rebuild.", VIOLET);
@@ -792,7 +924,7 @@
   });
 
   /* ══════════════ Search ══════════════ */
-  const SWEEP = { 16: [0.8023, 65, 90], 32: [0.9033, 107, 138], 64: [0.9630, 188, 230], 128: [0.9894, 342, 419] };
+  const SWEEP = { 16: [0.8023, 55, 80], 32: [0.9033, 88, 115], 64: [0.9630, 155, 193], 128: [0.9895, 285, 353] };
   const BEAM = { 16: 5, 32: 7, 64: 10, 128: 16 };
   let ef = 64;
   // A small seeded 2-D graph, built the HNSW way: random levels, nearest neighbours per layer.
@@ -842,7 +974,7 @@
     [0, 1, 2].forEach((L) => { const [x, y] = proj(q.u, q.v, L); qEls[L].setAttribute("d", `M${x} ${y - 9}l9 9-9 9-9-9z`); });
   }
   function resetPts() {
-    [0, 1, 2].forEach((L) => Object.values(ptEls[L]).forEach((el) => { el.setAttribute("fill", PAPER); el.setAttribute("r", L ? 5 : 3.6); el.setAttribute("stroke-width", 1.3); }));
+    [0, 1, 2].forEach((L) => Object.values(ptEls[L]).forEach((el) => { el.removeAttribute("stroke-dasharray"); el.setAttribute("fill", PAPER); el.setAttribute("r", L ? 5 : 3.6); el.setAttribute("stroke-width", 1.3); }));
     pathG.replaceChildren();
   }
   function plan() {
@@ -877,17 +1009,24 @@
     const exact = layerIds[0].slice().sort((a, b) => d2(P[a], q) - d2(P[b], q)).slice(0, 5);
     return { ev, top, exact, dist };
   }
+  function searchData() {
+    const fields = ["t-ef", "t-dist", "t-match", "t-recall", "t-p50"];
+    const labels = ["Width", "Distances", "Matches", "Laptop recall@10", "Laptop median"];
+    $("#search-data").innerHTML = fields.map((id, i) =>
+      `<tr><th scope="row">${labels[i]}</th><td>${$("#" + id).textContent}</td></tr>`).join("");
+  }
   async function runSearch() {
     const me = ++searching;
     resetPts(); drawQuery();
     $("#t-dist").textContent = "Distances computed: …"; $("#t-match").textContent = "Same as a full scan: …";
+    searchData();
     const { ev, top, exact, dist } = plan();
     for (const e of ev) {
       if (me !== searching) return;
       const el = ptEls[e.L][e.i];
-      if (e.t === "look") { if (el.getAttribute("fill") === PAPER) el.setAttribute("fill", VIOLET); await wait(view === "search" ? 45 : 0); }
+      if (e.t === "look") { if (el.getAttribute("fill") === PAPER) el.setAttribute("fill", VIOLET); el.setAttribute("stroke-dasharray", "3 2"); await wait(view === "search" ? 45 : 0); }
       else if (e.t === "move" || e.t === "at") {
-        el.setAttribute("fill", GREEN); el.setAttribute("r", e.L ? 7 : 5);
+        el.removeAttribute("stroke-dasharray"); el.setAttribute("fill", GREEN); el.setAttribute("r", e.L ? 7 : 5);
         if (e.from !== undefined) { const a = proj(P[e.from].u, P[e.from].v, e.L), b = proj(P[e.i].u, P[e.i].v, e.L); svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: INK, "stroke-width": 2.5 }, pathG); }
         await wait(260);
       } else if (e.t === "down") {
@@ -897,10 +1036,11 @@
       }
     }
     if (me !== searching) return;
-    top.forEach((i) => { const el = ptEls[0][i]; el.setAttribute("fill", GREEN); el.setAttribute("r", 6); el.setAttribute("stroke-width", 2.2); });
+    top.forEach((i) => { const el = ptEls[0][i]; el.removeAttribute("stroke-dasharray"); el.setAttribute("fill", GREEN); el.setAttribute("r", 6); el.setAttribute("stroke-width", 2.2); });
     const hit = top.filter((i) => exact.includes(i)).length;
     $("#t-dist").textContent = `Distances computed: ${dist} of ${N}`;
     $("#t-match").textContent = `Same as a full scan: ${hit} of 5`;
+    searchData();
   }
   function setEf(v) {
     ef = +v;
@@ -918,6 +1058,7 @@
   let view = "write";
   function setView(v) {
     view = v;
+    layout();
     $("#view-write").style.display = v === "write" ? "" : "none";
     $("#view-search").style.display = v === "search" ? "" : "none";
     document.querySelectorAll(".w-only").forEach((el) => (el.hidden = v !== "write"));
@@ -925,7 +1066,7 @@
     $("#w-stats").hidden = v !== "write";
     $("#foot-note").textContent = v === "write"
       ? "A simulation of Lodestone's real write, flush and recovery rules. Timing is slowed down to watch."
-      : "Violet: distances computed. Green: the path, then the 5 results. A 2-D drawing; the real index is 1M vectors of 128 dimensions.";
+      : "Dashed points were checked. Large solid points show the path, then the 5 results. The drawing uses two dimensions. The measured index has a million vectors with 128 dimensions.";
     document.querySelectorAll('[data-setting="view"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === v)));
     if (v === "search") runSearch();
   }
@@ -972,8 +1113,8 @@
     results: { title: "Results", lead: "The 5 nearest points this walk found, checked against a full scan of all 90.",
       how: "The real check is the same idea at scale: the exact index's top 10 for each of 10,000 queries, itself checked against the published ground truth first." },
     measured: { title: "Measured", lead: "The real numbers for the ef you picked: SIFT1M, a million 128-dimensional vectors, M 16, ef_construction 200, one laptop thread.",
-      how: "Against hnswlib and FAISS on a cloud VM, at recall 0.95 Lodestone's p95 is 1.57× and 1.56× theirs. Same recall at the same ef as hnswlib, to the third decimal.",
-      file: "docs/measurements/d4-2026-12-14.md" },
+      how: "At recall 0.95 its p95 is about level with hnswlib's on the same laptop: 169 against 168 µs, the median of five rounds. Same recall at the same ef, within 0.001.",
+      file: "docs/measurements/d5b-laptop.md" },
   };
   const tour = [
     { id: "client", say: "A client sends a vector over HTTP.", onEnter: () => setView("write") },
@@ -996,14 +1137,70 @@
 
   /* ── Stack map ── */
 
+  // Keep the same focusable groups and simulation state across resizes.
+  const positions = {
+    client: [10, 10], server: [10, 132], writer: [10, 254],
+    cache: [10, 436, 268, 146], wal: [10, 594, 268, 182],
+    files: [10, 788], table: [10, 944],
+    hnsw: [10, 1108, 130], readers: [152, 1108, 126], harness: [10, 1272],
+    query: [10, 256], results: [10, 408], measured: [10, 560],
+  };
+  const groups = Object.entries(positions).map(([id, pos]) => {
+    const node = stage.querySelector(`[data-node="${id}"]`);
+    const box = node.querySelector(".box");
+    const [x, y, width, height] = ["x", "y", "width", "height"].map(key => +box.getAttribute(key));
+    return { node, box, pos, x, y, width, height };
+  });
+  [2, 1, 0].forEach((level, index) => {
+    svg("text", { class: "layer-label", x: 12, y: 18 + index * 80 }, $("#view-search"))
+      .textContent = `Layer ${level} · ${layerIds[level].length} points · ${LAYER_TEXT[level][1]}`;
+  });
+  function layout() {
+    const width = stage.parentElement.clientWidth;
+    if (!width) return;
+    // Finish in-flight particles before changing coordinate systems.
+    if (compact !== (width < 1200) || paired !== (width >= 576 && width < 1200)) {
+      for (const particle of parts) particle.ms = 0.01;
+    }
+    compact = width < 1200;
+    paired = compact && width >= 576;
+    stage.classList.toggle("compact", compact);
+    stage.classList.toggle("paired", paired);
+    const height = view === "search" ? (paired ? 492 : 742) : (paired ? 788 : 1446);
+    stage.setAttribute("viewBox", compact ? `0 0 ${paired ? 576 : 288} ${height}` : "0 0 1200 545");
+    for (const {node, box, pos, x, y, width, height} of groups) {
+      let [left, top, w = 268, h = height] = pos;
+      if (paired && node.parentNode === $("#view-search")) {
+        left += 288;
+        top -= 246;
+      } else if (paired && top >= 788) {
+        left += 288;
+        top -= 778;
+      }
+      box.setAttribute("width", compact ? w : width);
+      box.setAttribute("height", compact ? h : height);
+      if (compact) node.setAttribute("transform", `translate(${left - x} ${top - y})`);
+      else node.removeAttribute("transform");
+    }
+    if (compact) planes.setAttribute("transform", "translate(0 3) scale(.34 .49)");
+    else planes.removeAttribute("transform");
+    renderRecords();
+  }
+  layout();
+  let lastWidth = stage.parentElement.clientWidth;
+  new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width === lastWidth) return;
+    lastWidth = entry.contentRect.width;
+    layout();
+  }).observe(stage.parentElement);
   drawQuery(); renderW(); setEf(64);
   let started = false;
   whenVisible(stage, () => {
     if (started) return; started = true;
     for (let i = 0; i < 4; i++) enqueue({ op: "ins", id: W.nextId++ });
   });
+  }
 })();
 </script>
-<script src="assets/embed.js"></script>
 </body>
 </html>

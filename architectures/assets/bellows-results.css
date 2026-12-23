@@ -1,0 +1,52 @@
+/* What Bellows measured: load curves, batching modes and the token check. */
+.source { color: var(--mute); font-size: 14px; margin: 0; }
+.fig { margin: 0; border-top: 1px solid var(--line); padding: 30px 0 48px; }
+.fig-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: baseline; }
+.fig h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.9vw, 42px); line-height: 1.08; }
+.fig p { color: var(--mute); max-width: 64ch; margin: 10px 0 0; }
+.fig p strong { color: var(--paper); font-weight: 500; }
+.curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 80px); margin-top: 28px; }
+.curve h4, .bench h4 { margin: 0 0 4px; font-size: 17px; font-weight: 500; }
+.curve svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.curve text { font-family: var(--sans); font-size: 13px; fill: var(--mute); font-variant-numeric: tabular-nums; }
+.curve text.on { fill: var(--paper); }
+.curve .rule { stroke: var(--faint); }
+.curve .now { stroke: rgba(255, 255, 255, 0.35); }
+.curve .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.curve .dot { stroke: var(--ink); stroke-width: 2; }
+.fig details { margin-top: 22px; }
+.fig summary { cursor: pointer; display: inline-block; padding: 6px 0; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+.fig summary:hover { text-decoration-color: currentColor; }
+.scroller { overflow-x: auto; }
+.data { border-collapse: collapse; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; max-width: 760px; }
+.data th, .data td { text-align: right; padding: 8px 0 8px 14px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.data th:first-child { text-align: left; padding-left: 0; }
+.data thead th { color: var(--mute); vertical-align: bottom; }
+.benches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(28px, 5vw, 80px); margin-top: 28px; }
+.bench > p { margin: 0 0 18px; font-size: 15px; }
+.bench table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bench th, .bench td { font-weight: 400; text-align: left; padding: 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.bench thead th { color: var(--mute); font-size: 14px; border-top: 0; padding: 0 0 8px; }
+.bench tbody th { width: 38%; padding-right: 14px; line-height: 1.25; }
+.bench tbody th small { display: block; color: var(--mute); font-size: 13px; margin-top: 3px; }
+.bench td { width: 31%; padding-right: 14px; }
+.bench td i { display: block; height: 8px; margin-top: 7px; width: max(2px, calc(var(--v) * 100%)); background: var(--c, #d9d9d9); border-radius: 0 2px 2px 0; }
+.bench tr.mine { --c: #ff9a45; }
+.bench tr.other { --c: #61f579; }
+.match { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px clamp(28px, 4vw, 64px); margin-top: 26px; }
+.match canvas { display: block; width: 100%; height: auto; cursor: crosshair; image-rendering: pixelated; }
+.match-pick { display: grid; grid-template-columns: auto minmax(0, 1fr) 9ch; align-items: center; gap: 6px 14px; margin-top: 14px; font-size: 14px; color: var(--mute); }
+.match-pick input { width: 100%; height: 28px; margin: 0; accent-color: #ff9a45; }
+.match-pick output { color: var(--paper); font-variant-numeric: tabular-nums; }
+.story { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.35; white-space: pre-wrap; max-height: 330px; overflow: auto; color: rgba(255, 255, 255, 0.58); }
+.story b { font-weight: 400; color: var(--paper); }
+.story mark { background: #ff9a45; color: #000; }
+.verdicts { margin: 16px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; font-size: 15px; }
+.verdicts dt { padding: 7px 0; border-top: 1px solid var(--line); color: var(--mute); }
+.verdicts dd { margin: 0; padding: 7px 0; border-top: 1px solid var(--line); white-space: pre; }
+@media (max-width: 860px) {
+  .curves, .benches, .match { grid-template-columns: minmax(0, 1fr); }
+  .fig-head { grid-template-columns: minmax(0, 1fr); }
+  .bench thead th { padding-right: 10px; }
+  .match canvas { image-rendering: auto; }
+}

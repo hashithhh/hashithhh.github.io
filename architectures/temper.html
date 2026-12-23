@@ -5,14 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Temper · Learning from code tests</title>
 <meta name="description" content="GRPO against rejection SFT on Qwen2.5-Coder with a matched token budget: 200 problems, 14,400 graded programs, one 6 GB laptop GPU.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://hashithhh.github.io/projects/temper">
+<script src="assets/embed.js"></script>
+<link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="assets/arch.css">
 <link rel="stylesheet" href="assets/temper.css">
 <link rel="stylesheet" href="assets/temper-results.css">
 <link rel="stylesheet" href="assets/brief-ai.css">
+<link rel="stylesheet" href="assets/temper-phone.css">
 </head><body>
+<main>
 <div class="wrap">
 <nav class="topbar" aria-label="Page"><a href="#">Hashith Alakunta</a><a href="bellows.html">Next project: Bellows</a></nav>
 <header class="hook">
@@ -23,11 +27,12 @@
 <section class="results" aria-label="Results">
 <div class="claim">
 <p class="gain">+1.69<span>points</span></p>
-<p class="reading"><strong>Reinforcement learning (GRPO) got 34.54% of first attempts right, against 32.85% for training on correct answers only (rejection SFT).</strong> It led in all three training runs, and the 95% interval, +0.77 to +2.67, stays above zero. This is one small model, so the gain is modest and specific to it.</p>
+<p class="reading"><strong>Reinforcement learning (GRPO) got 34.54% of first attempts right, against 32.85% for training on correct answers only (rejection SFT).</strong> It led in all three training runs, and the 95% interval, +0.77 to +2.67, stays above zero. The frozen base model, before any training of mine, scored 32.25%. This is one small model, so the gain is modest and specific to it.</p>
 </div>
-<div class="field">
+<div class="field" id="problems" tabindex="-1">
+<p class="source">Recorded measurement</p>
 <div class="field-head"><h2>200 problems, one by one</h2>
-<div class="seg" id="pair" role="group" aria-label="Models to compare"><button data-pair="grpo-sft" aria-pressed="true">GRPO and SFT</button><button data-pair="grpo-base" aria-pressed="false">GRPO and untrained</button><button data-pair="sft-base" aria-pressed="false">SFT and untrained</button></div></div>
+<div class="seg" id="pair" role="group" aria-label="Models to compare"><button data-pair="grpo-sft" aria-pressed="true">GRPO and SFT</button><button data-pair="grpo-base" aria-pressed="false">GRPO and base model</button><button data-pair="sft-base" aria-pressed="false">SFT and base model</button></div></div>
 <p class="field-note" id="tie-note"></p>
 <div class="dots" id="dots" tabindex="0" role="group"></div>
 <div class="readout" id="readout" aria-live="polite"></div>
@@ -65,6 +70,7 @@
 <div id="recorded">
   <div id="scrub">
     <div class="run-label"><label for="step" id="position">Training group</label><span id="task"></span></div>
+    <p class="diagram-kind sr-only">Recorded measurement</p>
     <div class="tracks">
       <span>SFT</span><span>GRPO</span>
       <div class="timeline">
@@ -74,6 +80,9 @@
     </div>
     <p id="strip-key">Tall marks show updates. Short marks show skips.</p>
   </div>
+  <div class="sr-only"><table><caption>Training groups for the selected seed</caption>
+    <thead><tr><th>Group</th><th>SFT</th><th>GRPO</th></tr></thead><tbody id="timeline-body"></tbody>
+  </table></div>
   <table id="training">
     <caption class="sr-only">Training through the selected group</caption>
     <thead><tr><th scope="col">Training</th><th scope="col">SFT</th><th scope="col">GRPO</th></tr></thead>
@@ -87,12 +96,16 @@
   </table>
 </div>
 <div id="outcomes" aria-live="polite" aria-atomic="true"><p></p><p></p></div>
-<p class="stage-hint">Swipe sideways to follow the arrows. Tap a component for details.</p>
+<p class="diagram-kind sr-only" id="diagram-kind">Recorded measurement</p>
 <div class="stage-scroll">
 <svg id="stage" class="stage" viewBox="0 0 1200 622" role="group" aria-label="Temper training and evaluation">
 <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#888"/></marker></defs>
 <g id="edges"></g><g id="blocks"></g><g id="fx" pointer-events="none"></g>
-</svg></div>
+</svg>
+<div class="sr-only">
+  <table><caption>Current answers</caption><thead><tr><th>Method</th><th>Answer</th><th>Tokens</th><th>Test</th><th>Decision or advantage</th></tr></thead><tbody id="answer-body"></tbody></table>
+  <table><caption>Final scores across all seeds</caption><thead><tr><th>Model</th><th>Measure</th><th>Score</th></tr></thead><tbody id="scores-body"></tbody></table>
+</div></div>
 <div class="controls">
   <div class="control-group"><span>Pass@k</span><div class="seg" id="k" role="group" aria-label="Pass@k"><button aria-pressed="true">1</button><button aria-pressed="false">4</button><button aria-pressed="false">8</button></div></div>
   <div id="final" aria-live="polite"></div>
@@ -103,6 +116,7 @@
 <div><h2>Would it hold on similar problems?</h2>
 <p>Draw 200 problems at random from these 200, with repeats, and measure the gain again. Do that 10,000 times and the spread shows how much the result depends on which problems were picked.</p>
 <button class="btn primary" id="resample">Resample 10,000 times</button>
+<p class="source">Runs live in your browser on the recorded results.</p>
 <output id="boot-out" aria-live="off"></output></div>
 <div><svg id="boot-plot" viewBox="0 0 640 260" role="img" aria-labelledby="boot-name"></svg><p id="boot-name"></p></div>
 </div>
@@ -110,7 +124,7 @@
 <caption>Chance of at least one passing program in 1, 4 or 8 attempts. GRPO's lead is clearest on the first attempt. At 4 and 8 attempts the interval includes zero.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">1 attempt</th><th scope="col">4 attempts</th><th scope="col">8 attempts</th></tr></thead>
 <tbody>
-<tr><th scope="row"><span class="key" style="background:#d9d9d9"></span>Untrained</th><td>32.25%</td><td>51.81%</td><td>59.17%</td></tr>
+<tr><th scope="row"><span class="key" style="background:#d9d9d9"></span>Frozen base model</th><td>32.25%</td><td>51.81%</td><td>59.17%</td></tr>
 <tr><th scope="row"><span class="key" style="background:#61f579"></span>Rejection SFT</th><td>32.85%</td><td>52.59%</td><td>59.33%</td></tr>
 <tr><th scope="row"><span class="key" style="background:#a696ff"></span>GRPO</th><td>34.54%</td><td>53.91%</td><td>60.17%</td></tr>
 </tbody>
@@ -124,9 +138,10 @@
 <details class="decision"><summary><h3>Run untrusted code in a sandbox</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>The reward comes from executing whatever Python the model writes.</p></div><div><h5>Choice</h5><p>Training answers run in CPython compiled to WebAssembly. Held-out answers run in Linux workers with resource limits and seccomp.</p></div><div><h5>What it leaves open</h5><p>A program can pass every available test and still be wrong on an input nobody wrote a test for.</p></div></div></details>
 <details class="decision"><summary><h3>Compare problem by problem</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>14,400 attempts sound like a lot, but they cover 200 separate problems, and some are far harder than others.</p></div><div><h5>Choice</h5><p>Average the seeds within each problem, subtract one method from the other, then resample problems.</p></div><div><h5>Check</h5><p>Resampling the training seeds as well gives a wider interval, +0.50 to +2.98. It still excludes zero.</p></div></div></details>
 </div></section><section class="section wrap"><div class="section-head"><h2>Limits</h2></div><div class="limits">
+<div class="limit"><h3>200 problems, three fixed seeds</h3><div><p>The interval says how much the gain could move with a different draw of similar problems. It cannot say what happens on other kinds of code. The three seeds were chosen before training and never changed, so they show that the lead repeats, not how it varies over many runs.</p></div></div>
 <div class="limit"><h3>One small model</h3><div><p>This is one 0.5B model, one family of Python problems and three training seeds. The gain is real here and modest. Whether it grows or disappears in larger models is untested.</p></div></div>
 <div class="limit"><h3>Two differences, one result</h3><div><p>GRPO learns from failed answers, and it also samples from its own updated model. Rejection SFT samples from the original model throughout. The result compares the two methods as a whole and does not separate those causes.</p></div></div>
-<div class="limit"><h3>Rejection SFT barely moved</h3><div><p>It gained 0.60 points on the untrained model, with an interval of −0.38 to +1.58. GRPO gained 2.29, with an interval of +1.38 to +3.23.</p></div></div>
+<div class="limit"><h3>Rejection SFT barely moved</h3><div><p>It gained 0.60 points on the frozen base model, with an interval of −0.38 to +1.58. GRPO gained 2.29, with an interval of +1.38 to +3.23.</p></div></div>
 <div class="limit"><h3>One change to the plan</h3><div><p>The locked plan had 16 attempts per problem. It was cut to 8 after training finished and before any held-out answer was generated. The change is dated in the repository.</p></div></div>
 <div class="limit"><h3>The first study found nothing</h3><div><p>With a tenth of the training budget and 24 problems, the difference was −0.87 points, from −2.08 to +0.26. That result led to this larger study. The two use different problems, so their scores cannot be compared.</p></div></div>
 </div></section></details>
@@ -136,10 +151,10 @@
 <a href="https://github.com/hashithhh/Temper/blob/main/docs/v2-results.md">Full results</a>
 <a href="mailto:hashith_alakunta@srmap.edu.in?subject=Temper%20code%20walkthrough">Ask for a code walkthrough</a></div>
 <footer class="foot"><p>Qwen2.5-Coder-0.5B-Instruct, RTX 4050 Laptop GPU with 6 GB. Training and evaluation took about 6 GPU-hours.</p><p>Results and replay use recorded runs. Sandbox outcomes are illustrative. Nothing on this page runs the model.</p></footer></section>
+</main>
 <script src="assets/arch.js"></script>
 <script src="assets/temper-results-data.js"></script>
 <script src="assets/temper-results.js"></script>
 <script src="assets/temper-data.js"></script>
 <script src="assets/temper.js"></script>
-<script src="assets/embed.js"></script>
 </body></html>

@@ -14,7 +14,7 @@
   --violet: #b5a7fc;
   --coral: #ff976b;
   --red: #ff5a4f;
-  --sans: "Inter Tight", "Inter", system-ui, sans-serif;
+  --sans: "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --gutter: clamp(20px, 4vw, 80px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -70,7 +70,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 4vw;
   align-items: end;
-  padding: clamp(48px, 10vh, 120px) 0 48px;
+  padding: clamp(48px, 8vw, 120px) 0 48px;
 }
 .hook .meta { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 22px; }
 .hook h1 {
@@ -103,7 +103,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .number svg { display: block; width: 100%; max-width: 280px; height: 36px; margin-top: 16px; overflow: visible; }
 
 /* ── Section heads ── */
-.section { padding-top: clamp(90px, 12vh, 150px); }
+.section { padding-top: clamp(90px, 10vw, 150px); }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 40px; margin-bottom: 30px; }
 .section-head h2 { margin: 0; font-weight: 500; font-size: clamp(42px, 5.4vw, 104px); line-height: 1; letter-spacing: -0.04em; }
 .section-head h2 sup { font-size: 0.26em; letter-spacing: 0; vertical-align: top; line-height: 2.2; margin-left: 6px; }
@@ -257,7 +257,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 /* ── Links + footer ── */
 .links { border-top: 1px solid var(--rule); padding-top: 34px; display: grid; gap: 18px; }
 .links a { display: flex; align-items: center; justify-content: space-between; gap: 16px; text-decoration: none; font-size: clamp(30px, 4.4vw, 72px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
-.links a .go { display: grid; place-items: center; width: 0.9em; height: 0.9em; border-radius: 50%; background: var(--green); border: 1.5px solid var(--ink); font-size: 0.55em; transition: transform 0.7s var(--ease); flex-shrink: 0; }
+.links a .go { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--green); border: 1.5px solid var(--ink); font-size: 0.5em; transition: transform 0.7s var(--ease); flex-shrink: 0; }
 .links a:hover .go { transform: rotate(-45deg); }
 .links .note { color: var(--dim); font-size: 14px; margin: 0; }
 .foot { padding: 90px 0 70px; color: var(--dim); font-size: 13px; max-width: 86ch; }

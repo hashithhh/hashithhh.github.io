@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexus: document answers you can check</title>
 <meta name="description" content="Nexus answers questions from your documents, then checks each sentence of its answer against the source. Built with FastAPI, Next.js, PostgreSQL and Kubernetes.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://hashithhh.github.io/projects/nexus">
+<script src="assets/embed.js"></script>
+<link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="assets/swe.css">
 <link rel="stylesheet" href="assets/brief.css">
 <link rel="stylesheet" href="assets/nexus.css">
 </head>
 <body>
+<main>
 <div class="wrap">
   <nav class="topbar" aria-label="Page">
     <a class="brand" href="#">Hashith Alakunta</a>
@@ -23,6 +25,7 @@
     <div>
       <h1><span class="marker"><span>Nexus</span></span></h1>
       <p class="what">Ask your documents a question, then see which sentences of the answer they support.</p>
+      <p class="availability">Offline now. It ran on an Azure server in August 2026. <a href="https://github.com/hashithhh/nexus">The code is public.</a></p>
       <p class="problem">AI answers can sound right and still say the opposite of the source. Nexus answers from the files you upload, checks every sentence against them and quotes the line and page that decided it.</p>
     </div>
     <div class="art" aria-hidden="true" style="background:#b5a7fc">
@@ -40,6 +43,7 @@
   <section class="check" aria-labelledby="check-title">
     <div class="check-head">
       <h2 id="check-title">Try to get a false claim past it</h2>
+      <span class="origin">Recorded measurement</span>
       <div class="seg" id="kinds" role="group" aria-label="Claim to check"><button data-kind="opposite" aria-pressed="true">Opposite</button><button data-kind="swapped" aria-pressed="false">Swapped</button><button data-kind="number" aria-pressed="false">Wrong number</button><button data-kind="true" aria-pressed="false">True claim</button></div>
     </div>
     <div class="check-body">
@@ -56,7 +60,7 @@
   <figure class="shot">
     <picture><source media="(max-width: 760px)" srcset="assets/nexus-answer-phone.webp" width="585" height="770">
     <img src="assets/nexus-answer.webp" width="1404" height="1076" loading="lazy" alt="Nexus answering how long a battery lasts. Two sentences are marked as supported, with the quote and pages from each PDF. One sentence is marked as not confirmed."></picture>
-    <figcaption>A real answer from a 4B model on my laptop. The two PDFs disagree, and Nexus shows what each one says.</figcaption>
+    <figcaption>A real screenshot: an answer from a 4B model on my laptop. The two PDFs disagree, and Nexus shows what each one says.</figcaption>
   </figure>
 
   <section class="section" aria-label="Results">
@@ -65,6 +69,40 @@
       <div class="number"><div class="figure">88%</div><p><strong>Of the scientific claims it accepted were right</strong>, up from 51%, on 340 pairs labelled by experts. It is cautious and leaves many true claims unconfirmed.</p></div>
       <div class="number"><div class="figure">0 to 4</div><p><strong>Workers started in about 22 seconds</strong> when 100 documents arrived at once on a local Kubernetes cluster. All 100 finished.</p></div>
     </div>
+  </section>
+
+  <section class="section evidence" aria-labelledby="cost">
+    <div class="section-head"><h2 id="cost">What caution costs</h2></div>
+    <figure>
+      <figcaption>
+        <span class="origin">Recorded measurement</span>
+        Both checkers saw the same 340 SciFact pairs. Experts labelled each claim as true, contradicted or unsettled based on a paper’s abstract. Unsettled means the abstract gave too little evidence either way. The current checker also saw the paper’s title. Each bar shows the share accepted in that group.
+      </figcaption>
+      <div class="switch" role="group" aria-label="Checker version">
+        <button aria-pressed="true">First version</button>
+        <button aria-pressed="false">Now</button>
+      </div>
+      <div id="acceptance" aria-live="polite" aria-atomic="true"></div>
+      <details>
+        <summary>See all acceptance counts</summary>
+        <table id="counts" aria-label="Claims accepted by expert label">
+          <thead><tr><th>Claim</th><th>Pairs</th><th>First</th><th>Now</th></tr></thead>
+          <tbody>
+            <tr><th>True</th><td>138</td><td>116</td><td>63</td></tr>
+            <tr><th>Contradicted</th><td>71</td><td>56</td><td>6</td></tr>
+            <tr><th>Unsettled</th><td>131</td><td>54</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </figure>
+    <table class="trade" aria-label="Accuracy on the same SciFact pairs">
+      <thead><tr><th>Measure</th><th>First version</th><th>Now</th></tr></thead>
+      <tbody>
+        <tr><th>Accepted claims that were right</th><td>116 of 226 <strong>(51%)</strong></td><td>63 of 72 <strong>(88%)</strong></td></tr>
+        <tr><th>True claims confirmed</th><td>116 of 138 <strong>(84%)</strong></td><td>63 of 138 <strong>(46%)</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="takeaway">The new checker accepts fewer wrong claims, but it leaves more than half the true ones unconfirmed.</p>
   </section>
 
   <section class="section" aria-labelledby="built">
@@ -80,7 +118,78 @@
 
   <section class="section" aria-labelledby="flow">
     <div class="section-head"><h2 id="flow">How it works</h2></div>
-    <ol class="flow"><li><b>Upload</b>Workers split each file into passages and index them.</li><li><b>Search</b>A question pulls the passages most likely to hold the answer.</li><li><b>Answer</b>The model writes from those passages, on a local or hosted model.</li><li><b>Check</b>A worker compares every sentence with those passages and stores the verdict and the quote.</li></ol>
+    <div class="retrieval evidence">
+      <div>
+        <p class="origin">Illustration</p>
+        <p>Workers split each file into passages and index them for search. Open each step to follow a question.</p>
+        <ol class="path">
+          <li><details open><summary>Ask a question</summary>
+            <p>Nexus searches your own words. For a follow-up, it also searches a rewrite that adds context from the conversation.</p>
+          </details></li>
+          <li class="branches">
+            <details open><summary>Meaning</summary>
+              <p>MiniLM turns text into lists of numbers called vectors. The pgvector extension finds passages with similar vectors in PostgreSQL.</p>
+            </details>
+            <details open><summary>Keywords</summary>
+              <p>BM25 ranks passages by matching words. It gives more weight to rare words and accounts for passage length.</p>
+            </details>
+          </li>
+          <li><details open><summary>Merge the rankings</summary>
+            <p>Reciprocal rank fusion gives each passage 1 / (60 + rank) from each list. Add the scores and put the highest total first. Ties here follow the meaning order.</p>
+            <figure id="fusion">
+              <figcaption>Illustration. The scores are worked out in your browser.</figcaption>
+              <p>Move “Reef” in the keyword results.</p>
+              <div class="moves">
+                <button data-move="-1">Move up</button>
+                <button data-move="1">Move down</button>
+              </div>
+              <div class="rankings">
+                <div><b>Meaning</b><ol id="meaning"><li>Reef</li><li>Tide</li><li>Kelp</li><li>Salt</li><li>Sand</li></ol></div>
+                <div><b>Keywords</b><ol id="keywords"><li>Tide</li><li>Kelp</li><li>Reef</li><li>Sand</li><li>Salt</li></ol></div>
+              </div>
+              <div aria-live="polite" aria-atomic="true">
+                <p id="calculation"></p>
+                <table aria-label="Merged order and scores">
+                  <thead><tr><th>Passage</th><th>Meaning</th><th>Keywords</th><th>Total</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </figure>
+          </details></li>
+          <li><details><summary>Reorder passages with a reranker (optional)</summary>
+            <p>A second model, the reranker, reads the question alongside each top passage and sorts them by relevance.</p>
+          </details></li>
+          <li><details><summary>Check confidence and refuse weak matches</summary>
+            <p>If no passage is relevant enough, this check stops the search and Nexus refuses to answer.</p>
+          </details></li>
+          <li><details><summary>Answer from the passages</summary>
+            <p>The language model receives the question and the selected passages. It writes an answer using those sources.</p>
+          </details></li>
+          <li><details><summary>Check every sentence</summary>
+            <p>A worker compares each sentence with the passages and saves the verdict and the supporting quote.</p>
+          </details></li>
+        </ol>
+      </div>
+      <figure class="search-results">
+        <figcaption>
+          <span class="origin">Recorded measurement</span>
+          <h3>Did combining the searches help?</h3>
+          The SciFact test used 300 science questions and 5,183 documents. The score, nDCG@10, rewards putting relevant documents near the top of the first 10 results. A reranker is a model that sorts the search results again.
+        </figcaption>
+        <table aria-label="SciFact nDCG at 10">
+          <thead><tr><th>Search</th><th>nDCG@10</th></tr></thead>
+          <tbody>
+            <tr><th>Keywords (BM25)</th><td>.6523</td></tr>
+            <tr><th>MiniLM vectors</th><td>.6538</td></tr>
+            <tr><th>Both combined</th><td>.6805</td></tr>
+            <tr><th>Combined plus reranker</th><td>.6786</td></tr>
+          </tbody>
+        </table>
+        <div class="axis"><span>0</span><span>1</span></div>
+        <p><strong>Combining the searches beat keywords by .028</strong> (95% confidence interval .005 to .052).</p>
+        <p>Against vectors alone, the interval includes zero, so the improvement is uncertain. The reranker added nothing measurable.</p>
+      </figure>
+    </div>
   </section>
 
   <section class="section more" aria-label="Technical details">
@@ -113,8 +222,9 @@
     </footer>
   </section>
 </div>
+</main>
 <script src="assets/nexus-data.js"></script>
 <script src="assets/nexus.js"></script>
-<script src="assets/embed.js"></script>
+<script src="assets/nexus-evidence.js"></script>
 </body>
 </html>

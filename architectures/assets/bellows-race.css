@@ -1,0 +1,34 @@
+/* The race: a recorded run of 16 requests, replayed at real speed. */
+.race { border-top: 1px solid var(--line); padding: 34px 0 44px; outline: none; }
+.race-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; }
+.race-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.2vw, 46px); line-height: 1.05; }
+.race-controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.race .btn { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.race .btn[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.race-time { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 28px; margin: 26px 0 30px; }
+.race-time output { font-family: var(--serif); font-size: clamp(58px, 7vw, 104px); line-height: 0.9; font-variant-numeric: tabular-nums; min-width: 3.6ch; }
+.race-time output small { font-size: 0.42em; margin-left: 0.14em; }
+.race-time input { width: 100%; height: 44px; margin: 0; accent-color: var(--paper); cursor: pointer; }
+.lanes { display: grid; grid-template-columns: repeat(var(--lanes, 2), minmax(0, 1fr)); gap: 0 clamp(18px, 4vw, 64px); }
+.lane[hidden] { display: none; }
+.lane h3 { margin: 0; font-size: clamp(16px, 1.5vw, 21px); font-weight: 500; line-height: 1.2; }
+.lane .count { margin: 4px 0 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.lane .count b { color: var(--paper); font-weight: 500; }
+.people { display: grid; gap: 5px; }
+.person { display: grid; grid-template-columns: minmax(0, 1fr) 5.2ch; align-items: center; gap: 10px; height: 13px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.person span { line-height: 13px; }
+.person i { display: block; height: 9px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.person i::before { content: ""; display: block; height: 100%; border-radius: 5px; background: var(--lane); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.lane[data-lane="one"] { --lane: #d9d9d9; }
+.lane[data-lane="bellows"] { --lane: #ff9a45; }
+.lane[data-lane="vllm"] { --lane: #61f579; }
+.race-result { font-size: clamp(20px, 2vw, 28px); line-height: 1.3; max-width: 40ch; margin: 34px 0 0; }
+.race-note { color: var(--mute); font-size: 15px; max-width: 72ch; margin: 14px 0 0; }
+@media (max-width: 760px) {
+  .race-time { grid-template-columns: minmax(0, 1fr); }
+  .lanes { gap: 0 16px; }
+  .person { grid-template-columns: minmax(0, 1fr) 4.4ch; gap: 6px; font-size: 12px; }
+  .lanes[style*="3"] { gap: 0 12px; }
+  .lanes[style*="3"] .person { grid-template-columns: minmax(0, 1fr); }
+  .lanes[style*="3"] .person span { display: none; }
+}

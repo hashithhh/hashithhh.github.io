@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crucible: a language model trained from scratch</title>
 <meta name="description" content="Crucible is a 26M-parameter language model trained from scratch: byte-level BPE tokenizer, transformer, training loop, ablations and a scaling study.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://hashithhh.github.io/projects/crucible">
+<script src="assets/embed.js"></script>
+<link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="assets/arch.css">
 <style>
   .view[hidden] { display: none; }
@@ -25,8 +27,10 @@
 </style>
 <link rel="stylesheet" href="assets/brief-ai.css">
 <link rel="stylesheet" href="assets/crucible.css">
+<link rel="stylesheet" href="assets/crucible-phone.css">
 </head>
 <body>
+<main>
 
 <div class="wrap">
   <nav class="topbar" aria-label="Page">
@@ -37,29 +41,48 @@
   <!-- 1 · Hook -->
   <header class="hook">
     <h1>Crucible</h1>
-    <p class="what">A language model trained from scratch, down to the tokenizer.</p>
-    <p class="problem">I trained a 26-million-parameter model on children's stories with a 6&nbsp;GB laptop GPU, then ran experiments to find out which design choices really helped.</p>
+    <p class="what">A language model trained from scratch, down to the tool that splits text into tokens.</p>
+    <p class="problem">I trained Crucible on children’s stories. It learned 26.2 million numbers called parameters. The full run used <strong>430M training tokens</strong> and took <strong>about 2.7 GPU-hours</strong> on a laptop RTX 4050 with 6 GB of memory.</p>
   </header>
-  <section class="predict" aria-labelledby="predict-title">
+  <section class="predict" id="predict" tabindex="-1" aria-labelledby="predict-title">
     <div class="predict-head"><h2 id="predict-title">Guess the next word</h2><div class="seg" id="starts" role="group" aria-label="Story opening"></div></div>
+    <p class="source">Recorded measurement</p>
     <p class="opening" id="opening"></p>
     <div class="guesses" id="guesses" aria-live="polite"></div>
+    <table class="sr-only" id="guess-data"></table>
     <p class="predict-note">Real output from the finished model. Each bar shows how likely it thought that word was. Some guesses are only the start of a word.</p>
+  </section>
+  <section class="predict reader" id="reader" aria-labelledby="reader-title">
+    <div class="predict-head"><h2 id="reader-title">See how it reads text</h2><span class="source">Runs live in your browser</span></div>
+    <p>Crucible reads pieces of text called tokens. Its tokenizer starts with bytes, the numbers that store text. It joins pairs in the order it learned from stories. This is byte pair encoding (BPE).</p>
+    <label for="sentence">Try your own text (up to 200 characters)</label>
+    <textarea id="sentence" rows="2" dir="auto">Lily found a tiny spaceship in the garden 🚀</textarea>
+    <p id="count" role="status">Loading the tokenizer…</p>
+    <div class="pieces" id="tokens"></div>
+    <p class="predict-note">A dot (·) marks a space. Each number below a piece is its token ID. When a character spans tokens, you’ll see its bytes in hexadecimal, marked with 0x.</p>
+    <div class="merge-tools">
+      <label for="chunk">Follow the merges in</label>
+      <select id="chunk" disabled></select>
+      <div><button type="button" id="previous" disabled>Back</button>
+      <button type="button" id="next" disabled>Next merge</button></div>
+    </div>
+    <div class="pieces" id="steps"></div>
+    <p id="progress" role="status"></p>
   </section>
   <section class="numbers" aria-label="Key results">
     <div class="number">
       <div class="figure">26.2<small>M</small></div>
       <p><strong>Parameters</strong>, trained from random weights on 430M tokens of children's stories.</p>
-      <svg id="n-params" aria-hidden="true"></svg>
+      <p>Illustration</p><table class="sr-only"><tr><th>Embeddings</th><td>1.0M</td></tr><tr><th>8 blocks</th><td>3.1M each</td></tr></table><svg id="n-params" aria-hidden="true"></svg>
     </div>
     <div class="number">
       <div class="figure">1.34</div>
       <p><strong>Prediction error on unseen stories</strong> (loss, lower is better). Guessing from the previous word alone scores 3.62.</p>
-      <svg id="n-loss" aria-hidden="true"></svg>
+      <p>Recorded measurement</p><table class="sr-only" id="loss-data"></table><svg id="n-loss" aria-hidden="true"></svg>
     </div>
     <div class="number">
-      <div class="figure">2.7<small>hours</small></div>
-      <p><strong>Of GPU time</strong> for the full training run on a laptop RTX 4050.</p>
+      <div class="figure">2.7<small> h</small></div>
+      <p>Approximate <strong>GPU time</strong> for the full training run on a laptop RTX 4050.</p>
     </div>
   </section>
 </div>
@@ -67,12 +90,52 @@
 <section class="section wrap" aria-labelledby="found">
   <div class="section-head"><h2 id="found">What I found</h2></div>
   <dl class="built">
-    <div><dt>Four experts beat one network</dt><dd>Giving the model four specialist networks, with each token using only one, cut the loss from 1.86 to 1.77. It also made training 24% slower.</dd></div>
-    <div><dt>A slow start pays off</dt><dd>Raising the learning rate gradually over the first 200 steps mattered. Without it, the loss was 0.19 worse after the same amount of training.</dd></div>
-    <div><dt>My scaling prediction was wrong</dt><dd>I expected bigger models to improve at the rate in the well-known Chinchilla study. The gains came much faster and then shrank quickly. Simple stories may just leave less to learn.
-      <svg class="chart" id="scaling" viewBox="0 0 560 250" role="img" aria-label="Held-out loss against model size for four sizes, with the fitted curve"></svg></dd></div>
+    <div><dt>Four experts beat one network</dt><dd>Each token went to one of four specialist networks. After 820 steps, <strong>loss fell by 0.0831</strong> against the baseline. Training was <strong>24% slower</strong>, measured in tokens per second.
+      <figure>
+        <figcaption>Recorded measurement</figcaption>
+        <table id="ablations">
+          <caption>Loss on unseen stories at step 820. Lower is better. Each dot shows a score. The vertical ticks mark the baseline.</caption>
+          <tbody>
+            <tr><th>Baseline</th><td>1.8552</td></tr>
+            <tr><th>Baseline, second seed</th><td>1.8585</td></tr>
+            <tr><th>4 experts</th><td>1.7721</td></tr>
+            <tr><th>Hybrid attention</th><td>1.8484</td></tr>
+            <tr><th>No warm-up</th><td>2.0478</td></tr>
+            <tr><th>Lower learning rate</th><td>2.3268</td></tr>
+          </tbody>
+        </table>
+      </figure>
+      <p>Changing the seed, which sets the random starting point, moved baseline loss by 0.0033. Hybrid attention limited how far back alternate layers could look. Its gain of 0.0068 was small. Two seeds can’t establish how reliable it is.</p>
+      <details id="short-runs"><summary>See training loss over 820 steps</summary>
+        <figure><figcaption>Recorded measurement</figcaption>
+          <label for="run-choice">Training run</label>
+          <select id="run-choice"><option value="baseline">Baseline</option><option value="moe4">4 experts</option><option value="hybrid128">Hybrid attention</option><option value="no_warmup">No warm-up</option><option value="lr_2e-4">Lower learning rate</option></select>
+          <svg id="short-curve" aria-hidden="true"></svg>
+          <p>These scores use training batches. The scores above use unseen stories. The second seed has no step log here.</p>
+          <details><summary>Read the training values</summary><table id="short-data"></table></details>
+        </figure>
+      </details>
+    </dd></div>
+    <div><dt>A slow start pays off</dt><dd>The learning rate controls how much each update changes the model. I raised it gradually for 200 steps. Skipping this warm-up raised loss by 0.1926 at step 820. Cutting the peak rate from 0.0006 to 0.0002 raised loss by 0.4716.</dd></div>
+    <div><dt>It runs on my own server</dt><dd><a href="bellows.html">Bellows</a>, the server I built, runs this model for many people at once. All 4,096 tokens I compared matched the training code. With 16 people asking, it writes 1.9 times more text per second than one at a time.</dd></div>
+    <div><dt>My scaling prediction was wrong</dt><dd>I expected loss to fall at the pace the Chinchilla study suggested. The exponent describes how fast loss falls toward a floor as the model grows. I predicted 0.28 to 0.34. The best fit gave 0.74.
+      <figure>
+        <figcaption>Illustration</figcaption>
+        <svg id="scaling" role="img" aria-label="Measured loss falls faster than either comparison curve. Values and assumptions follow."></svg>
+        <p>Dots show measured loss. The solid line fits those points. For the dashed comparisons I kept the fitted floor of 1.0902 and started both at the smallest model’s measured loss. I predicted the shape only.</p>
+        <details><summary>Read the measurements and curve formulas</summary>
+          <table id="sizes"><caption>Recorded measurement</caption><tr><th>Parameters</th><th>Tokens per parameter</th><th>Loss</th></tr>
+            <tr><td>3,672,576</td><td>20.0</td><td>2.1616</td></tr>
+            <tr><td>8,032,640</td><td>20.0</td><td>1.6871</td></tr>
+            <tr><td>14,949,120</td><td>20.0</td><td>1.4723</td></tr>
+            <tr><td>26,223,616</td><td>16.4</td><td>1.3383</td></tr>
+          </table>
+          <p>For N parameters the fit is 1.0902 + 79169.226 / N^0.7416. The comparisons use 1.0902 + (2.1616 − 1.0902) × (3,672,576 / N)^g, with g set to 0.28 or 0.34.</p>
+        </details>
+      </figure>
+      <p>I ran each size once. The smaller models saw about 20 tokens per parameter. The largest had only 16.4. <strong>Four points and three fitted parameters leave one degree of freedom.</strong> Changing the assumed floor shifts the exponent.</p></dd></div>
   </dl>
-  <p class="tools">Python, PyTorch, BPE tokenizer, RoPE, KV cache, Mixture-of-Experts, AdamW, mixed precision, pytest</p>
+  <p class="tools">I used Python and PyTorch to train the model and pytest to check the code.</p>
 </section>
 
 <section class="section more" aria-label="Technical details">
@@ -113,7 +176,7 @@
         </div>
       </div>
 
-      <p class="stage-hint">Swipe sideways to see the whole diagram.</p>
+      <p class="source" id="stage-source">Illustration</p><p class="stage-hint">Swipe sideways to see the whole diagram.</p>
       <div class="stage-scroll">
         <svg id="stage" class="stage" viewBox="0 0 1200 640" role="group" aria-label="Crucible architecture">
           <defs>
@@ -212,12 +275,14 @@
             <g id="t-edges"></g>
             <g id="l-pipeline"></g>
             <text class="t-title t-serif" x="40" y="236" style="font-size:26px">The real training run</text>
-            <text class="t-sub" x="40" y="258">6,561 steps. Hover the chart to read it. White: training loss; green: held-out loss; violet: learning rate.</text>
+            <text class="t-sub" x="40" y="258">6,561 steps. Hover the chart to read it. The jagged line shows training loss. Dots show loss on unseen stories. Shading shows the learning rate.</text>
             <g id="l-curve" class="chart"></g>
           </g>
         </svg>
       </div>
 
+      <details id="training-values" hidden><summary>Read the training log</summary><table id="training-data"></table></details>
+      <details id="model-values"><summary>Read the recorded predictions</summary><table id="prediction-data"></table></details>
       <div class="stage-foot">
         <div class="stats" id="foot-stats">
           <span>Vocabulary<b>2,049</b></span>
@@ -226,7 +291,7 @@
           <span>Layers<b>8</b></span>
           <span>Heads<b>8</b></span>
         </div>
-        <div class="legend" id="foot-note">Probabilities are real; the expert routing shown in 4-experts mode is illustrative.</div>
+        <div class="legend" id="foot-note">The probabilities were recorded. The expert choices are examples.</div>
       </div>
     </div>
 
@@ -236,7 +301,7 @@
   <details id="more-why"><summary><h3>Why it's built this way</h3><span class="plus">+</span></summary><section class="section wrap" aria-labelledby="dec-title">
   <div class="section-head">
     <h2 id="dec-title">Why it's built this way</h2>
-    <p>Three choices an interviewer will push on, with what each one cost.</p>
+    <p>What I chose and what it cost.</p>
   </div>
   <div class="decisions">
     <details class="decision" open>
@@ -250,9 +315,9 @@
     <details class="decision">
       <summary><h3>Why measure noise before running any ablation?</h3><span class="plus" aria-hidden="true">+</span></summary>
       <div class="body">
-        <div><h5>Chose</h5><p>Train the baseline twice with different seeds. Their gap, <strong>0.0033</strong>, is the bar every variant has to clear.</p></div>
+        <div><h5>Chose</h5><p>Train the baseline twice with different seeds. Their gap, <strong>0.0033</strong>, was my threshold for comparing runs.</p></div>
         <div><h5>Instead of</h5><p>One run per variant, reading any difference as real.</p></div>
-        <div><h5>Because, and the cost</h5><p>Without it, a 0.007 change can't be called either way. With it, every result is above noise and the hybrid-attention one is flagged as marginal. The cost was one extra 21-minute run.</p></div>
+        <div><h5>Because, and the cost</h5><p>Every change exceeded that gap, though hybrid attention barely did. A single pair of runs can’t establish statistical significance. The cost was one extra 21-minute run.</p></div>
       </div>
     </details>
     <details class="decision">
@@ -265,6 +330,15 @@
     </details>
   </div>
 </section></details>
+  <details id="more-wrong"><summary><h3>Where its stories go wrong</h3><span class="plus">+</span></summary><section class="section wrap" aria-label="Stories that went wrong">
+    <p class="source">Recorded output. Ten test openings, one story each, no retries. These three lost the thread.</p>
+    <div class="misses">
+      <figure><blockquote><span>The old man had a red box. Inside the box was</span> a big surprise. It was a big toy car! <mark>The driver</mark> was so happy that he gave the box a big hug.</blockquote><figcaption>The old man never comes back. A driver nobody introduced takes his place.</figcaption></figure>
+      <figure><blockquote><span>Max found a shiny key under the</span> couch. He asked his friend, Bunny, for help. Bunny thought that was a good idea.<br>Bunny said, “I recommend that <mark>we go to the store and buy a new toy!</mark>”</blockquote><figcaption>The rest of the story never mentions the key again.</figcaption></figure>
+      <figure><blockquote><span>Sara wanted to bake a cake, so she</span> asked her mom if she could bake a cake. […] <mark>Sarah</mark> was very glad that her baking was so <mark>flexible</mark> and enjoyed eating it.</blockquote><figcaption>Sara turns into Sarah, and “flexible” fits the grammar but not the meaning.</figcaption></figure>
+    </div>
+    <p>The sentences are mostly correct. The model picks one likely token after another, and at 26 million parameters it doesn't reliably remember who and what the story is about. <a href="https://github.com/hashithhh/crucible/blob/main/results/c4_samples.md">Read all ten stories</a>.</p>
+  </section></details>
   <details id="more-limits"><summary><h3>What it doesn't do</h3><span class="plus">+</span></summary><section class="section wrap" aria-labelledby="lim-title">
   <div class="section-head">
     <h2 id="lim-title">What to keep in mind</h2>
@@ -311,10 +385,10 @@
   </div>
   <footer class="foot">
     <p>Trained on an RTX 4050 Laptop GPU (6 GB) in bf16: 6,561 steps of 65,536 tokens, about 2.7 hours of compute at 43.7k tokens/s. Ablations: 820 steps each, 2.24 GPU-hours in total.</p>
-    <p>Tokens, token ids and next-word probabilities on this page were produced by running the final checkpoint (step 6,561) on these prompts. The 4-experts view shows the architecture of the ablation; its routing is illustrative.</p>
+    <p>Tokens, token ids and next-word probabilities on this page were produced by running the final checkpoint (step 6,561) on these prompts. The expert choices in the diagram are examples.</p>
   </footer>
 </section>
-
+</main>
 <script src="assets/arch.js"></script>
 <script>
 (function () {
@@ -326,6 +400,7 @@
   const PROMPTS = [{"prompt":"Once upon a time, there was a little girl named","pieces":["Once"," upon"," a"," time",","," there"," was"," a"," little"," girl"," named"],"ids":[430,446,258,398,44,401,281,258,399,445,501],"top":[{"token":" Lily","p":0.8455},{"token":" Lucy","p":0.0211},{"token":" Sue","p":0.015},{"token":" Mia","p":0.0144},{"token":" Sarah","p":0.0105}]},{"prompt":"One day, Tom went to the","pieces":["One"," day",","," Tom"," went"," to"," the"],"ids":[420,356,44,494,467,265,262],"top":[{"token":" park","p":0.5663},{"token":" store","p":0.1054},{"token":" beach","p":0.0574},{"token":" mark","p":0.0228},{"token":" pond","p":0.0173}]},{"prompt":"The little dog wagged its","pieces":["The"," little"," dog"," wa","g","ged"," its"],"ids":[373,399,635,269,103,697,928],"top":[{"token":" tail","p":0.9956},{"token":" big","p":0.0009},{"token":" little","p":0.0008},{"token":" fur","p":0.0003},{"token":" fl","p":0.0002}]},{"prompt":"Mom said, \"Time for","pieces":["Mom"," said",","," \"","T","ime"," for"],"ids":[774,327,44,329,84,395,366],"top":[{"token":" bed","p":0.373},{"token":" a","p":0.1657},{"token":" lunch","p":0.1199},{"token":" break","p":0.0613},{"token":" your","p":0.0529}]},{"prompt":"The dragon was hungry, so he ate the","pieces":["The"," dragon"," was"," hungry",","," so"," he"," ate"," the"],"ids":[373,1764,281,1548,44,350,278,1270,262],"top":[{"token":" who","p":0.077},{"token":" b","p":0.054},{"token":" food","p":0.0509},{"token":" little","p":0.0344},{"token":" apple","p":0.0305}]}];
   window.CRUCIBLE = PROMPTS; // Also read by assets/crucible.js.
   const CURVE = {"train":[[0,7.7672,0.03],[10,6.9956,0.33],[20,6.6354,0.63],[30,6.2979,0.93],[40,5.8617,1.23],[50,5.516,1.53],[60,5.1744,1.83],[70,4.8494,2.13],[80,4.5594,2.43],[90,4.3253,2.73],[100,4.1054,3.03],[110,3.9407,3.33],[120,3.7447,3.63],[130,3.6356,3.93],[140,3.4588,4.23],[150,3.4004,4.53],[160,3.2571,4.83],[170,3.2139,5.13],[180,3.1308,5.43],[190,3.0912,5.73],[200,2.9766,6.0],[210,2.8761,6.0],[220,2.8048,5.9999],[230,2.7364,5.9997],[240,2.7005,5.9995],[250,2.7279,5.9992],[260,2.6255,5.9988],[270,2.5505,5.9984],[280,2.575,5.9979],[290,2.496,5.9973],[300,2.4253,5.9967],[310,2.3961,5.996],[320,2.418,5.9953],[330,2.3565,5.9944],[340,2.2929,5.9935],[350,2.3057,5.9926],[360,2.2921,5.9916],[370,2.2343,5.9905],[380,2.2383,5.9893],[390,2.2178,5.9881],[400,2.1722,5.9868],[410,2.1551,5.9855],[420,2.1635,5.9841],[430,2.153,5.9826],[440,2.122,5.9811],[450,2.0601,5.9794],[460,2.0687,5.9778],[470,2.084,5.976],[480,2.0474,5.9742],[490,2.0237,5.9724],[500,2.0156,5.9704],[510,2.0512,5.9684],[520,2.0079,5.9664],[530,2.0043,5.9642],[540,2.0115,5.962],[550,1.9617,5.9598],[560,1.9023,5.9574],[570,1.961,5.955],[580,1.9472,5.9526],[590,1.9005,5.9501],[600,1.9283,5.9475],[610,1.9295,5.9448],[620,1.8855,5.9421],[630,1.9159,5.9393],[640,1.8957,5.9365],[650,1.9231,5.9336],[660,1.8994,5.9306],[670,1.9118,5.9276],[680,1.8436,5.9245],[690,1.8676,5.9213],[700,1.8337,5.9181],[710,1.8339,5.9148],[720,1.8625,5.9114],[730,1.847,5.908],[740,1.8264,5.9045],[750,1.8168,5.901],[760,1.8416,5.8974],[770,1.8424,5.8937],[780,1.8076,5.89],[790,1.7716,5.8862],[800,1.8335,5.8823],[810,1.8083,5.8784],[820,1.8297,5.8744],[830,1.8449,5.8704],[840,1.8071,5.8662],[850,1.8012,5.8621],[860,1.7125,5.8578],[870,1.7913,5.8535],[880,1.8116,5.8492],[890,1.7753,5.8447],[900,1.7685,5.8402],[910,1.7621,5.8357],[920,1.7524,5.8311],[930,1.7518,5.8264],[940,1.78,5.8217],[950,1.7115,5.8169],[960,1.7432,5.812],[970,1.7601,5.8071],[980,1.7381,5.8021],[990,1.7298,5.7971],[1000,1.6925,5.792],[1010,1.7166,5.7868],[1020,1.7235,5.7816],[1030,1.7218,5.7763],[1040,1.7306,5.771],[1050,1.7241,5.7656],[1060,1.7266,5.7601],[1070,1.6744,5.7546],[1080,1.7101,5.749],[1090,1.678,5.7433],[1100,1.6434,5.7376],[1110,1.686,5.7319],[1120,1.6815,5.726],[1130,1.6906,5.7202],[1140,1.6584,5.7142],[1150,1.683,5.7082],[1160,1.69,5.7022],[1170,1.7113,5.696],[1180,1.7169,5.6899],[1190,1.6354,5.6836],[1200,1.6918,5.6773],[1210,1.6914,5.671],[1220,1.6441,5.6646],[1230,1.636,5.6581],[1240,1.6674,5.6516],[1250,1.6573,5.645],[1260,1.6668,5.6384],[1270,1.6692,5.6317],[1280,1.6733,5.6249],[1290,1.5986,5.6181],[1300,1.6769,5.6113],[1310,1.6482,5.6043],[1320,1.6596,5.5974],[1330,1.6688,5.5903],[1340,1.6283,5.5832],[1350,1.652,5.5761],[1360,1.6563,5.5689],[1370,1.6483,5.5616],[1380,1.593,5.5543],[1390,1.6416,5.547],[1400,1.631,5.5395],[1410,1.6222,5.5321],[1420,1.6577,5.5245],[1430,1.6769,5.5169],[1440,1.6447,5.5093],[1450,1.6293,5.5016],[1460,1.6172,5.4939],[1470,1.6571,5.4861],[1480,1.6157,5.4782],[1490,1.5958,5.4703],[1500,1.5992,5.4624],[1510,1.6149,5.4543],[1520,1.6107,5.4463],[1530,1.5671,5.4382],[1540,1.6089,5.43],[1550,1.6328,5.4218],[1560,1.5846,5.4135],[1570,1.618,5.4052],[1580,1.5957,5.3968],[1590,1.5515,5.3884],[1600,1.6351,5.3799],[1610,1.5755,5.3714],[1620,1.6315,5.3628],[1630,1.5845,5.3542],[1640,1.5807,5.3455],[1650,1.5831,5.3367],[1660,1.5794,5.328],[1670,1.5446,5.3191],[1680,1.5914,5.3103],[1690,1.594,5.3013],[1700,1.5626,5.2924],[1710,1.5399,5.2833],[1720,1.5991,5.2743],[1730,1.5653,5.2651],[1740,1.557,5.256],[1750,1.6131,5.2468],[1760,1.5944,5.2375],[1770,1.5479,5.2282],[1780,1.5562,5.2188],[1790,1.5453,5.2094],[1800,1.5767,5.2],[1810,1.5445,5.1905],[1820,1.5591,5.1809],[1830,1.5538,5.1713],[1840,1.5197,5.1617],[1850,1.5331,5.152],[1860,1.5369,5.1423],[1870,1.5467,5.1325],[1880,1.5437,5.1227],[1890,1.6086,5.1129],[1900,1.5909,5.1029],[1910,1.5963,5.093],[1920,1.5284,5.083],[1930,1.5368,5.073],[1940,1.5587,5.0629],[1950,1.5368,5.0528],[1960,1.5243,5.0426],[1970,1.4964,5.0324],[1980,1.5478,5.0222],[1990,1.5217,5.0119],[2000,1.5498,5.0015],[2010,1.5543,4.9912],[2020,1.5377,4.9807],[2030,1.5145,4.9703],[2040,1.5333,4.9598],[2050,1.5616,4.9492],[2060,1.5578,4.9387],[2070,1.5642,4.9281],[2080,1.5268,4.9174],[2090,1.5587,4.9067],[2100,1.5028,4.896],[2110,1.5173,4.8852],[2120,1.4996,4.8744],[2130,1.5505,4.8635],[2140,1.5131,4.8526],[2150,1.5565,4.8417],[2160,1.4865,4.8307],[2170,1.5029,4.8197],[2180,1.549,4.8087],[2190,1.486,4.7976],[2200,1.4804,4.7865],[2210,1.5077,4.7753],[2220,1.5142,4.7642],[2230,1.4638,4.7529],[2240,1.5217,4.7417],[2250,1.5441,4.7304],[2260,1.5222,4.7191],[2270,1.5182,4.7077],[2280,1.5304,4.6963],[2290,1.5094,4.6849],[2300,1.4983,4.6734],[2310,1.5042,4.6619],[2320,1.5032,4.6504],[2330,1.5101,4.6388],[2340,1.5051,4.6272],[2350,1.5188,4.6156],[2360,1.5088,4.6039],[2370,1.5036,4.5922],[2380,1.5074,4.5805],[2390,1.5051,4.5688],[2400,1.4871,4.557],[2410,1.4973,4.5452],[2420,1.4726,4.5333],[2430,1.4814,4.5214],[2440,1.4628,4.5095],[2450,1.5292,4.4976],[2460,1.5047,4.4856],[2470,1.4944,4.4736],[2480,1.5104,4.4616],[2490,1.4693,4.4496],[2500,1.5154,4.4375],[2510,1.4768,4.4254],[2520,1.513,4.4132],[2530,1.4659,4.4011],[2540,1.5068,4.3889],[2550,1.501,4.3767],[2560,1.5079,4.3644],[2570,1.4728,4.3522],[2580,1.451,4.3399],[2590,1.4637,4.3275],[2600,1.4971,4.3152],[2610,1.4729,4.3028],[2620,1.4627,4.2904],[2630,1.4889,4.278],[2640,1.453,4.2656],[2650,1.5272,4.2531],[2660,1.4489,4.2406],[2670,1.4149,4.2281],[2680,1.5724,4.2156],[2690,1.4743,4.203],[2700,1.5097,4.1904],[2710,1.439,4.1779],[2720,1.4867,4.1652],[2730,1.4481,4.1526],[2740,1.4763,4.1399],[2750,1.5074,4.1272],[2760,1.4564,4.1145],[2770,1.4695,4.1018],[2780,1.4876,4.0891],[2790,1.4764,4.0763],[2800,1.4797,4.0635],[2810,1.4684,4.0507],[2820,1.45,4.0379],[2830,1.4663,4.0251],[2840,1.4629,4.0122],[2850,1.4733,3.9993],[2860,1.4393,3.9865],[2870,1.4533,3.9736],[2880,1.4833,3.9606],[2890,1.4536,3.9477],[2900,1.4364,3.9347],[2910,1.4379,3.9218],[2920,1.4999,3.9088],[2930,1.4875,3.8958],[2940,1.4606,3.8828],[2950,1.4847,3.8698],[2960,1.4442,3.8567],[2970,1.4107,3.8437],[2980,1.4794,3.8306],[2990,1.4686,3.8175],[3000,1.4738,3.8044],[3010,1.4441,3.7913],[3020,1.4778,3.7782],[3030,1.4402,3.7651],[3040,1.4334,3.7519],[3050,1.4065,3.7388],[3060,1.4341,3.7256],[3070,1.4504,3.7124],[3080,1.412,3.6992],[3090,1.4432,3.686],[3100,1.4143,3.6728],[3110,1.4414,3.6596],[3120,1.4491,3.6464],[3130,1.4107,3.6332],[3140,1.4371,3.6199],[3150,1.4603,3.6067],[3160,1.4211,3.5935],[3170,1.4623,3.5802],[3180,1.4758,3.5669],[3190,1.4082,3.5537],[3200,1.4513,3.5404],[3210,1.4186,3.5271],[3220,1.4476,3.5138],[3230,1.4731,3.5005],[3240,1.4485,3.4872],[3250,1.3963,3.4739],[3260,1.415,3.4606],[3270,1.4344,3.4473],[3280,1.4271,3.434],[3290,1.4095,3.4206],[3300,1.458,3.4073],[3310,1.4109,3.394],[3320,1.4283,3.3807],[3330,1.3967,3.3673],[3340,1.4329,3.354],[3350,1.4349,3.3407],[3360,1.4006,3.3273],[3370,1.4244,3.314],[3380,1.4372,3.3007],[3390,1.4031,3.2873],[3400,1.3962,3.274],[3410,1.4422,3.2607],[3420,1.4283,3.2473],[3430,1.4038,3.234],[3440,1.4035,3.2207],[3450,1.4398,3.2073],[3460,1.423,3.194],[3470,1.4454,3.1807],[3480,1.429,3.1674],[3490,1.4462,3.1541],[3500,1.4537,3.1407],[3510,1.4071,3.1274],[3520,1.4302,3.1141],[3530,1.383,3.1008],[3540,1.4065,3.0875],[3550,1.4263,3.0742],[3560,1.4155,3.061],[3570,1.4571,3.0477],[3580,1.4077,3.0344],[3590,1.4271,3.0211],[3600,1.3819,3.0079],[3610,1.4,2.9946],[3620,1.3935,2.9814],[3630,1.4323,2.9681],[3640,1.4348,2.9549],[3650,1.4109,2.9417],[3660,1.3713,2.9285],[3670,1.389,2.9153],[3680,1.4549,2.9021],[3690,1.4231,2.8889],[3700,1.3785,2.8757],[3710,1.3675,2.8626],[3720,1.3904,2.8494],[3730,1.404,2.8363],[3740,1.4015,2.8231],[3750,1.3798,2.81],[3760,1.3938,2.7969],[3770,1.4265,2.7838],[3780,1.3936,2.7707],[3790,1.403,2.7577],[3800,1.3469,2.7446],[3810,1.4025,2.7316],[3820,1.3592,2.7185],[3830,1.3949,2.7055],[3840,1.4249,2.6925],[3850,1.4031,2.6795],[3860,1.3966,2.6666],[3870,1.3871,2.6536],[3880,1.3795,2.6407],[3890,1.3618,2.6277],[3900,1.3329,2.6148],[3910,1.3728,2.6019],[3920,1.3828,2.5891],[3930,1.3823,2.5762],[3940,1.3788,2.5634],[3950,1.3666,2.5506],[3960,1.3763,2.5378],[3970,1.3529,2.525],[3980,1.3881,2.5122],[3990,1.3964,2.4995],[4000,1.3565,2.4867],[4010,1.3836,2.474],[4020,1.4134,2.4613],[4030,1.3717,2.4487],[4040,1.3641,2.436],[4050,1.3602,2.4234],[4060,1.3836,2.4108],[4070,1.419,2.3982],[4080,1.3759,2.3857],[4090,1.3929,2.3731],[4100,1.3939,2.3606],[4110,1.3772,2.3481],[4120,1.3441,2.3357],[4130,1.409,2.3232],[4140,1.3953,2.3108],[4150,1.3999,2.2984],[4160,1.3636,2.286],[4170,1.3493,2.2737],[4180,1.3778,2.2614],[4190,1.3586,2.2491],[4200,1.3864,2.2368],[4210,1.3915,2.2246],[4220,1.3935,2.2123],[4230,1.3681,2.2001],[4240,1.393,2.188],[4250,1.3719,2.1758],[4260,1.3579,2.1637],[4270,1.3768,2.1517],[4280,1.3478,2.1396],[4290,1.3605,2.1276],[4300,1.3563,2.1156],[4310,1.3459,2.1036],[4320,1.3704,2.0917],[4330,1.3426,2.0798],[4340,1.4167,2.0679],[4350,1.3279,2.056],[4360,1.3385,2.0442],[4370,1.3799,2.0324],[4380,1.3432,2.0207],[4390,1.338,2.0089],[4400,1.3859,1.9972],[4410,1.4011,1.9856],[4420,1.3694,1.9739],[4430,1.3339,1.9623],[4440,1.3666,1.9508],[4450,1.3542,1.9392],[4460,1.3443,1.9277],[4470,1.3572,1.9163],[4480,1.3788,1.9048],[4490,1.3201,1.8934],[4500,1.3244,1.8821],[4510,1.3463,1.8707],[4520,1.348,1.8594],[4530,1.3413,1.8482],[4540,1.3605,1.837],[4550,1.3663,1.8258],[4560,1.3395,1.8146],[4570,1.3611,1.8035],[4580,1.3626,1.7924],[4590,1.3566,1.7814],[4600,1.3587,1.7704],[4610,1.3366,1.7594],[4620,1.353,1.7485],[4630,1.3209,1.7376],[4640,1.3405,1.7267],[4650,1.3551,1.7159],[4660,1.3474,1.7051],[4670,1.3637,1.6944],[4680,1.3348,1.6837],[4690,1.3741,1.673],[4700,1.3596,1.6624],[4710,1.3326,1.6518],[4720,1.3397,1.6413],[4730,1.3742,1.6308],[4740,1.3652,1.6203],[4750,1.3395,1.6099],[4760,1.3742,1.5995],[4770,1.3507,1.5892],[4780,1.3977,1.5789],[4790,1.3097,1.5686],[4800,1.3324,1.5584],[4810,1.3496,1.5482],[4820,1.3257,1.5381],[4830,1.3361,1.528],[4840,1.3293,1.518],[4850,1.3356,1.508],[4860,1.3518,1.498],[4870,1.3368,1.4881],[4880,1.334,1.4783],[4890,1.3802,1.4685],[4900,1.3202,1.4587],[4910,1.3262,1.4489],[4920,1.3346,1.4393],[4930,1.3097,1.4296],[4940,1.3725,1.42],[4950,1.3131,1.4105],[4960,1.3527,1.401],[4970,1.3417,1.3915],[4980,1.3787,1.3821],[4990,1.3227,1.3727],[5000,1.3274,1.3634],[5010,1.3441,1.3542],[5020,1.2839,1.3449],[5030,1.36,1.3358],[5040,1.3098,1.3266],[5050,1.3361,1.3176],[5060,1.3376,1.3085],[5070,1.3617,1.2996],[5080,1.3093,1.2906],[5090,1.3313,1.2817],[5100,1.3036,1.2729],[5110,1.335,1.2641],[5120,1.3107,1.2554],[5130,1.3073,1.2467],[5140,1.3196,1.2381],[5150,1.3448,1.2295],[5160,1.3439,1.221],[5170,1.3185,1.2125],[5180,1.3193,1.204],[5190,1.318,1.1957],[5200,1.3349,1.1873],[5210,1.3091,1.1791],[5220,1.2694,1.1708],[5230,1.3716,1.1627],[5240,1.2937,1.1545],[5250,1.3164,1.1465],[5260,1.3353,1.1384],[5270,1.3541,1.1305],[5280,1.2986,1.1226],[5290,1.3391,1.1147],[5300,1.3037,1.1069],[5310,1.3553,1.0992],[5320,1.3286,1.0915],[5330,1.3166,1.0838],[5340,1.3175,1.0762],[5350,1.3154,1.0687],[5360,1.346,1.0612],[5370,1.3762,1.0538],[5380,1.3444,1.0464],[5390,1.3617,1.0391],[5400,1.3792,1.0318],[5410,1.3061,1.0246],[5420,1.3262,1.0175],[5430,1.3413,1.0104],[5440,1.298,1.0033],[5450,1.3282,0.9964],[5460,1.3269,0.9894],[5470,1.3277,0.9826],[5480,1.309,0.9757],[5490,1.306,0.969],[5500,1.2953,0.9623],[5510,1.3532,0.9556],[5520,1.3047,0.9491],[5530,1.3375,0.9425],[5540,1.3346,0.9361],[5550,1.3097,0.9296],[5560,1.3209,0.9233],[5570,1.328,0.917],[5580,1.361,0.9107],[5590,1.3227,0.9046],[5600,1.3134,0.8984],[5610,1.3518,0.8924],[5620,1.2887,0.8864],[5630,1.3269,0.8804],[5640,1.3336,0.8745],[5650,1.33,0.8687],[5660,1.3049,0.8629],[5670,1.2938,0.8572],[5680,1.3101,0.8516],[5690,1.3353,0.846],[5700,1.3154,0.8405],[5710,1.327,0.835],[5720,1.3161,0.8296],[5730,1.3284,0.8242],[5740,1.3169,0.8189],[5750,1.3404,0.8137],[5760,1.3154,0.8085],[5770,1.3375,0.8034],[5780,1.3214,0.7984],[5790,1.2862,0.7934],[5800,1.3081,0.7885],[5810,1.322,0.7836],[5820,1.3235,0.7788],[5830,1.3002,0.7741],[5840,1.3205,0.7694],[5850,1.3183,0.7648],[5860,1.2976,0.7602],[5870,1.3494,0.7557],[5880,1.3761,0.7513],[5890,1.2763,0.7469],[5900,1.2889,0.7426],[5910,1.3208,0.7384],[5920,1.2789,0.7342],[5930,1.3171,0.7301],[5940,1.3565,0.726],[5950,1.2642,0.722],[5960,1.2814,0.7181],[5970,1.3124,0.7142],[5980,1.3247,0.7104],[5990,1.3083,0.7067],[6000,1.2851,0.703],[6010,1.3204,0.6994],[6020,1.3307,0.6958],[6030,1.3547,0.6923],[6040,1.2766,0.6889],[6050,1.2935,0.6855],[6060,1.2878,0.6822],[6070,1.2867,0.679],[6080,1.3,0.6758],[6090,1.2969,0.6727],[6100,1.2493,0.6697],[6110,1.3153,0.6667],[6120,1.3142,0.6638],[6130,1.2718,0.6609],[6140,1.3143,0.6582],[6150,1.2965,0.6554],[6160,1.293,0.6528],[6170,1.2945,0.6502],[6180,1.3162,0.6477],[6190,1.325,0.6452],[6200,1.2819,0.6428],[6210,1.3297,0.6405],[6220,1.3732,0.6382],[6230,1.2663,0.636],[6240,1.3436,0.6339],[6250,1.2835,0.6318],[6260,1.2944,0.6298],[6270,1.2792,0.6278],[6280,1.2771,0.626],[6290,1.3049,0.6241],[6300,1.3316,0.6224],[6310,1.3189,0.6207],[6320,1.2614,0.6191],[6330,1.2939,0.6176],[6340,1.2923,0.6161],[6350,1.2924,0.6146],[6360,1.2906,0.6133],[6370,1.2879,0.612],[6380,1.3046,0.6108],[6390,1.2991,0.6096],[6400,1.3354,0.6085],[6410,1.3101,0.6075],[6420,1.2906,0.6065],[6430,1.3265,0.6056],[6440,1.333,0.6048],[6450,1.3176,0.6041],[6460,1.329,0.6034],[6470,1.3077,0.6027],[6480,1.3116,0.6022],[6490,1.2884,0.6017],[6500,1.3229,0.6012],[6510,1.3171,0.6009],[6520,1.3672,0.6006],[6530,1.2999,0.6003],[6540,1.2769,0.6001],[6550,1.3221,0.6],[6560,1.2917,0.6]],"val":[[249,2.6894],[499,2.0538],[749,1.86],[999,1.7536],[1249,1.683],[1499,1.6357],[1749,1.5973],[1999,1.5663],[2249,1.5381],[2499,1.5147],[2749,1.4937],[2999,1.4751],[3249,1.458],[3499,1.4427],[3749,1.4279],[3999,1.4144],[4249,1.4033],[4499,1.3908],[4749,1.3803],[4999,1.3706],[5249,1.3629],[5499,1.3557],[5749,1.351],[5999,1.3444],[6249,1.3402],[6499,1.3386],[6561,1.3383]]};
+  window.crucibleCurve = CURVE;
   const SHORT = ["Lily", "Tom", "Dog", "Mom", "Dragon"];
 
   const state = { view: "model", prompt: 0, ff: "dense", attn: "full", layer: 0, running: false };
@@ -338,7 +413,7 @@
     const total = 26.22;
     svg("rect", { x: 0, y: 4, width: 240 * 1.05 / total, height: 12, rx: 2, fill: "#a696ff" }, a);
     for (let i = 0; i < 8; i++) svg("rect", { x: 240 * 1.05 / total + 2 + i * (240 * 3.146 / total), y: 4, width: 240 * 3.146 / total - 2, height: 12, rx: 2, fill: "rgba(255,255,255," + (0.35 + i * 0.07) + ")" }, a);
-    const t = svg("text", { x: 0, y: 31, fill: "rgba(255,255,255,0.55)", "font-size": 11, "font-family": "Inter Tight, sans-serif" }, a);
+    const t = svg("text", { x: 0, y: 31, fill: "#bbb", "font-size": 13, "font-family": "Inter Tight, sans-serif" }, a);
     t.textContent = "Embeddings 1.0M, then 8 blocks of 3.1M";
 
     const b = $("#n-loss");
@@ -347,10 +422,11 @@
     const ly = (l) => 2 + (Math.log(3.7) - Math.log(l)) / (Math.log(3.7) - Math.log(1.3)) * 28;
     svg("line", { x1: 0, x2: 240, y1: ly(3.619), y2: ly(3.619), stroke: "rgba(255,255,255,0.35)", "stroke-dasharray": "2 3" }, b);
     svg("path", { d: v.map((p, i) => `${i ? "L" : "M"}${(p[0] / maxS) * 240},${ly(p[1])}`).join(""), fill: "none", stroke: "#61f579", "stroke-width": 1.6 }, b);
-    const bt = svg("text", { x: 244, y: ly(3.619) + 4, fill: "rgba(255,255,255,0.55)", "font-size": 10, "font-family": "Inter Tight, sans-serif" }, b);
+    const bt = svg("text", { x: 240, y: ly(3.619) + 8, "text-anchor": "end", fill: "#bbb", "font-size": 13, "font-family": "Inter Tight, sans-serif" }, b);
     bt.textContent = "bigram";
   })();
 
+  function startExplorer() {
   /* ── Model view: tokens ─────────────────────────── */
   const tokEl = $("#l-tokens");
   let tokNodes = [];
@@ -366,7 +442,7 @@
       const g = svg("g", { class: "tok" }, tokEl);
       svg("rect", { x, y, width: w, height: 22, rx: 5 }, g);
       svg("text", { x: x + w / 2, y: y + 15, "text-anchor": "middle", class: "t-sub", style: "fill:#fff" }, g).textContent = label;
-      svg("text", { x: x + w / 2, y: y + 34, "text-anchor": "middle", class: "t-small", style: "font-size:9.5px" }, g).textContent = p.ids[i];
+      svg("text", { x: x + w / 2, y: y + 34, "text-anchor": "middle", class: "t-small", style: "font-size:12px" }, g).textContent = p.ids[i];
       tokNodes.push(g);
       x += w + 6;
     });
@@ -402,6 +478,16 @@
     const badge = svg("text", { x: x + 28, y: y + 24, "text-anchor": "middle", class: "t-small", style: "fill:#a696ff" }, g);
     svg("text", { x: x + 28, y: y + 210, "text-anchor": "middle", class: "t-sub" }, g).textContent = i + 1;
     slabs.push({ g, parts, badge });
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", "Inspect block " + (i + 1));
+    g.addEventListener("keydown", e => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        g.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      }
+    });
     g.addEventListener("click", () => { state.layer = i; drawAnatomy(); });
   }
   function drawSlabs() {
@@ -430,7 +516,7 @@
       const on = c <= r && (!windowed || r - c < 4);
       svg("rect", { x: x0 + c * cs, y: y0 + r * cs, width: cs - 0.8, height: cs - 0.8, fill: on ? (windowed ? "#a696ff" : "#61f579") : "rgba(255,255,255,0.06)" }, maskEl);
     }
-    svg("text", { x: x0, y: y0 + N * cs + 12, class: "t-small", style: "font-size:9.5px" }, maskEl).textContent = "who sees whom";
+    svg("text", { x: x0, y: y0 + N * cs + 12, class: "t-small", style: "font-size:12px" }, maskEl).textContent = "who sees whom";
 
     mlpEl.replaceChildren();
     experts.length = 0;
@@ -458,6 +544,7 @@
       svg("text", { x: 804, y: 524, class: "t-small" }, mlpEl).textContent = "Each token uses exactly one expert";
     }
     drawSlabs();
+    updateCaption();
   }
 
   /* ── Prediction bars ── */
@@ -541,9 +628,11 @@
   });
 
   /* ── Training view: loss curve ── */
-  (function curve() {
+  function curve(width) {
     const g = $("#l-curve");
-    const X0 = 70, X1 = 1150, Y0 = 290, Y1 = 600, maxS = 6561;
+    g.replaceChildren();
+    g.setAttribute("transform", width ? "translate(0 630)" : "translate(0 0)");
+    const X0 = width ? 40 : 70, X1 = width ? width - 24 : 1150, Y0 = 290, Y1 = 600, maxS = 6561;
     const lo = Math.log(1.2), hi = Math.log(8.2);
     const sx = (s) => X0 + (s / maxS) * (X1 - X0);
     const sy = (l) => Y1 - (Math.log(l) - lo) / (hi - lo) * (Y1 - Y0);
@@ -551,10 +640,10 @@
       svg("line", { class: "axis", x1: X0, x2: X1, y1: sy(l), y2: sy(l), "stroke-opacity": 0.5 }, g);
       svg("text", { x: X0 - 10, y: sy(l) + 4, "text-anchor": "end" }, g).textContent = l;
     });
-    [0, 1000, 2000, 3000, 4000, 5000, 6000].forEach((s) => {
+    (width ? [0, 2000, 4000, 6000] : [0, 1000, 2000, 3000, 4000, 5000, 6000]).forEach((s) => {
       svg("text", { x: sx(s), y: Y1 + 18, "text-anchor": "middle" }, g).textContent = s.toLocaleString("en-US");
     });
-    svg("text", { x: X1, y: Y1 + 18, "text-anchor": "end" }, g).textContent = "step";
+    svg("text", { x: X1, y: Y1 + (width ? 36 : 18), "text-anchor": "end" }, g).textContent = "step";
     // learning rate, scaled into the bottom band
     const lrMax = 6;
     svg("path", { d: CURVE.train.map((p, i) => `${i ? "L" : "M"}${sx(p[0])},${Y1 - (p[2] / lrMax) * 70}`).join("") + `L${sx(6561)},${Y1}L${X0},${Y1}Z`, fill: "rgba(166,150,255,0.14)", stroke: "#a696ff", "stroke-opacity": 0.5 }, g);
@@ -564,15 +653,28 @@
     svg("line", { x1: X0, x2: X1, y1: sy(3.619), y2: sy(3.619), stroke: "rgba(255,255,255,0.4)", "stroke-dasharray": "3 4" }, g);
     svg("text", { x: X1, y: sy(3.619) - 6, "text-anchor": "end" }, g).textContent = "bigram baseline 3.62";
 
+    // Attach each phone label to a logged sample, even at the narrowest width.
+    const labels = width
+      ? [[X0 + 18, 386, "Training loss"], [X0 + 18, 472, "Held-out loss"], [X0 + 18, 585, "Learning rate"]]
+      : [[300, 440, "Training loss"], [650, 573, "Held-out loss"], [480, 558, "Learning rate"]];
+    for (const [x, y, name] of labels) {
+      if (width) {
+        const sample = name === "Held-out loss" ? CURVE.val : CURVE.train;
+        const point = sample.find(p => sx(p[0]) >= x + 8);
+        const end = name === "Learning rate" ? Y1 - point[2] / lrMax * 70 : sy(point[1]);
+        svg("line", { x1: x + 8, y1: y, x2: sx(point[0]), y2: end, stroke: "var(--mute)" }, g);
+      }
+      svg("text", { x, y, class: "series-name" }, g).textContent = name;
+    }
     const line = svg("line", { class: "tip-line", x1: 0, x2: 0, y1: Y0, y2: Y1, opacity: 0 }, g);
     const dot = svg("circle", { r: 4, fill: "#fff", opacity: 0 }, g);
     const tip = svg("text", { class: "tip", x: 0, y: Y0 - 6, opacity: 0 }, g);
     const hit = svg("rect", { class: "chart-hit", x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0 }, g);
     const stageSvg = $("#stage");
-    hit.addEventListener("pointermove", (e) => {
+    function readPoint(e) {
       const pt = stageSvg.createSVGPoint();
       pt.x = e.clientX; pt.y = e.clientY;
-      const loc = pt.matrixTransform(stageSvg.getScreenCTM().inverse());
+      const loc = pt.matrixTransform(g.getScreenCTM().inverse());
       const s = ((loc.x - X0) / (X1 - X0)) * maxS;
       let best = CURVE.train[0];
       for (const p of CURVE.train) if (Math.abs(p[0] - s) < Math.abs(best[0] - s)) best = p;
@@ -581,45 +683,23 @@
       const x = sx(best[0]);
       line.setAttribute("x1", x); line.setAttribute("x2", x); line.setAttribute("opacity", 1);
       dot.setAttribute("cx", x); dot.setAttribute("cy", sy(best[1])); dot.setAttribute("opacity", 1);
+      if (width) {
+        tip.setAttribute("opacity", 1);
+        tip.replaceChildren();
+        svg("tspan", { x: X0, y: Y0 - 28 }, tip).textContent =
+          `Step ${best[0]}: training loss ${best[1]}`;
+        svg("tspan", { x: X0, y: Y0 - 11 }, tip).textContent =
+          (val ? `Held-out ${val[1]}, ` : "") + `rate ${best[2]} × 10⁻⁴`;
+        return;
+      }
       tip.setAttribute("x", Math.min(x + 8, X1 - 380)); tip.setAttribute("opacity", 1);
       tip.textContent = `Step ${best[0].toLocaleString("en-US")}: training loss ${best[1].toFixed(3)}` +
         (val ? `, last held-out ${val[1].toFixed(3)}` : "") + `, learning rate ${(best[2] / 1e4).toExponential(1)}`;
-    });
-    hit.addEventListener("pointerleave", () => { [line, dot, tip].forEach((el) => el.setAttribute("opacity", 0)); });
-  })();
-
-  /* ── Scaling chart (limits section) ── */
-  (function scaling() {
-    const g = $("#scaling");
-    const pts = [["S3", 3672576, 2.1616], ["S7", 8032640, 1.6871], ["S13", 14949120, 1.4723], ["S25", 26223616, 1.3383]];
-    const E = 1.0902, K = 79169.226, gam = 0.7416;
-    const X0 = 50, X1 = 540, Y0 = 20, Y1 = 210;
-    const lx0 = Math.log(3e6), lx1 = Math.log(3e7);
-    const sx = (n) => X0 + (Math.log(n) - lx0) / (lx1 - lx0) * (X1 - X0);
-    const sy = (l) => Y1 - (l - 1.2) / (2.3 - 1.2) * (Y1 - Y0);
-    [1.4, 1.6, 1.8, 2.0, 2.2].forEach((l) => {
-      svg("line", { class: "axis", x1: X0, x2: X1, y1: sy(l), y2: sy(l), "stroke-opacity": 0.5 }, g);
-      svg("text", { x: X0 - 8, y: sy(l) + 4, "text-anchor": "end" }, g).textContent = l.toFixed(1);
-    });
-    [3e6, 1e7, 3e7].forEach((n) => svg("text", { x: sx(n), y: Y1 + 18, "text-anchor": "middle" }, g).textContent = `${n / 1e6}M`);
-    svg("text", { x: X1, y: Y1 + 34, "text-anchor": "end" }, g).textContent = "parameters (log scale)";
-    let d = "";
-    for (let i = 0; i <= 60; i++) {
-      const n = Math.exp(lx0 + (lx1 - lx0) * i / 60);
-      d += `${i ? "L" : "M"}${sx(n)},${sy(E + K / Math.pow(n, gam))}`;
     }
-    svg("path", { class: "curve", d, "stroke-opacity": 0.6, "stroke-dasharray": "4 4" }, g);
-    svg("text", { x: sx(2.0e7), y: sy(1.62), "text-anchor": "middle" }, g).textContent = "fit: exponent 0.74, floor 1.09";
-    const tip = svg("text", { class: "tip", x: X1, y: Y0 - 4, "text-anchor": "end" }, g);
-    tip.textContent = "Hover a point";
-    pts.forEach(([name, n, l]) => {
-      const c = svg("circle", { class: "pt", cx: sx(n), cy: sy(l), r: 6, tabindex: 0 }, g);
-      svg("text", { x: sx(n) + 10, y: sy(l) - 8 }, g).textContent = name;
-      const show = () => { tip.textContent = `${name}: ${(n / 1e6).toFixed(1)}M parameters, held-out loss ${l}`; };
-      c.addEventListener("pointerenter", show);
-      c.addEventListener("focus", show);
-    });
-  })();
+    hit.addEventListener("pointermove", readPoint);
+    if (width) hit.addEventListener("click", readPoint);
+    hit.addEventListener("pointerleave", () => { [line, dot, tip].forEach((el) => el.setAttribute("opacity", 0)); });
+  }
 
   /* ── Inspector content ── */
   const nodes = {
@@ -733,14 +813,158 @@
     { id: "mlp", say: "Then a feed-forward network processes each position on its own. Try 4 experts to see the mixture-of-experts ablation." },
     { id: "block", say: "That pair, wrapped in normalization and residual additions, repeats 8 times." },
     { id: "head", say: "The last vector is scored against every token in the vocabulary." },
-    { id: "predict", say: "Softmax gives the next-word probabilities. These are the trained model's real numbers." },
+    { id: "predict", onEnter: () => setView("model"), say: "Softmax gives the next-word probabilities. These are the trained model's real numbers." },
     { id: "train", say: "That model came from one training run: 6,561 steps on 430M tokens. The curve is the real log.", onEnter: () => setView("training") },
     { id: "experiments", say: "Then each design choice was tested against a measured noise floor, and a scaling study checked a published prediction." },
   ];
 
+  // Keep the interactive groups in place. Only the connecting lines and
+  // captions are separate on narrow screens.
+  const stage = $("#stage");
+  const frame = stage.parentElement;
+  const panel = stage.closest(".explorer");
+  const inspector = $("#inspector");
+  const modelFlow = svg("g", { "pointer-events": "none" }, $("#view-model"));
+  const trainFlow = svg("g", {}, $("#view-training"));
+  const groups = Array.from(stage.querySelectorAll(".node"), node => {
+    const box = node.querySelector(".box");
+    return { node, box, x: +box.getAttribute("x"), y: +box.getAttribute("y"),
+      width: +box.getAttribute("width"), height: +box.getAttribute("height") };
+  });
+  let compactWidth = null;
+  let blockCaption;
+
+  function updateCaption() {
+    if (!blockCaption) return;
+    blockCaption.textContent = state.attn === "hybrid"
+      ? "Blocks 2, 4, 6 and 8 see the last 128 tokens."
+      : "Pre-norm, RoPE, 8 heads of 64. Pick a block.";
+  }
+
+  function layout() {
+    const width = frame.clientWidth;
+    if (width < 240) return; // closed, or measured while it is still opening
+    const phone = width < 700;
+    const size = phone ? width : 0;
+    $(".stage-hint").hidden = phone || width >= 1200;
+    stage.setAttribute("viewBox", phone
+      ? `0 0 ${width} ${state.view === "model" ? 1550 : 1280}`
+      : "0 0 1200 640");
+    if (compactWidth === size) return;
+    compactWidth = size;
+    panel.classList.toggle("compact", phone);
+    frame.scrollLeft = 0;
+    curve(size);
+    modelFlow.replaceChildren();
+    trainFlow.replaceChildren();
+    blockCaption = null;
+
+    const mid = width / 2;
+    const span = Math.min(width - 32, 480);
+    const left = mid - span / 2;
+    function move(el, dx, dy) {
+      if (phone) el.setAttribute("transform", `translate(${dx} ${dy})`);
+      else el.removeAttribute("transform");
+    }
+    const tops = [8, 226, 342, 744, 814, 966, 1036, 1214, 1352];
+    let pipeline = 0;
+    for (const item of groups) {
+      const { node, box, x, y } = item;
+      const training = pipeEl.contains(node);
+      const top = training ? 8 + pipeline++ * 108 : tops.shift();
+      const norm = node.dataset.node === "norm";
+      const block = node === $("#g-slabs");
+      move(node, left - x, top - y);
+      box.setAttribute("width", phone ? span : item.width);
+      box.setAttribute("height", phone ? (norm ? 44 : block ? 334 : item.height) : item.height);
+      if (norm) move(node.querySelector("text"), span / 2 - 35, -8);
+    }
+    // Narrow only the rectangles so layer numbers and window sizes stay legible.
+    const stride = (span - 28) / slabs.length;
+    slabs.forEach(({ g, parts }, i) => {
+      const x = 356 + i * 67;
+      move(g, i * (stride - 67), 32);
+      const slabWidth = phone ? stride - 4 : 56;
+      const inset = phone ? 5 : 8;
+      g.querySelector(".layer-box").setAttribute("width", slabWidth);
+      for (const { r } of parts) {
+        r.setAttribute("x", x + inset);
+        r.setAttribute("width", slabWidth - 2 * inset);
+      }
+      g.querySelectorAll("text").forEach(t => t.setAttribute("x", x + slabWidth / 2));
+    });
+    move(maskEl, span - 222, 0);
+    move(mlpEl, (span - 250) / 2, 0);
+    move($("#head-pulse"), (span - 240) / 2, 0);
+    move(barsEl, (span - 240) / 2, 0);
+    if (!phone) return;
+
+    function arrow(parent, from, to) {
+      svg("path", { class: "edge", d: `M${mid} ${from} V${to - 3}`, "marker-end": "url(#arrow)" }, parent);
+    }
+    function caption(parent, y, text, style = "t-sub") {
+      const t = svg("text", { class: style, x: left + 16, y }, parent);
+      t.textContent = text;
+      return t;
+    }
+    arrow(modelFlow, 200, 226);
+    arrow(modelFlow, 316, 342);
+    caption(modelFlow, 388, "8 identical blocks, applied in order");
+    blockCaption = caption(modelFlow, 406, "");
+    updateCaption();
+    move($("#t-anat"), left + 16 - 340, 702 - 404);
+    arrow(modelFlow, 714, 744);
+    arrow(modelFlow, 788, 814);
+    arrow(modelFlow, 1010, 1036);
+    for (const [start, bottom, sum] of [[718, 914, 940], [954, 1156, 1182]]) {
+      svg("path", { class: "edge dash", d: `M${mid} ${start} H${left - 9} V${sum} H${mid - 10}` }, modelFlow);
+      arrow(modelFlow, bottom, sum - 10);
+      svg("circle", { cx: mid, cy: sum, r: 10, fill: "none", stroke: "var(--mute)" }, modelFlow);
+      svg("text", { x: mid, y: sum + 4, class: "t-sub", "text-anchor": "middle" }, modelFlow).textContent = "+";
+    }
+    arrow(modelFlow, 950, 966);
+    arrow(modelFlow, 1192, 1214);
+    arrow(modelFlow, 1326, 1352);
+    caption(modelFlow, 1536, "Dashed paths add the input to the output.");
+    pipe.slice(1).forEach((_, i) => arrow(trainFlow, 92 + i * 108, 116 + i * 108));
+    caption(trainFlow, 786, "The real training run", "t-serif").setAttribute("font-size", 26);
+    caption(trainFlow, 814, "6,561 steps. Tap the chart to read a step.");
+    caption(trainFlow, 832, "The jagged line shows training loss.");
+    caption(trainFlow, 850, "Dots show loss on unseen stories.");
+    caption(trainFlow, 868, "Shading shows the learning rate.");
+  }
+
+  function revealInspector() {
+    if (!compactWidth) return;
+    const target = stage.querySelector(".is-selected .slab.is-chosen") ||
+      (document.activeElement?.classList.contains("is-selected") && document.activeElement) || stage.querySelector(".is-selected");
+    const nav = document.createElement("div");
+    nav.className = "tour-nav phone-nav";
+    for (const [label, action] of [
+      ["Back to diagram", () => {
+        explorer.showIntro();
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+      }],
+      ["Take the tour", () => explorer.startTour()],
+    ]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.textContent = label;
+      button.addEventListener("click", action);
+      nav.appendChild(button);
+    }
+    inspector.appendChild(nav);
+    inspector.tabIndex = -1;
+    inspector.focus({ preventScroll: true });
+    inspector.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
   const explorer = new Explorer({
-    stage: $("#stage"),
-    inspector: $("#inspector"),
+    stage,
+    inspector,
+    onSelect: revealInspector,
     nodes,
     tour,
     intro: `<p class="kicker">Real model output</p>
@@ -748,6 +972,13 @@
       <p class="lead">Pick a prompt above and press Predict next word. Tokens, ids and probabilities come from running the final checkpoint.</p>
       <p>Click any part to see what it does and what it measured. Switch to <em>How it was trained</em> for the data pipeline and the real loss curve.</p>`,
   });
+
+  // The shared tour replaces its buttons on every step.
+  new MutationObserver(() => {
+    if (!compactWidth || explorer.tourIndex < 0) return;
+    inspector.querySelector('[data-act="next"]').focus({ preventScroll: true });
+    inspector.scrollIntoView({ block: "start", behavior: "instant" });
+  }).observe(inspector, { childList: true });
 
   /* ── Controls ── */
   const promptSeg = $("#prompt-seg");
@@ -761,12 +992,16 @@
 
   function setView(v) {
     state.view = v;
+    layout();
+    $("#stage-source").textContent = v === "model" ? "Illustration" : "Recorded measurement";
+    $("#model-values").hidden = v !== "model";
+    $("#training-values").hidden = v === "model";
     $("#view-model").style.display = v === "model" ? "" : "none";
     $("#view-training").style.display = v === "training" ? "" : "none";
     document.querySelectorAll(".model-only").forEach((el) => (el.hidden = v !== "model"));
     document.querySelectorAll('[data-setting="view"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === v)));
     $("#foot-note").textContent = v === "model"
-      ? "Probabilities are real; the expert routing shown in 4-experts mode is illustrative."
+      ? "The probabilities were recorded. The expert choices are examples."
       : "From results/train_log.jsonl: 657 logged steps and 27 held-out evaluations.";
   }
 
@@ -776,7 +1011,12 @@
       if (!btn) return;
       const key = seg.dataset.setting, val = btn.dataset.value;
       seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      if (key === "view") return setView(val);
+      if (key === "view") {
+        if (compactWidth) explorer.showIntro();
+        explorer.exitTour(true);
+        return setView(val);
+      }
+      if (compactWidth) explorer.exitTour(true);
       if (key === "prompt") { state.prompt = +val; drawTokens(); drawBars(false); run(); return; }
       if (key === "ff") { state.ff = val; drawAnatomy(); drawBars(true); explorer.select("mlp"); return; }
       if (key === "attn") {
@@ -793,11 +1033,17 @@
   drawAnatomy();
   drawBars(false);
   setView("model");
+  new ResizeObserver(layout).observe(frame);
   let started = false;
   whenVisible($("#stage"), () => { if (!started) { started = true; setTimeout(run, 400); } });
+  }
+  $("#more-model").addEventListener("toggle", function init() {
+    if (!this.open) return;
+    this.removeEventListener("toggle", init);
+    startExplorer();
+  });
 })();
 </script>
 <script src="assets/crucible.js"></script>
-<script src="assets/embed.js"></script>
 </body>
 </html>

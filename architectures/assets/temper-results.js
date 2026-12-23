@@ -5,7 +5,7 @@
   const { tries, tasks, paired } = window.TemperResults;
   const { svg, reducedMotion } = window.Arch;
   const arms = {
-    base: { name: "Untrained", at: 0, color: "#d9d9d9" },
+    base: { name: "Frozen base model", at: 0, color: "#d9d9d9" },
     sft: { name: "Rejection SFT", at: 1, color: "#61f579" },
     grpo: { name: "GRPO", at: 2, color: "#a696ff" },
   };
@@ -72,7 +72,7 @@
     label(0, 46, `${arms[pair[1]].name} solved more often`, "start");
     label(width, 26, win, "end", "tally");
     label(width, 46, `${arms[pair[0]].name} solved more often`, "end");
-    $("tie-note").textContent = `Each dot is one problem, attempted ${total} times by each model. Position shows how many more of those attempts ${pair[0] === "sft" ? "rejection SFT" : "GRPO"} got right than ${pair[1] === "base" ? "the untrained model" : "rejection SFT"}. ${200 - win - lose} problems came out the same.`;
+    $("tie-note").textContent = `Each dot is one problem, attempted ${total} times by each model. Position shows how many more of those attempts ${pair[0] === "sft" ? "rejection SFT" : "GRPO"} got right than ${pair[1] === "base" ? "the frozen base model" : "rejection SFT"}. ${200 - win - lose} problems came out the same.`;
     host.setAttribute("aria-label", `${arms[pair[0]].name} against ${arms[pair[1]].name}: ahead on ${win} problems, behind on ${lose}, level on ${200 - win - lose}. Use the arrow keys to read each problem.`);
     if (active !== null) mark();
   }
@@ -133,11 +133,14 @@
       interval.forEach((v, i) => { svg("line", { x1: X(v), x2: X(v), y1: 9, y2: 19, stroke: "#fff", "stroke-width": 2 }, plot); const t = svg("text", { x: X(v) + (i ? 8 : -8), y: 18, "text-anchor": i ? "start" : "end" }, plot); t.textContent = signed(v); });
     }
   }
+  // The chart sits in a closed section. Nothing is drawn or computed until it opens.
+  const open = () => plot.parentElement.clientWidth > 0;
   function resample(animate) {
+    if (!open()) return;
     const mine = ++job, d = rows.map((r) => (diff(r) / total) * 100), n = d.length;
     const next = random(animate ? (Math.random() * 2 ** 32) | 0 : 42), means = [];
     const color = arms[pair[0]].color, published = paired[pair.join("-")][1];
-    $("boot-name").textContent = `${arms[pair[0]].name} minus ${pair[1] === "base" ? "untrained" : "rejection SFT"}, percentage points`;
+    $("boot-name").textContent = `${arms[pair[0]].name} minus ${pair[1] === "base" ? "frozen base model" : "rejection SFT"}, percentage points`;
     const batch = animate && !reducedMotion() ? 160 : draws;
     (function tick() {
       if (mine !== job) return;
@@ -162,10 +165,8 @@
 
   layout();
   pick(order[order.length - 1]);
-  resample(false);
   show(notes[0]);
-  // The statistics chart sits in a closed section, so draw it again once it has a width.
-  let drawn = plot.parentElement.clientWidth;
+  let drawn = 0;
   new ResizeObserver(() => { const w = plot.parentElement.clientWidth; if (w && w !== drawn) { drawn = w; resample(false); } }).observe(plot.parentElement);
   let seen = host.clientWidth;
   new ResizeObserver(() => { if (host.clientWidth !== seen) { seen = host.clientWidth; layout(); } }).observe(host);

@@ -19,3 +19,5 @@
 .more .boot { padding-top: 0; }
 @media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .built > div { grid-template-columns: minmax(0, 1fr); } }
+/* Sections that take focus only when the portfolio scrolls to them. */
+[tabindex="-1"]:focus-visible { outline: none; }

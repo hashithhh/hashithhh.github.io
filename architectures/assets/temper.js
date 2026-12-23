@@ -1,5 +1,10 @@
-(() => {
+(function init() {
   'use strict';
+  const section = document.getElementById('more-run');
+  if (!section.open) {
+    section.addEventListener('toggle', init, { once: true });
+    return;
+  }
   const $ = (id) => document.getElementById(id);
   const arms = ['sft', 'grpo'];
   const seeds = Object.keys(runs);
@@ -181,7 +186,6 @@
   const loop = edge('M1095 427 V460 H267 V428', true);
   text($('edges'), 485, 453, 'Updated policy samples the next group', 't-small');
   const budget = box('budget', 18, 492, 330, 110, 'Generated tokens', 'Per run · ' + fmt(tokenBudget));
-  const stats = box('stats', 386, 492, 310, 110, 'GRPO minus SFT', 'Paired 95% interval · percentage points');
   const evaluation = box(
     'eval',
     734,
@@ -191,12 +195,95 @@
     'Final evaluation',
     tasks + ' MBPP+ tasks · ' + seeds.length + ' seeds · ' + attempts + ' attempts per task and seed',
   );
-  edge('M1167 127 H1184 V549 H1168', true);
-  edge('M1095 427 V491', true);
-  edge('M734 550 H697');
+  const stats = box('stats', 386, 492, 310, 110, 'GRPO minus SFT', 'Paired 95% interval · percentage points');
+  const sftPath = edge('M1167 127 H1184 V549 H1168', true);
+  const grpoPath = edge('M1095 427 V491', true);
+  const comparison = edge('M734 550 H697');
   text($('edges'), 967, 483, 'Final adapters', 't-small');
 
   const step = $('step');
+  let phone = false, width = 0, selectedK = 1;
+  const boxes = Array.from($('blocks').children, node => ({
+    node,
+    box: node.firstElementChild,
+    transform: node.getAttribute('transform'),
+    width: node.firstElementChild.getAttribute('width'),
+    height: node.firstElementChild.getAttribute('height'),
+  }));
+  const wires = Array.from($('edges').querySelectorAll('path'), path => [path, path.getAttribute('d')]);
+  const phoneEdges = svg('g', {}, $('edges'));
+  const evaluationSub = evaluation.previousElementSibling;
+  const originalSub = evaluationSub.textContent;
+  const statsSub = stats.previousElementSibling;
+  const originalStats = statsSub.textContent;
+  function layout() {
+    const available = stage.parentElement.clientWidth;
+    if (!available || available === width) return;
+    width = available;
+    phone = width < 700;
+    stage.classList.toggle('phone', phone);
+    const center = width / 2;
+    $('fx').replaceChildren();
+    phoneEdges.replaceChildren();
+    for (const label of $('edges').querySelectorAll(':scope > text')) label.style.display = phone ? 'none' : '';
+    for (const [path, d] of wires) path.setAttribute('d', d);
+    for (const row of boxes) {
+      row.node.setAttribute('transform', row.transform);
+      row.box.setAttribute('width', row.width);
+      row.box.setAttribute('height', row.height);
+    }
+    evaluationSub.textContent = originalSub;
+    statsSub.textContent = originalStats;
+    if (phone) {
+      const place = (group, y, h) => {
+        const node = group.parentNode;
+        node.setAttribute('transform', `translate(20 ${y})`);
+        node.firstElementChild.setAttribute('width', width - 40);
+        node.firstElementChild.setAttribute('height', h);
+      };
+      const caption = (y, value) => text(phoneEdges, 24, y, value, 't-sub');
+      const down = y => `M${center} ${y+2}v24`;
+      place(pool, 14, 156);
+      let y = 224;
+      const ends = [];
+      lanes.forEach(({model, answers, tests, loss, adapter, paths}, i) => {
+        caption(y - 13, i ? 'GRPO' : 'Rejection SFT');
+        // The same task enters each sampler independently.
+        paths[0].setAttribute('d', i ? `M20 92H7V${y+80}H18` : `M${center} 172v48`);
+        const start = y;
+        [model, answers, tests, loss, adapter].forEach((group, j) => {
+          place(group, y, 170);
+          y += 170;
+          if (j < 4) {
+            paths[j+1].setAttribute('d', down(y));
+            y += 30;
+          }
+        });
+        ends.push(y);
+        if (i) {
+          loop.setAttribute('d', `M20 ${y-85}H8V${start+122}H18`);
+          caption(y+23, 'The updated model samples again.');
+        }
+        y += 54;
+      });
+      place(budget, y, 110);
+      y += 150;
+      caption(y-12, 'Final adapters');
+      place(evaluation, y, 184);
+      evaluationSub.textContent = tasks + ' MBPP+ tasks · ' + seeds.length + ' seeds';
+      sftPath.setAttribute('d', `M${width-20} ${ends[0]-85}h14V${y+70}h-12`);
+      grpoPath.setAttribute('d', `M${width-20} ${ends[1]-85}h7V${y+98}h-5`);
+      comparison.setAttribute('d', down(y+184));
+      y += 214;
+      place(stats, y, 144);
+      statsSub.textContent = 'Paired 95% interval in percentage points';
+      stage.setAttribute('viewBox', `0 0 ${width} ${y+160}`);
+    } else {
+      stage.setAttribute('viewBox', '0 0 1200 622');
+    }
+    finishChart(selectedK);
+    paint();
+  }
   let run, seed, cursor, timer;
   let sandbox = false,
     playing = false,
@@ -205,20 +292,27 @@
   let scores = initialScores.slice();
 
   function finishChart(k) {
+    selectedK = k;
     stats.replaceChildren();
     evaluation.replaceChildren();
     const { mean, ci95 } = paired[k];
     const position = ci95[0] > 0 ? 'is above zero' : ci95[1] < 0 ? 'is below zero' : 'includes zero';
     const delta = signed(100 * mean);
     text(stats, 15, 80, delta, 'value');
-    text(stats, 128, 76, interval(k), 'readout', white);
-    text(stats, 15, 99, `Pass@${k} · interval ${position}`, 't-small');
+    text(stats, phone ? 15 : 128, phone ? 104 : 76, interval(k), 'readout', white);
+    text(stats, 15, phone ? 128 : 99, `Pass@${k} · interval ${position}`, 't-small');
+    if (phone) text(evaluation, 15, 63, attempts + ' attempts per task and seed', 't-sub');
+    $('scores-body').replaceChildren();
     const summary = ['base', ...arms].map((arm, i) => {
       const x = 15 + i * 137;
       const label = ['Frozen', 'SFT', 'GRPO'][i];
       const score = percent(results[arm][k]);
-      text(evaluation, x, 66, label + ' @' + k, 't-sub');
-      text(evaluation, x, 94, score, 'value', [white, green, violet][i]);
+      text(evaluation, phone ? 15 : x, phone ? 96 + i*35 : 66, label + ' @' + k, 't-sub');
+      text(evaluation, phone ? 135 : x, phone ? 97 + i*35 : 94, score, 'value', [white, green, violet][i]);
+      const row = $('scores-body').insertRow();
+      row.insertCell().textContent = label;
+      row.insertCell().textContent = 'Pass@' + k;
+      row.insertCell().textContent = score;
       return label + ' ' + score;
     });
     $('final').textContent =
@@ -234,6 +328,15 @@
     const strip = $('strip');
     strip.setAttribute('viewBox', `0 0 ${length} 48`);
     strip.replaceChildren();
+    const timeline = $('timeline-body');
+    timeline.replaceChildren();
+    for (let j = 0; j < length; j++) {
+      const row = timeline.insertRow();
+      row.insertCell().textContent = j + 1;
+      for (const groups of run) {
+        row.insertCell().textContent = !groups[j] ? 'Finished' : groups[j].active ? 'Update' : 'Skip';
+      }
+    }
     run.forEach((groups, lane) => {
       const color = lane ? violet : green;
       groups.forEach(({ active }, n) => {
@@ -265,7 +368,7 @@
       fmt(totals.optimized),
       totals.updates,
       percent(totals.rate),
-      g?.kl == null ? '—' : g.kl.toFixed(6),
+      g?.kl == null ? (phone ? 'N/A' : '\u2014') : g.kl.toFixed(6),
     ];
     const rows = $('training').tBodies[0].rows;
     values.forEach((value, j) => {
@@ -314,9 +417,10 @@
     [model, answers, tests, loss, adapter].forEach((group) => group.replaceChildren());
     const y = 70 + i * 24;
     text(budget, 15, y, i ? 'GRPO' : 'SFT');
-    rect(budget, 65, y - 9, 163, 8, '#242424');
-    if (!sandbox) rect(budget, 65, y - 9, (163 * total) / tokenBudget, 8, i ? violet : green);
-    text(budget, 240, y, sandbox ? '—' : fmt(total));
+    const barWidth = phone ? width - 205 : 163;
+    rect(budget, 65, y - 9, barWidth, 8, '#242424');
+    if (!sandbox) rect(budget, 65, y - 9, (barWidth * total) / tokenBudget, 8, i ? violet : green);
+    text(budget, 77 + barWidth, y, sandbox ? (phone ? 'Example' : '\u2014') : fmt(total));
     if (!g) {
       text(model, 15, 94, 'Run complete', 'readout', green);
       text(adapter, 15, 94, updates + ' updates');
@@ -342,15 +446,23 @@
         }
         text(answers, 205, y, count);
       }
-      svg('circle', { cx: 20, cy: y - 4, r: 4, fill: c }, tests);
-      text(tests, 33, y, g.reasons[j], 'readout', c);
-      text(tests, 109, y, pass, 'readout', muted);
+      if (phone) {
+        text(tests, 15, y, 'ABCD'[j]);
+        text(loss, 15, y, 'ABCD'[j]);
+      }
+      svg('circle', { cx: phone ? 45 : 20, cy: y - 4, r: 4, fill: c }, tests);
+      text(tests, phone ? 58 : 33, y, g.reasons[j], 'readout', c);
+      text(tests, phone ? 145 : 109, y, pass, 'readout', muted);
       const label = g.r.length < 4 ? 'Partial' : i ? signed(advantage[j]) : pass ? 'Keep' : 'Discard';
-      text(loss, 15, y, label, 'readout', g.active && (i || pass) ? white : muted);
+      const row = $('answer-body').insertRow();
+      for (const value of [i ? 'GRPO' : 'SFT', 'ABCD'[j], sandbox ? 'Example' : count, g.reasons[j], label]) {
+        row.insertCell().textContent = value;
+      }
+      text(loss, phone ? 40 : 15, y, label, 'readout', g.active && (i || pass) ? white : muted);
       if (i && g.r.length === 4) {
         const v = advantage[j] * 18;
-        rect(loss, 99, y - 12, 1, 16, '#555');
-        rect(loss, 99 + Math.min(0, v), y - 8, Math.abs(v), 7, c);
+        rect(loss, phone ? 160 : 99, y - 12, 1, 16, '#555');
+        rect(loss, (phone ? 160 : 99) + Math.min(0, v), y - 8, Math.abs(v), 7, c);
       }
     });
     text(adapter, 15, 82, g.active ? 'Update' : 'Skip', 'value', g.active ? violet : muted);
@@ -381,6 +493,7 @@
       cursor.setAttribute('x', index);
     }
     $('fx').replaceChildren();
+    $('answer-body').replaceChildren();
     budget.replaceChildren();
     pool.replaceChildren();
     text(pool, 15, 84, sandbox ? 'Example' : '#' + task, 'value');
@@ -433,6 +546,7 @@
   group('k', (_, v) => finishChart(Number(v)));
   group('mode', (i) => {
     sandbox = Boolean(i);
+    $('diagram-kind').textContent = sandbox ? 'Illustration' : 'Recorded measurement';
     playback(false);
     for (const id of ['record', 'playback', 'recorded']) $(id).hidden = sandbox;
     $('custom').hidden = !sandbox;
@@ -483,18 +597,11 @@
     inspector,
     nodes,
     intro:
-      '<p class="kicker">Training loop</p><h3>Follow an answer</h3><p class="lead">The same problem enters two samplers. Each writes up to four answers, A through D.</p><p>Read across each row. The upper path keeps passing answers. The lower path scores every answer against its peers and feeds the updated policy back into the sampler.</p><p>Try <em>Sandbox</em> and make all four answers pass. Which method still updates?</p>',
+      '<p class="kicker">Training loop</p><h3>Follow an answer</h3><p class="lead">The same problem enters two samplers. Each writes up to four answers, A through D.</p><p><span class="wide-reading">Read across each row. The upper path keeps passing answers. The lower path</span><span class="phone-reading">Rejection SFT keeps passing answers. GRPO</span> scores every answer against its peers and feeds the updated policy back into the sampler.</p><p>Try <em>Sandbox</em> and make all four answers pass. Which method still updates?</p>',
     tour: ['data', 'base', 'sample', 'test', 'sft', 'grpo', 'adapter', 'budget', 'eval', 'stats'].map((id) => ({
       id,
       say: nodes[id].lead,
-      onEnter: () => {
-        playback(false);
-        const scroller = stage.parentElement,
-          el = stage.querySelector('[data-node="' + id + '"]');
-        scroller.scrollLeft =
-          ((el.getBBox().width / 2 + el.transform.baseVal[0].matrix.e) * stage.clientWidth) / 1200 -
-          scroller.clientWidth / 2;
-      },
+      onEnter: () => playback(false),
     })),
     onSelect: () => {
       playback(false);
@@ -503,9 +610,17 @@
       nav.innerHTML = '<button class="btn">Back to overview</button>';
       nav.firstChild.onclick = () => explorer.showIntro();
       inspector.append(nav);
-      if (innerWidth <= 1100) inspector.scrollIntoView({ block: 'nearest' });
+      if (!phone && innerWidth <= 1100) inspector.scrollIntoView({ block: 'nearest' });
     },
+  });
+  new MutationObserver(() => {
+    if (phone) inspector.scrollIntoView({ block: 'start' });
+  }).observe(inspector, { childList: true });
+  section.addEventListener('toggle', () => {
+    if (!section.open) playback(false);
   });
   finishChart(1);
   selectSeed(0);
+  layout();
+  new ResizeObserver(layout).observe(stage.parentElement);
 })();

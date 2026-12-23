@@ -60,3 +60,5 @@
   .loss .lines button { font-size: 12.5px; padding-left: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .dots circle.dot { transition: none; } }
+.source { color: var(--mute); font-size: 14px; margin: 0 0 10px; }
+.boot .source { margin: 12px 0 0; }
