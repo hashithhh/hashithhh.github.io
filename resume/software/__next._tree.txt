@@ -1,8 +1,8 @@
-:HL["/_next/static/chunks/1iwsfrqle_kpz.css","style"]
+:HL["/_next/static/chunks/27wy72tyjmyo3.css","style"]
 :HL["/fonts/inter-tight.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/fonts/instrument-serif.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/fonts/instrument-serif-italic.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"version","t":"d","k":"software","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"resume","h":262240,"c":"$Q2"}]]
-0:{"b":"m-S0AiBH7y3By4JN2ZDSO","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"cP2UkYJglwzFjH23SDS1u","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

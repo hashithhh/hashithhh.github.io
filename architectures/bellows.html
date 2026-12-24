@@ -31,6 +31,12 @@
 <p class="what">A server that lets one small GPU answer many people at once.</p>
 <p class="problem">Answering one request at a time leaves everyone else waiting, and reserving memory for long answers wastes it. I built the scheduling and memory management to fix both on a 6&nbsp;GB laptop GPU, in plain PyTorch.</p>
 </header>
+<nav class="sections" aria-label="Sections">
+<a data-case-jump href="#key-results">Results</a>
+<a data-case-jump href="#built">What I built</a>
+<a data-case-jump href="#more-try">Engineering</a>
+<a data-case-jump href="#resources">Resources</a>
+</nav>
 </div>
 <div class="wrap">
 <section class="race" id="race" tabindex="-1" aria-labelledby="race-title">
@@ -85,6 +91,68 @@
 <div><dt>It runs my own model too</dt><dd>Bellows also serves <a href="crucible.html">Crucible</a>, the language model I trained from scratch.</dd></div>
 <div><dt>No wasted work</dt><dd>When someone leaves mid-answer, their request stops and its memory is freed. It also works with the OpenAI client library.</dd></div>
 </dl>
+</section>
+<section class="section wrap" aria-labelledby="real-title">
+<div class="section-head">
+<h2 id="real-title">The real server</h2>
+<p>Output from my laptop on 25 December 2026. The two scripts send the requests and read the server’s live numbers.</p>
+</div>
+<div class="terms">
+<figure>
+<pre tabindex="0" aria-label="Terminal: 20 people ask at once"><b>$ bash ask.sh 20</b>
+<b>$ bash live.sh</b>  <i># five seconds later</i>
+bellows_queue_depth 4
+bellows_scheduler_batch_size 16
+bellows_kv_cache_utilization_ratio 0.15
+<b>$ bash live.sh</b>  <i># when the first 16 have finished</i>
+bellows_queue_depth 0
+bellows_scheduler_batch_size 4
+bellows_kv_cache_utilization_ratio 0.025</pre>
+<figcaption><strong>20 people ask at once</strong>Sixteen share the GPU and four wait in line. When the first sixteen finish, the last four get their turn.</figcaption>
+</figure>
+<figure>
+<pre tabindex="0" aria-label="Terminal: Six people leave mid-answer"><b>$ bash ask.sh 6</b>
+<b>$ bash live.sh</b>
+bellows_queue_depth 0
+bellows_scheduler_batch_size 6
+bellows_kv_cache_utilization_ratio 0.09375
+<b>$ kill $(cat pids)</b>  <i># all six leave mid-answer</i>
+<b>$ bash live.sh</b>  <i># half a second later</i>
+bellows_queue_depth 0
+bellows_scheduler_batch_size 0
+bellows_kv_cache_utilization_ratio 0.0</pre>
+<figcaption><strong>Six people leave mid-answer</strong>Half a second later their requests have stopped and the memory they held is free again.</figcaption>
+</figure>
+<figure>
+<pre tabindex="0" aria-label="Terminal: A real answer"><b>$ curl -s localhost:8765/v1/completions \</b>
+<b>  -H 'content-type: application/json' \</b>
+<b>  -d '{"prompt": "Q: Why is the sky blue?\nA:", "max_tokens": 39}' \</b>
+<b>  | jq '.choices[0].text, .usage'</b>
+" The sky is blue because of the way light interacts with the atmosphere. When sunlight passes through the atmosphere, it is scattered in the shorter wavelengths of the visible spectrum, which we perceive as blue.\n"
+{
+  "prompt_tokens": 10,
+  "completion_tokens": 39,
+  "total_tokens": 49
+}</pre>
+<figcaption><strong>A real answer</strong>It speaks OpenAI’s completions format. The words come from Qwen3-0.6B, an open model. I built the server that runs it.</figcaption>
+</figure>
+<figure>
+<pre tabindex="0" aria-label="Terminal: Its own tests"><b>$ python -m pytest | tail -12</b>
+tests/test_b1_prompts.py .....                       [ 88%]
+tests/test_b1_warm_judge.py ......                   [ 90%]
+tests/test_bench_b3.py ..                            [ 90%]
+tests/test_bench_b5.py ................              [ 93%]
+tests/test_bench_b6.py ........                      [ 94%]
+tests/test_bench_b8.py .........                     [ 96%]
+tests/test_bench_b9.py .                             [ 96%]
+tests/test_bench_sweep.py ..............             [ 99%]
+tests/test_oracle_boundary.py ..                     [ 99%]
+tests/test_support.py ..                             [100%]
+
+============== 541 passed in 84.98s (0:01:24) ==============</pre>
+<figcaption><strong>Its own tests</strong>All 541 pass. Some check, on a small test model, that requests answered together get the same answers as they would one at a time.</figcaption>
+</figure>
+</div>
 </section>
 <section class="section wrap toolkit" aria-labelledby="tools">
 <h2 id="tools">Tech stack</h2>
@@ -373,7 +441,7 @@
 </details>
 </section>
 <section class="section wrap" aria-label="Links">
-<h2 class="resources">Resources</h2>
+<h2 id="resources" class="resources">Resources</h2>
 <div class="links">
 <a class="standalone-code" href="https://github.com/hashithhh/bellows">Code on GitHub</a>
 <a href="https://github.com/hashithhh/bellows/blob/main/docs/details.md">Full results and conditions</a>

@@ -30,6 +30,12 @@
 <p class="what">A language model trained from scratch, down to the tool that splits text into tokens.</p>
 <p class="problem">I trained Crucible on children’s stories. It learned 26.2 million numbers called parameters. The full run used <strong>430M training tokens</strong> and took <strong>about 2.7 GPU-hours</strong> on a laptop RTX 4050 with 6 GB of memory.</p>
 </header>
+<nav class="sections" aria-label="Sections">
+<a data-case-jump href="#key-results">Results</a>
+<a data-case-jump href="#built">What I built</a>
+<a data-case-jump href="#more-model">Engineering</a>
+<a data-case-jump href="#resources">Resources</a>
+</nav>
 </div>
 <div class="wrap">
 <section class="predict" id="predict" tabindex="-1" aria-labelledby="predict-title">
@@ -39,23 +45,6 @@
 <div class="guesses" id="guesses" aria-live="polite"></div>
 <table class="sr-only" id="guess-data"></table>
 <p class="predict-note">Real output from the finished model. Each bar shows how likely it thought that word was. Some guesses are only the start of a word.</p>
-</section>
-<section class="predict reader" id="reader" aria-labelledby="reader-title">
-<div class="predict-head"><h2 id="reader-title">See how it reads text</h2><span class="source">Runs live in your browser</span></div>
-<p>Crucible reads pieces of text called tokens. Its tokenizer starts with bytes, the numbers that store text. It joins pairs in the order it learned from stories. This is byte pair encoding (BPE).</p>
-<label for="sentence">Try your own text (up to 200 characters)</label>
-<textarea id="sentence" rows="2" dir="auto">Lily found a tiny spaceship in the garden 🚀</textarea>
-<p id="count" role="status">Loading the tokenizer…</p>
-<div class="pieces" id="tokens"></div>
-<p class="predict-note">A dot (·) marks a space. Each number below a piece is its token ID. When a character spans tokens, you’ll see its bytes in hexadecimal, marked with 0x.</p>
-<div class="merge-tools">
-<label for="chunk">Follow the merges in</label>
-<select id="chunk" disabled></select>
-<div><button type="button" id="previous" disabled>Back</button>
-<button type="button" id="next" disabled>Next merge</button></div>
-</div>
-<div class="pieces" id="steps"></div>
-<p id="progress" role="status"></p>
 </section>
 </div>
 <section class="section wrap" aria-labelledby="key-results">
@@ -99,6 +88,25 @@
 <li><b>Predict</b>Score each possible next token and repeat.</li>
 </ol>
 </section>
+<div class="section wrap">
+<section class="predict reader" id="reader" aria-labelledby="reader-title">
+<div class="predict-head"><h2 id="reader-title">See how it reads text</h2><span class="source">Runs live in your browser</span></div>
+<p>Crucible reads pieces of text called tokens. Its tokenizer starts with bytes, the numbers that store text. It joins pairs in the order it learned from stories. This is byte pair encoding (BPE).</p>
+<label for="sentence">Try your own text (up to 200 characters)</label>
+<textarea id="sentence" rows="2" dir="auto">Lily found a tiny spaceship in the garden 🚀</textarea>
+<p id="count" role="status">Loading the tokenizer…</p>
+<div class="pieces" id="tokens"></div>
+<p class="predict-note">A dot (·) marks a space. Each number below a piece is its token ID. When a character spans tokens, you’ll see its bytes in hexadecimal, marked with 0x.</p>
+<div class="merge-tools">
+<label for="chunk">Follow the merges in</label>
+<select id="chunk" disabled></select>
+<div><button type="button" id="previous" disabled>Back</button>
+<button type="button" id="next" disabled>Next merge</button></div>
+</div>
+<div class="pieces" id="steps"></div>
+<p id="progress" role="status"></p>
+</section>
+</div>
 <section class="section more" aria-label="Technical details">
 <details id="more-model" class="engineering">
 <summary><h3>Engineering decisions &amp; limitations</h3><span class="plus" aria-hidden="true">+</span></summary>
@@ -368,7 +376,7 @@
 </details>
 </section>
 <section class="section wrap" aria-label="Links">
-<h2 class="resources">Resources</h2>
+<h2 id="resources" class="resources">Resources</h2>
 <div class="links">
 <a href="https://hashithhh.github.io/crucible/">Try the tokenizer live</a>
 <a class="standalone-code" href="https://github.com/hashithhh/crucible">Code on GitHub</a>

@@ -27,8 +27,9 @@
 <h1><span class="marker"><span>Ledger</span></span></h1>
 <p class="what">A self-hosted tool that turns AI agent failures into regression tests.</p>
 <p class="problem">One worker scored 279 synthetic jobs per second with a million completed jobs in PostgreSQL.</p>
+<p class="byline">Sole developer · Python, FastAPI, PostgreSQL, React</p>
 <div class="cta">
-<a class="btn solid" href="#demo" data-jump>Try Interactive Demo <span aria-hidden="true">↗</span></a>
+<a class="btn solid" href="#demo" data-jump>Try Interactive Demo <span aria-hidden="true">↓</span></a>
 <a class="btn" href="https://github.com/hashithhh/ledger">View GitHub <span aria-hidden="true">↗</span></a>
 </div>
 </div>
@@ -50,7 +51,50 @@
 </svg>
 </div>
 </header>
+<nav class="sections" aria-label="Sections">
+<a data-case-jump href="#key-results">Results</a>
+<a data-case-jump href="#built">What I built</a>
+<a data-case-jump href="#engineering">Engineering</a>
+<a data-case-jump href="#src-title">Resources</a>
+</nav>
 </div>
+<section class="section wrap" aria-labelledby="key-results">
+<div class="section-head"><h2 id="key-results">Key results</h2></div>
+<div class="numbers">
+<div class="number">
+<div class="figure">103×</div>
+<p><strong>Throughput improvement.</strong> The original queue managed 2.7 jobs per second.</p>
+<svg id="n-h2" viewBox="0 0 280 36" aria-hidden="true"></svg>
+<p class="fine">Measured on a laptop with a simulated workload and no AI judge.</p>
+</div>
+<div class="number">
+<div class="figure">0<small>/ 2,000</small></div>
+<p><strong>Turns lost or scored twice</strong> across 100 trials that killed a worker mid-run.</p>
+<svg id="n-l7" viewBox="0 0 280 36" aria-hidden="true"></svg>
+<p class="fine">Counts saved scores, with a stand-in judge. A judge call can still repeat after a crash. On Kubernetes a similar test stopped early, so I claim nothing there. <a href="https://github.com/hashithhh/ledger/blob/main/docs/results/l7-2026-12-22.json">Every trial</a></p>
+</div>
+<div class="number">
+<div class="figure">5<small>/ 5</small></div>
+<p><strong>Planted regression types detected</strong> when the reviewer could see the content.</p>
+<ul class="modes">
+<li><span>Content available</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
+<li><span>Erased after scoring and review</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
+<li><span>Metadata only (default)</span><i class="pips" data-n="1" aria-hidden="true"></i><b>1/5</b></li>
+</ul>
+<p class="fine">Synthetic scenarios, an agent that behaves the same each time, a simulated reviewer and a rule-based judge.</p>
+</div>
+<p class="also">Ledger recorded <a href="nexus.html">Nexus</a> answering <strong>209 scripted questions</strong>, using only the rule-based scorers.</p>
+</div>
+</section>
+<section class="section wrap" aria-labelledby="built">
+<div class="section-head"><h2 id="built">What I built</h2></div>
+<dl class="built">
+<div><dt>A scoring service</dt><dd>I built the API and PostgreSQL queue that record agent turns, retry interrupted jobs and save scores.</dd></div>
+<div><dt>A review screen</dt><dd>Reviewers can edit a suggested test, explain the expected behavior and approve it for future runs.</dd></div>
+<div><dt>A check on every pull request</dt><dd>A GitHub Action runs the approved cases and distinguishes a regression from a failed check.</dd></div>
+<div><dt>Deployment and monitoring</dt><dd>I packaged the services for a local Kubernetes cluster and instrumented them with traces and metrics.</dd></div>
+</dl>
+</section>
 <section class="section" id="demo" tabindex="-1" aria-labelledby="demo-title">
 <div class="wrap">
 <div class="section-head">
@@ -219,43 +263,6 @@
 <a href="https://github.com/hashithhh/ledger/actions/runs/51072138001">See that CI run ↗</a>
 </div>
 </div>
-</section>
-<section class="section wrap" aria-labelledby="key-results">
-<div class="section-head"><h2 id="key-results">Key results</h2></div>
-<div class="numbers">
-<div class="number">
-<div class="figure">103×</div>
-<p><strong>Throughput improvement.</strong> The original queue managed 2.7 jobs per second.</p>
-<svg id="n-h2" viewBox="0 0 280 36" aria-hidden="true"></svg>
-<p class="fine">Measured on a laptop with a simulated workload and no AI judge.</p>
-</div>
-<div class="number">
-<div class="figure">0<small>/ 2,000</small></div>
-<p><strong>Turns lost or scored twice</strong> across 100 trials that killed a worker mid-run.</p>
-<svg id="n-l7" viewBox="0 0 280 36" aria-hidden="true"></svg>
-<p class="fine">Counts saved scores, with a stand-in judge. A judge call can still repeat after a crash. On Kubernetes a similar test stopped early, so I claim nothing there. <a href="https://github.com/hashithhh/ledger/blob/main/docs/results/l7-2026-12-22.json">Every trial</a></p>
-</div>
-<div class="number">
-<div class="figure">5<small>/ 5</small></div>
-<p><strong>Planted regression types detected</strong> when the reviewer could see the content.</p>
-<ul class="modes">
-<li><span>Content available</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
-<li><span>Erased after scoring and review</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
-<li><span>Metadata only (default)</span><i class="pips" data-n="1" aria-hidden="true"></i><b>1/5</b></li>
-</ul>
-<p class="fine">Synthetic scenarios, an agent that behaves the same each time, a simulated reviewer and a rule-based judge.</p>
-</div>
-<p class="also">Ledger recorded <strong>209 scripted answers</strong> from <a href="nexus.html">Nexus</a> using only the rule-based scorers.</p>
-</div>
-</section>
-<section class="section wrap" aria-labelledby="built">
-<div class="section-head"><h2 id="built">What I built</h2></div>
-<dl class="built">
-<div><dt>A scoring service</dt><dd>I built the API and PostgreSQL queue that record agent turns, retry interrupted jobs and save scores.</dd></div>
-<div><dt>A review screen</dt><dd>Reviewers can edit a suggested test, explain the expected behavior and approve it for future runs.</dd></div>
-<div><dt>A check on every pull request</dt><dd>A GitHub Action runs the approved cases and distinguishes a regression from a failed check.</dd></div>
-<div><dt>Deployment and monitoring</dt><dd>I packaged the services for a local Kubernetes cluster and instrumented them with traces and metrics.</dd></div>
-</dl>
 </section>
 <section class="section wrap toolkit" aria-labelledby="tools">
 <h2 id="tools">Tech stack</h2>
