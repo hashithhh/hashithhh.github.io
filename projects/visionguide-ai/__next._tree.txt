@@ -1,8 +1,8 @@
-:HL["/_next/static/chunks/04hvqo1ffnh9n.css","style"]
+:HL["/_next/static/chunks/44y6l4ws7qol1.css","style"]
 :HL["/fonts/inter-tight.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/fonts/instrument-serif.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/fonts/instrument-serif-italic.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"id","t":"d","k":"visionguide-ai","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"projects","h":262240,"c":"$Q2"}]]
-0:{"b":"mXCKtnwg4-q-JptQHz6FA","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"nTJgRI3Fn7tpWWBxVTemu","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

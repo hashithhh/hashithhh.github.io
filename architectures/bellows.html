@@ -312,7 +312,7 @@
 <div class="body">
 <div><h5>Chose</h5><p>A gate. Batched output must match single-request greedy decoding <strong>token for token</strong>, in strict fp32, before any performance number counts.</p></div>
 <div><h5>Instead of</h5><p>Benchmarking first and trusting that batching didn't change the answers.</p></div>
-<div><h5>Because, and the cost</h5><p>Batching bugs are silent: a fast server that returns slightly different text is broken. The gate found <strong>0 divergent tokens</strong>, and it caught <strong>28 of 28</strong> scheduler bugs planted on purpose to test it. The cost was a slower start before any speed work.</p></div>
+<div><h5>Because, and the cost</h5><p>Batching bugs are silent: a fast server that returns slightly different text is broken. The gate found <strong>0 divergent tokens</strong>, and it caught <strong>all 32</strong> bugs planted on purpose to test it. The cost was a slower start before any speed work.</p></div>
 </div>
 </details>
 <details class="decision">
