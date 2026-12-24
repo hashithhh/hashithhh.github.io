@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="assets/swe.css">
 <link rel="stylesheet" href="assets/brief.css">
 <link rel="stylesheet" href="assets/ledger.css">
+<link rel="stylesheet" href="assets/case-study.css">
+<script defer src="assets/case-study.js"></script>
 </head>
 <body class="ledger">
 <main>
@@ -23,8 +25,8 @@
 <header class="hook">
 <div>
 <h1><span class="marker"><span>Ledger</span></span></h1>
-<p class="what">Turn AI agent failures into regression tests before they happen again.</p>
-<p class="problem">A self-hosted AI evaluation platform that captures agent failures, enables human review and prevents recurring regressions through automated CI checks.</p>
+<p class="what">A self-hosted tool that turns AI agent failures into regression tests.</p>
+<p class="problem">One worker scored 279 synthetic jobs per second with a million completed jobs in PostgreSQL.</p>
 <div class="cta">
 <a class="btn solid" href="#demo" data-jump>Try Interactive Demo <span aria-hidden="true">↗</span></a>
 <a class="btn" href="https://github.com/hashithhh/ledger">View GitHub <span aria-hidden="true">↗</span></a>
@@ -48,44 +50,7 @@
 </svg>
 </div>
 </header>
-<section class="numbers" aria-labelledby="results-title">
-<h2 id="results-title" class="sr">Key results</h2>
-<div class="number">
-<div class="figure">103×</div>
-<p><strong>Throughput improvement.</strong> From 2.7 to 279 jobs a second with one million finished jobs in PostgreSQL.</p>
-<svg id="n-h2" viewBox="0 0 280 36" aria-hidden="true"></svg>
-<p class="fine">Against my own code before I fixed the queue. One worker on a laptop, synthetic jobs, no AI judge.</p>
 </div>
-<div class="number">
-<div class="figure">0<small>/ 2,000</small></div>
-<p><strong>Turns lost or scored twice</strong> across 100 trials that killed a worker mid-run.</p>
-<svg id="n-l7" viewBox="0 0 280 36" aria-hidden="true"></svg>
-<p class="fine">Counts saved scores, with a stand-in judge. A judge call can still repeat after a crash. On Kubernetes a similar test stopped early, so I claim nothing there. <a href="https://github.com/hashithhh/ledger/blob/main/docs/results/l7-2026-12-22.json">Every trial</a></p>
-</div>
-<div class="number">
-<div class="figure">5<small>/ 5</small></div>
-<p><strong>Planted regression types detected</strong> by the CI gate.</p>
-<ul class="modes">
-<li><span>Content available</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
-<li><span>Erased after scoring and review</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
-<li><span>Metadata only (default)</span><i class="pips" data-n="1" aria-hidden="true"></i><b>1/5</b></li>
-</ul>
-<p class="fine">Synthetic scenarios, an agent that behaves the same each time, a simulated reviewer and a rule-based judge.</p>
-</div>
-<p class="also"><strong>Also run on a real app:</strong> <a href="nexus.html">Nexus</a> answered 209 scripted questions and Ledger recorded them. Only the rule-based scorers ran, and it was not production traffic.</p>
-</section>
-</div>
-<section class="section wrap" aria-labelledby="problem-title">
-<div class="split">
-<h2 id="problem-title">Why I built it</h2>
-<div class="prose">
-<p class="big">An AI agent can break without any code failing.</p>
-<p>A shorter prompt or a cheaper model still returns an answer, just a wrong one. Ordinary tests don't notice, because the program ran fine.</p>
-<p>Ledger scores every answer. A low score waits for a person, who can approve it as a test. A GitHub Action then runs those tests on each new version of the agent, and stops the merge if an old failure returns.</p>
-<p>I am the only developer: design, service, review page, benchmarks and deployment.</p>
-</div>
-</div>
-</section>
 <section class="section" id="demo" tabindex="-1" aria-labelledby="demo-title">
 <div class="wrap">
 <div class="section-head">
@@ -204,7 +169,7 @@
 </div>
 <details class="logbox" open><summary>What just happened</summary><ol class="log" id="log"></ol></details>
 </div>
-<p class="wrap fine">The questions, tools and scores are examples I wrote for this page. The scoring rules, thresholds, retries and exit codes follow the repository. The queue limit and timings are shortened: the real defaults are about 10,000 open jobs and a 300 second lease. To click through the real review page, open the <a href="https://hashithhh.github.io/ledger/">recorded demo</a>.</p>
+<p class="wrap fine">The questions, tools and scores are examples I wrote for this page. The scoring rules, thresholds, retries and exit codes follow the repository. The simulator uses a smaller queue and shorter timings. The real defaults are about 10,000 open jobs and a 300-second lease.</p>
 </section>
 <section class="section" aria-labelledby="shots-title">
 <div class="wrap section-head">
@@ -255,6 +220,94 @@
 </div>
 </div>
 </section>
+<section class="section wrap" aria-labelledby="key-results">
+<div class="section-head"><h2 id="key-results">Key results</h2></div>
+<div class="numbers">
+<div class="number">
+<div class="figure">103×</div>
+<p><strong>Throughput improvement.</strong> The original queue managed 2.7 jobs per second.</p>
+<svg id="n-h2" viewBox="0 0 280 36" aria-hidden="true"></svg>
+<p class="fine">Measured on a laptop with a simulated workload and no AI judge.</p>
+</div>
+<div class="number">
+<div class="figure">0<small>/ 2,000</small></div>
+<p><strong>Turns lost or scored twice</strong> across 100 trials that killed a worker mid-run.</p>
+<svg id="n-l7" viewBox="0 0 280 36" aria-hidden="true"></svg>
+<p class="fine">Counts saved scores, with a stand-in judge. A judge call can still repeat after a crash. On Kubernetes a similar test stopped early, so I claim nothing there. <a href="https://github.com/hashithhh/ledger/blob/main/docs/results/l7-2026-12-22.json">Every trial</a></p>
+</div>
+<div class="number">
+<div class="figure">5<small>/ 5</small></div>
+<p><strong>Planted regression types detected</strong> when the reviewer could see the content.</p>
+<ul class="modes">
+<li><span>Content available</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
+<li><span>Erased after scoring and review</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
+<li><span>Metadata only (default)</span><i class="pips" data-n="1" aria-hidden="true"></i><b>1/5</b></li>
+</ul>
+<p class="fine">Synthetic scenarios, an agent that behaves the same each time, a simulated reviewer and a rule-based judge.</p>
+</div>
+<p class="also">Ledger recorded <strong>209 scripted answers</strong> from <a href="nexus.html">Nexus</a> using only the rule-based scorers.</p>
+</div>
+</section>
+<section class="section wrap" aria-labelledby="built">
+<div class="section-head"><h2 id="built">What I built</h2></div>
+<dl class="built">
+<div><dt>A scoring service</dt><dd>I built the API and PostgreSQL queue that record agent turns, retry interrupted jobs and save scores.</dd></div>
+<div><dt>A review screen</dt><dd>Reviewers can edit a suggested test, explain the expected behavior and approve it for future runs.</dd></div>
+<div><dt>A check on every pull request</dt><dd>A GitHub Action runs the approved cases and distinguishes a regression from a failed check.</dd></div>
+<div><dt>Deployment and monitoring</dt><dd>I packaged the services for a local Kubernetes cluster and instrumented them with traces and metrics.</dd></div>
+</dl>
+</section>
+<section class="section wrap toolkit" aria-labelledby="tools">
+<h2 id="tools">Tech stack</h2>
+<ul><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>React</li><li>TypeScript</li><li>OpenTelemetry</li><li>Prometheus</li><li>Grafana</li><li>Docker</li><li>Kubernetes</li><li>Helm</li><li>Terraform</li><li>GitHub Actions</li><li>Argo CD</li></ul>
+</section>
+<section class="section wrap" aria-labelledby="flow">
+<div class="section-head"><h2 id="flow">How it works</h2></div>
+<ol class="flow">
+<li><b>Record</b>Capture the answer, tool calls and timing.</li>
+<li><b>Score</b>Check the turn against the evaluation rules.</li>
+<li><b>Review</b>A person decides which failures become tests.</li>
+<li><b>Replay</b>Run the tests before merging the next change.</li>
+</ol>
+</section>
+<section class="section more" aria-label="Technical details">
+<details id="engineering" class="engineering">
+<summary><h3>Engineering decisions &amp; limitations</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div data-note="Design choices">
+<section class="section wrap" aria-labelledby="dec-title">
+<div class="section-head"><h2 id="dec-title">Decisions and trade-offs</h2></div>
+<div class="decisions">
+<article class="decision">
+<h3>Why is the queue a PostgreSQL table?</h3>
+<div class="body"><div><h4>Chose</h4><p>A <strong>jobs table</strong> that workers claim rows from.</p></div><div><h4>Instead of</h4><p>Redis with Celery, or Kafka.</p></div><div><h4>Trade-off</h4><p>A score and its finished job save in <strong>one transaction</strong>, which two systems can't promise. The cost: one database sets the ceiling. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/007-postgres-backed-queue-not-redis-celery.md">ADR-007</a></p></div></div>
+</article>
+<article class="decision">
+<h3>Why must a person approve every test?</h3>
+<div class="body"><div><h4>Chose</h4><p>Low scores are only <strong>suggestions</strong>.</p></div><div><h4>Instead of</h4><p>Turning every low score into a test.</p></div><div><h4>Trade-off</h4><p>The AI judge is noisy, so automatic tests would block good changes. The cost: the suite grows only as fast as someone reviews. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/024-api-key-roles.md">ADR-024</a></p></div></div>
+</article>
+<article class="decision">
+<h3>Why does the gate have three answers?</h3>
+<div class="body"><div><h4>Chose</h4><p><strong>0</strong> pass, <strong>1</strong> regression, <strong>2</strong> the check itself failed.</p></div><div><h4>Instead of</h4><p>A plain pass or fail.</p></div><div><h4>Trade-off</h4><p>A broken judge should never look like a broken agent, or like a pass. Each test gets three attempts. The cost: up to three agent runs for each test. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></p></div></div>
+</article>
+<article class="decision">
+<h3>Why are conversations not kept by default?</h3>
+<div class="body"><div><h4>Chose</h4><p>Each project decides how long to keep them. The default is <strong>never</strong>.</p></div><div><h4>Instead of</h4><p>Storing every question and answer.</p></div><div><h4>Trade-off</h4><p>They can be personal. The cost: with the default, the gate caught 1 of 5 planted regressions, not 5 of 5. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/025-content-retention-and-erasure.md">ADR-025</a></p></div></div>
+</article>
+</div>
+</section>
+</div>
+<div data-note="Limits">
+<section class="section wrap" aria-labelledby="lim-title">
+<div class="section-head"><h2 id="lim-title">What failed, and what isn't proven</h2></div>
+<div class="limits">
+<div class="limit"><span class="tag">Didn't work</span><h3>Grouping similar failures</h3><p>Two approaches were right about a match 49% of the time, against a target of 90%. A third passed, but on test data I had designed it around. Grouping stays off.</p></div>
+<div class="limit"><span class="tag">Missed target</span><h3>A steady AI judge</h3><p>Rewording the judge's prompt moved task completion scores by σ 0.130, against a target of 0.10. That was 80 Nexus answers and a local Qwen3 4B model.</p></div>
+<div class="limit"><span class="tag">Not measured</span><h3>Whether the judge agrees with people</h3><p>I labelled 80 answers by hand, but in the first two passes every label was the same, which can't be compared. I didn't use the later passes, so I claim nothing.</p></div>
+<div class="limit"><span class="tag">Not measured</span><h3>A real, unpredictable agent in CI</h3><p>Every gate result used an agent that behaves the same each time.</p></div>
+</div>
+</section>
+</div>
+<div data-note="Queue benchmark">
 <section class="section wrap" id="performance" aria-labelledby="perf-title">
 <div class="section-head"><h2 id="perf-title">Scaling the PostgreSQL Queue</h2><p>My first version got slower with every job it finished.</p></div>
 <div class="perf">
@@ -273,8 +326,8 @@
   WHERE state IN ('queued', 'running')</code></pre></div>
 </div>
 </div>
-<details class="fold">
-<summary><h3>Method and limits</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div class="fold">
+<h3>Method and limits</h3>
 <ul class="ticks">
 <li><b>Setup:</b> one laptop (Ryzen 7 7735HS) and PostgreSQL 16 in Docker. Old and new code took turns for three rounds, and other tests ran during two of them.</li>
 <li><b>p95:</b> 95 of 100 were at least this fast.</li>
@@ -282,51 +335,26 @@
 <li><b>Still open:</b> a long transaction elsewhere can delay the index clean-up, and I tested one machine only.</li>
 </ul>
 <p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/docs/results/history-preregistration.md">Targets set before the run</a> <a href="https://github.com/hashithhh/ledger/tree/main/docs/results/history-2026-12-22">Raw results, all six rounds</a></p>
-</details>
-</section>
-<section class="section wrap" aria-labelledby="dec-title">
-<div class="section-head"><h2 id="dec-title">Decisions and trade-offs</h2></div>
-<div class="decisions">
-<details class="decision">
-<summary><span class="num">01</span><h3>Why is the queue a PostgreSQL table?</h3><span class="plus" aria-hidden="true">+</span></summary>
-<div class="body"><div><h4>Chose</h4><p>A <strong>jobs table</strong> that workers claim rows from.</p></div><div><h4>Instead of</h4><p>Redis with Celery, or Kafka.</p></div><div><h4>Because, and the cost</h4><p>A score and its finished job save in <strong>one transaction</strong>, which two systems can't promise. The cost: one database sets the ceiling. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/007-postgres-backed-queue-not-redis-celery.md">ADR-007</a></p></div></div>
-</details>
-<details class="decision">
-<summary><span class="num">02</span><h3>Why must a person approve every test?</h3><span class="plus" aria-hidden="true">+</span></summary>
-<div class="body"><div><h4>Chose</h4><p>Low scores are only <strong>suggestions</strong>.</p></div><div><h4>Instead of</h4><p>Turning every low score into a test.</p></div><div><h4>Because, and the cost</h4><p>The AI judge is noisy, so automatic tests would block good changes. The cost: the suite grows only as fast as someone reviews. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/024-api-key-roles.md">ADR-024</a></p></div></div>
-</details>
-<details class="decision">
-<summary><span class="num">03</span><h3>Why does the gate have three answers?</h3><span class="plus" aria-hidden="true">+</span></summary>
-<div class="body"><div><h4>Chose</h4><p><strong>0</strong> pass, <strong>1</strong> regression, <strong>2</strong> the check itself failed.</p></div><div><h4>Instead of</h4><p>A plain pass or fail.</p></div><div><h4>Because, and the cost</h4><p>A broken judge should never look like a broken agent, or like a pass. Each test gets three attempts. The cost: up to three agent runs for each test. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></p></div></div>
-</details>
-<details class="decision">
-<summary><span class="num">04</span><h3>Why are conversations not kept by default?</h3><span class="plus" aria-hidden="true">+</span></summary>
-<div class="body"><div><h4>Chose</h4><p>Each project decides how long to keep them. The default is <strong>never</strong>.</p></div><div><h4>Instead of</h4><p>Storing every question and answer.</p></div><div><h4>Because, and the cost</h4><p>They can be personal. The cost: with the default, the gate caught 1 of 5 planted regressions, not 5 of 5. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/025-content-retention-and-erasure.md">ADR-025</a></p></div></div>
-</details>
 </div>
 </section>
-<section class="section wrap" aria-labelledby="lim-title">
-<div class="section-head"><h2 id="lim-title">What failed, and what isn't proven</h2></div>
-<div class="limits">
-<div class="limit"><span class="tag">Didn't work</span><h3>Grouping similar failures</h3><p>Two approaches were right about a match 49% of the time, against a target of 90%. A third passed, but on test data I had designed it around. Grouping stays off.</p></div>
-<div class="limit"><span class="tag">Missed target</span><h3>A steady AI judge</h3><p>Rewording the judge's prompt moved task completion scores by σ 0.130, against a target of 0.10. That was 80 Nexus answers and a local Qwen3 4B model.</p></div>
-<div class="limit"><span class="tag">Not measured</span><h3>Whether the judge agrees with people</h3><p>I labelled 80 answers by hand, but in the first two passes every label was the same, which can't be compared. I didn't use the later passes, so I claim nothing.</p></div>
-<div class="limit"><span class="tag">Not measured</span><h3>A real, unpredictable agent in CI</h3><p>Every gate result used an agent that behaves the same each time.</p></div>
 </div>
-</section>
-<section class="section wrap" aria-labelledby="stack-title">
+<div data-note="Background">
+<section class="section wrap" aria-labelledby="problem-title">
 <div class="split">
-<h2 id="stack-title">Technology</h2>
+<h2 id="problem-title">Why I built it</h2>
 <div class="prose">
-<p class="big">Python, FastAPI, PostgreSQL, React, TypeScript, OpenTelemetry, Prometheus, Grafana, Docker, Kubernetes, Helm, Terraform, GitHub Actions and Argo CD.</p>
-<p>The Kubernetes setup ran on a local cluster on my laptop.</p>
+<p class="big">An AI agent can break without any code failing.</p>
+<p>A shorter prompt or a cheaper model still returns an answer, just a wrong one. Ordinary tests don't notice, because the program ran fine.</p>
+<p>I designed, built, benchmarked and deployed Ledger on my own.</p>
 </div>
 </div>
+</section>
+</div>
+</details>
 </section>
 <section class="section wrap" aria-labelledby="src-title">
-<h2 id="src-title" class="sr">Source and benchmarks</h2>
+<h2 id="src-title" class="resources">Resources</h2>
 <div class="links">
-<a href="https://github.com/hashithhh/ledger">Code on GitHub <span class="go" aria-hidden="true">↗</span></a>
 <a href="https://github.com/hashithhh/ledger/blob/main/docs/results-ledger.md">Every measurement, pass or fail <span class="go" aria-hidden="true">↗</span></a>
 <a href="https://github.com/hashithhh/ledger/tree/main/docs/adr">All design records <span class="go" aria-hidden="true">↗</span></a>
 <a href="lodestone.html">Next project: Lodestone <span class="go" aria-hidden="true">→</span></a>

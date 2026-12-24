@@ -15,40 +15,81 @@
 <link rel="stylesheet" href="assets/temper-results.css">
 <link rel="stylesheet" href="assets/brief-ai.css">
 <link rel="stylesheet" href="assets/temper-phone.css">
+<link rel="stylesheet" href="assets/case-study.css">
+<script defer src="assets/case-study.js"></script>
 </head><body>
 <main>
 <div class="wrap">
 <nav class="topbar" aria-label="Page"><a href="#">Hashith Alakunta</a><a href="bellows.html">Next project: Bellows</a></nav>
-<header class="hook">
+<header class="hook standalone-intro">
 <h1>Temper</h1>
 <p class="what">Can a coding model learn from its failed answers?</p>
-<p class="problem">I trained a coding model two ways on a 6 GB laptop GPU. One learned only from code that worked. The other, using reinforcement learning, compared its successes with its failures. The second one came out ahead.</p>
+<p class="problem">I trained a coding model two ways on a 6 GB laptop GPU. One learned only from code that worked. The other, using reinforcement learning, compared its successes with its failures. Reinforcement learning improved estimated single-attempt accuracy by 1.69 percentage points.</p>
 </header>
-<section class="results" aria-label="Results">
-<div class="claim">
-<p class="gain">+1.69<span>points</span></p>
-<p class="reading"><strong>Reinforcement learning (GRPO) got 34.54% of first attempts right, against 32.85% for training on correct answers only (rejection SFT).</strong> It led in all three training runs, and the 95% interval, +0.77 to +2.67, stays above zero. The frozen base model, before any training of mine, scored 32.25%. This is one small model, so the gain is modest and specific to it.</p>
 </div>
-<div class="field" id="problems" tabindex="-1">
+<div class="wrap">
+<section class="results" aria-label="Interactive comparison"><div class="field" id="problems" tabindex="-1">
 <p class="source">Recorded measurement</p>
 <div class="field-head"><h2>200 problems, one by one</h2>
 <div class="seg" id="pair" role="group" aria-label="Models to compare"><button data-pair="grpo-sft" aria-pressed="true">GRPO and SFT</button><button data-pair="grpo-base" aria-pressed="false">GRPO and base model</button><button data-pair="sft-base" aria-pressed="false">SFT and base model</button></div></div>
 <p class="field-note" id="tie-note"></p>
 <div class="dots" id="dots" tabindex="0" role="group"></div>
 <div class="readout" id="readout" aria-live="polite"></div>
+</div></section>
 </div>
-</section></div>
+<section class="section wrap" aria-labelledby="key-results">
+<div class="section-head"><h2 id="key-results">Key results</h2></div>
+<div class="numbers">
+<div class="number"><div class="figure">34.54<small>%</small></div><p><strong>GRPO pass@1.</strong> The model learned from both passing and failing programs. Each score estimates single-attempt accuracy from eight samples per problem.</p></div>
+<div class="number"><div class="figure">32.85<small>%</small></div><p><strong>Rejection SFT pass@1.</strong> Training used only passing programs. The frozen model scored 32.25%.</p></div>
+<div class="number"><div class="figure">3<small> of 3</small></div><p><strong>Seeds favored GRPO.</strong> The paired 95% interval was +0.77 to +2.67 percentage points for these fixed seeds.</p></div>
+</div>
+</section>
 <section class="section wrap" aria-labelledby="built"><div class="section-head"><h2 id="built">What I built</h2></div>
 <dl class="built">
 <div><dt>A training loop that fits in 6 GB</dt><dd>GRPO written directly in PyTorch and checked against Hugging Face TRL. It trains small LoRA adapters on Qwen2.5-Coder and can resume after a crash.</dd></div>
-<div><dt>A safe place to run model-written code</dt><dd>Every program the model writes is executed and tested inside a sandbox before it earns a reward.</dd></div>
+<div><dt>A sandbox for generated code</dt><dd>Every program the model writes is executed and tested inside a sandbox before it earns a reward.</dd></div>
 <div><dt>A fair test</dt><dd>Both methods got the same budget of 245,760 generated tokens per run. I then graded 14,400 programs on 200 problems kept out of training.</dd></div>
 </dl>
-<p class="tools">Python, PyTorch, Qwen2.5-Coder, GRPO, LoRA, CUDA, WebAssembly sandbox</p></section>
+</section>
+<section class="section wrap toolkit" aria-labelledby="tools">
+<h2 id="tools">Tech stack</h2>
+<ul><li>Python</li><li>PyTorch</li><li>Qwen2.5-Coder</li><li>GRPO</li><li>LoRA</li><li>CUDA</li><li>WebAssembly sandbox</li></ul>
+</section>
 <section class="section wrap" aria-labelledby="flow"><div class="section-head"><h2 id="flow">How it works</h2></div>
 <ol class="flow"><li><b>Write</b>The model writes four programs for one problem.</li><li><b>Test</b>Each program runs in the sandbox and passes or fails.</li><li><b>Learn</b>GRPO makes the better answers more likely and the worse ones less likely.</li><li><b>Compare</b>Both trained models face the same 200 new problems.</li></ol></section>
 <section class="section more" aria-label="Technical details">
-<details id="more-run"><summary><h3>Replay a real training run</h3><span class="plus">+</span></summary><section class="section" id="lab" aria-labelledby="arch-title">
+<details id="more-run" class="engineering">
+<summary><h3>Engineering decisions &amp; limitations</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div data-note="Design choices">
+<section class="section wrap"><div class="section-head"><h2>Choices that made it fair</h2></div>
+<div class="decisions">
+<article class="decision">
+<h3>Match the budget by generated tokens</h3>
+<div class="body"><div><h5>Problem</h5><p>The two methods skip different groups. Equal update counts would give one of them more samples.</p></div><div><h5>Choice</h5><p>Every run stops at exactly 245,760 generated tokens. In profiling, generation took about 83% of a training step, so it is the cost that matters.</p></div><div><h5>What it leaves open</h5><p>The methods still optimize different numbers of tokens, so total compute still differs.</p></div></div>
+</article>
+<article class="decision">
+<h3>Run untrusted code in a sandbox</h3>
+<div class="body"><div><h5>Problem</h5><p>The reward comes from executing whatever Python the model writes.</p></div><div><h5>Choice</h5><p>Training answers run in CPython compiled to WebAssembly. Held-out answers run in Linux workers with resource limits and seccomp.</p></div><div><h5>What it leaves open</h5><p>A program can pass every available test and still be wrong on an input nobody wrote a test for.</p></div></div>
+</article>
+<article class="decision">
+<h3>Compare problem by problem</h3>
+<div class="body"><div><h5>Problem</h5><p>14,400 attempts sound like a lot, but they cover 200 separate problems, and some are far harder than others.</p></div><div><h5>Choice</h5><p>Average the seeds within each problem, subtract one method from the other, then resample problems.</p></div><div><h5>Check</h5><p>Resampling the training seeds as well gives a wider interval, +0.50 to +2.98. It still excludes zero.</p></div></div>
+</article>
+</div></section>
+</div>
+<div data-note="Limits">
+<section class="section wrap"><div class="section-head"><h2>Limits</h2></div><div class="limits">
+<div class="limit"><h3>200 problems, three fixed seeds</h3><div><p>The interval says how much the gain could move with a different draw of similar problems. It cannot say what happens on other kinds of code. The three seeds were chosen before training and never changed, so they show that the lead repeats, not how it varies over many runs.</p></div></div>
+<div class="limit"><h3>One small model</h3><div><p>This is one 0.5B model, one family of Python problems and three training seeds. The gain is real here and modest. Whether it grows or disappears in larger models is untested.</p></div></div>
+<div class="limit"><h3>Two differences, one result</h3><div><p>GRPO learns from failed answers, and it also samples from its own updated model. Rejection SFT samples from the original model throughout. The result compares the two methods as a whole and does not separate those causes.</p></div></div>
+<div class="limit"><h3>Rejection SFT barely moved</h3><div><p>It gained 0.60 points on the frozen base model, with an interval of −0.38 to +1.58. GRPO gained 2.29, with an interval of +1.38 to +3.23.</p></div></div>
+<div class="limit"><h3>One change to the plan</h3><div><p>The locked plan had 16 attempts per problem. It was cut to 8 after training finished and before any held-out answer was generated. The change is dated in the repository.</p></div></div>
+<div class="limit"><h3>The first study found nothing</h3><div><p>With a tenth of the training budget and 24 problems, the difference was −0.87 points, from −2.08 to +0.26. That result led to this larger study. The two use different problems, so their scores cannot be compared.</p></div></div>
+</div></section>
+</div>
+<div data-note="Training replay">
+<section class="section" id="lab" aria-labelledby="arch-title">
 <div class="wrap"><div class="section-head"><h2 id="arch-title">Inside a training run</h2>
 <p>Replay the recorded training runs behind these results. Each method writes its own answers to the same problem. Choose Next difference to find a group where only one method updates. In Sandbox, you set the rewards for both methods.</p></div></div>
 <div class="explorer"><div class="stage-col">
@@ -106,8 +147,10 @@
 <div id="final" aria-live="polite"></div>
 </div>
 </div><aside class="inspector" id="inspector" aria-live="polite"></aside></div>
-</section></details>
-<details id="more-stats"><summary><h3>Check the statistics</h3><span class="plus">+</span></summary><div class="wrap"><div class="boot">
+</section>
+</div>
+<div data-note="Statistics">
+<div class="wrap"><div class="boot">
 <div><h2>Would it hold on similar problems?</h2>
 <p>Draw 200 problems at random from these 200, with repeats, and measure the gain again. Do that 10,000 times and the spread shows how much the result depends on which problems were picked.</p>
 <button class="btn primary" id="resample">Resample 10,000 times</button>
@@ -124,25 +167,17 @@
 <tr><th scope="row"><span class="key" style="background:#a696ff"></span>GRPO</th><td>34.54%</td><td>53.91%</td><td>60.17%</td></tr>
 </tbody>
 <tfoot><tr><th scope="row">GRPO minus SFT, 95% interval</th><td>+0.77 to +2.67</td><td>−0.07 to +2.67</td><td>−1.33 to +3.00</td></tr></tfoot>
-</table></div></details>
-<details id="more-code"><summary><h3>Read the training objective</h3><span class="plus">+</span></summary><section class="section wrap loss" aria-labelledby="loss-heading"><div class="section-head"><h2 id="loss-heading">The objective in ten lines</h2><p>The GRPO loss is written directly in PyTorch. On fixed inputs, its loss and gradients match Hugging Face TRL 0.24.0. Select a line to see what it does.</p></div>
-<div class="code"><div class="lines" id="loss-lines" role="group" aria-label="GRPO loss code"><button aria-pressed="false" data-title="One group, four answers" data-text="The reward is 1 if a program passes its tests and 0 if it fails. A group is four answers to the same problem.">def advantages(rewards):</button><button aria-pressed="false" data-title="Judge each answer against its group" data-text="A pass in a group of failures earns a large positive score. If all four pass or all four fail, every score is zero and the group teaches nothing.">    return (rewards - rewards.mean(dim=-1, keepdim=True)) / (</button><button aria-pressed="false" data-title="Keep the scale steady" data-text="Dividing by the sample deviation puts easy and hard problems on one scale. The small constant prevents division by zero.">        rewards.std(dim=-1, keepdim=True) + 1e-4)</button><br><button aria-pressed="false" data-title="The whole objective" data-text="Log probabilities come in for the current policy, the policy that sampled the answers, and the frozen model. Temper trains with beta = 0.04.">def grpo_loss(current, old, adv, mask, eps=0.2, ref=None, beta=0.0):</button><button aria-pressed="false" data-title="How far the policy has moved" data-text="The ratio starts at exactly 1, because each batch is used for one step. Its gradient is still nonzero, and that is what trains the model.">    ratio = (current - old).exp()</button><button aria-pressed="false" data-title="Reward the better answers" data-text="Tokens from above-average answers become more likely. Tokens from failed answers in a mixed group become less likely, which rejection SFT never does.">    gains = torch.minimum(ratio * adv[:, None],</button><button aria-pressed="false" data-title="Limit the step" data-text="Clipping matters when a batch is reused. Temper uses each batch once, so the ratio stays at 1 and the clip never triggers. It is here to match the standard objective.">        ratio.clamp(1 - eps, 1 + eps) * adv[:, None])</button><button aria-pressed="false" data-title="Compare with the frozen model" data-text="The same weights with the adapter switched off act as the reference, so no second model has to fit in 6 GB.">    diff = ref - current</button><button aria-pressed="false" data-title="Stay close to the original" data-text="This KL estimate is never negative. It charges the policy for drifting away from what the base model knew.">    gains = gains - beta * (diff.exp() - diff - 1)</button><button aria-pressed="false" data-title="Average over real tokens" data-text="The mask drops padding, and each answer counts equally whatever its length.">    return -((gains * mask).sum(1) / mask.sum(1).clamp_min(1)).mean()</button></div><div class="explain" aria-live="polite"><h3 id="loss-title"></h3><p id="loss-text"></p></div></div></section></details>
-<details id="more-limits"><summary><h3>Design choices and limits</h3><span class="plus">+</span></summary><section class="section wrap"><div class="section-head"><h2>Choices that made it fair</h2></div>
-<div class="decisions">
-<details class="decision" open><summary><h3>Match generated tokens, not steps</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>The two methods skip different groups. Equal update counts would give one of them more samples.</p></div><div><h5>Choice</h5><p>Every run stops at exactly 245,760 generated tokens. In profiling, generation took about 83% of a training step, so it is the cost that matters.</p></div><div><h5>What it leaves open</h5><p>The methods still optimize different numbers of tokens, so total compute still differs.</p></div></div></details>
-<details class="decision"><summary><h3>Run untrusted code in a sandbox</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>The reward comes from executing whatever Python the model writes.</p></div><div><h5>Choice</h5><p>Training answers run in CPython compiled to WebAssembly. Held-out answers run in Linux workers with resource limits and seccomp.</p></div><div><h5>What it leaves open</h5><p>A program can pass every available test and still be wrong on an input nobody wrote a test for.</p></div></div></details>
-<details class="decision"><summary><h3>Compare problem by problem</h3><span class="plus">+</span></summary><div class="body"><div><h5>Problem</h5><p>14,400 attempts sound like a lot, but they cover 200 separate problems, and some are far harder than others.</p></div><div><h5>Choice</h5><p>Average the seeds within each problem, subtract one method from the other, then resample problems.</p></div><div><h5>Check</h5><p>Resampling the training seeds as well gives a wider interval, +0.50 to +2.98. It still excludes zero.</p></div></div></details>
-</div></section><section class="section wrap"><div class="section-head"><h2>Limits</h2></div><div class="limits">
-<div class="limit"><h3>200 problems, three fixed seeds</h3><div><p>The interval says how much the gain could move with a different draw of similar problems. It cannot say what happens on other kinds of code. The three seeds were chosen before training and never changed, so they show that the lead repeats, not how it varies over many runs.</p></div></div>
-<div class="limit"><h3>One small model</h3><div><p>This is one 0.5B model, one family of Python problems and three training seeds. The gain is real here and modest. Whether it grows or disappears in larger models is untested.</p></div></div>
-<div class="limit"><h3>Two differences, one result</h3><div><p>GRPO learns from failed answers, and it also samples from its own updated model. Rejection SFT samples from the original model throughout. The result compares the two methods as a whole and does not separate those causes.</p></div></div>
-<div class="limit"><h3>Rejection SFT barely moved</h3><div><p>It gained 0.60 points on the frozen base model, with an interval of −0.38 to +1.58. GRPO gained 2.29, with an interval of +1.38 to +3.23.</p></div></div>
-<div class="limit"><h3>One change to the plan</h3><div><p>The locked plan had 16 attempts per problem. It was cut to 8 after training finished and before any held-out answer was generated. The change is dated in the repository.</p></div></div>
-<div class="limit"><h3>The first study found nothing</h3><div><p>With a tenth of the training budget and 24 problems, the difference was −0.87 points, from −2.08 to +0.26. That result led to this larger study. The two use different problems, so their scores cannot be compared.</p></div></div>
-</div></section></details>
+</table></div>
+</div>
+<div data-note="Training objective">
+<section class="section wrap loss" aria-labelledby="loss-heading"><div class="section-head"><h2 id="loss-heading">The objective in ten lines</h2><p>The GRPO loss is written directly in PyTorch. On fixed inputs, its loss and gradients match Hugging Face TRL 0.24.0. Select a line to see what it does.</p></div>
+<div class="code"><div class="lines" id="loss-lines" role="group" aria-label="GRPO loss code"><button aria-pressed="false" data-title="One group, four answers" data-text="The reward is 1 if a program passes its tests and 0 if it fails. A group is four answers to the same problem.">def advantages(rewards):</button><button aria-pressed="false" data-title="Judge each answer against its group" data-text="A pass in a group of failures earns a large positive score. If all four pass or all four fail, every score is zero and the group teaches nothing.">    return (rewards - rewards.mean(dim=-1, keepdim=True)) / (</button><button aria-pressed="false" data-title="Keep the scale steady" data-text="Dividing by the sample deviation puts easy and hard problems on one scale. The small constant prevents division by zero.">        rewards.std(dim=-1, keepdim=True) + 1e-4)</button><br><button aria-pressed="false" data-title="The whole objective" data-text="Log probabilities come in for the current policy, the policy that sampled the answers, and the frozen model. Temper trains with beta = 0.04.">def grpo_loss(current, old, adv, mask, eps=0.2, ref=None, beta=0.0):</button><button aria-pressed="false" data-title="How far the policy has moved" data-text="The ratio starts at exactly 1, because each batch is used for one step. Its gradient is still nonzero, and that is what trains the model.">    ratio = (current - old).exp()</button><button aria-pressed="false" data-title="Reward the better answers" data-text="Tokens from above-average answers become more likely. Tokens from failed answers in a mixed group become less likely, which rejection SFT never does.">    gains = torch.minimum(ratio * adv[:, None],</button><button aria-pressed="false" data-title="Limit the step" data-text="Clipping matters when a batch is reused. Temper uses each batch once, so the ratio stays at 1 and the clip never triggers. It is here to match the standard objective.">        ratio.clamp(1 - eps, 1 + eps) * adv[:, None])</button><button aria-pressed="false" data-title="Compare with the frozen model" data-text="The same weights with the adapter switched off act as the reference, so no second model has to fit in 6 GB.">    diff = ref - current</button><button aria-pressed="false" data-title="Stay close to the original" data-text="This KL estimate is never negative. It charges the policy for drifting away from what the base model knew.">    gains = gains - beta * (diff.exp() - diff - 1)</button><button aria-pressed="false" data-title="Average over real tokens" data-text="The mask drops padding, and each answer counts equally whatever its length.">    return -((gains * mask).sum(1) / mask.sum(1).clamp_min(1)).mean()</button></div><div class="explain" aria-live="polite"><h3 id="loss-title"></h3><p id="loss-text"></p></div></div></section>
+</div>
+</details>
 </section>
-<section class="section wrap" aria-label="Links"><div class="links">
-<a href="https://github.com/hashithhh/Temper">Code on GitHub</a>
+<section class="section wrap" aria-label="Links"><h2 class="resources">Resources</h2>
+<div class="links">
+<a class="standalone-code" href="https://github.com/hashithhh/Temper">Code on GitHub</a>
 <a href="https://github.com/hashithhh/Temper/blob/main/docs/v2-results.md">Full results</a>
 <a href="mailto:hashith_alakunta@srmap.edu.in?subject=Temper%20code%20walkthrough">Ask for a code walkthrough</a></div>
 <footer class="foot"><p>Qwen2.5-Coder-0.5B-Instruct, RTX 4050 Laptop GPU with 6 GB. Training and evaluation took about 6 GPU-hours.</p><p>Results and replay use recorded runs. Sandbox outcomes are illustrative. Nothing on this page runs the model.</p></footer></section>
