@@ -1,7 +1,7 @@
-:HL["/_next/static/chunks/3v6ioyqcbu_k5.css","style"]
+:HL["/_next/static/chunks/04hvqo1ffnh9n.css","style"]
 :HL["/fonts/inter-tight.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/fonts/instrument-serif.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/fonts/instrument-serif-italic.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"projects","h":96,"c":"$Q2"}]]
-0:{"b":"BhP9t4TBrcs5NXm3vwFrU","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jmGepHNJBA4SBfAGG072q","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

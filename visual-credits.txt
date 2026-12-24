@@ -1,5 +1,10 @@
 Hashith Alakunta’s portfolio · Credits
 
+Copyright
+© 2026 Hashith Alakunta. My own code, writing, photos and project work: all
+rights reserved. Please ask before reusing them. Everything credited below
+belongs to its makers and keeps its own licence.
+
 Design
 The press interaction, project gallery and switch between two sites began
 from Alexis Séjourné’s portfolio.

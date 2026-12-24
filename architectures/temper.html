@@ -37,12 +37,7 @@
 <div class="dots" id="dots" tabindex="0" role="group"></div>
 <div class="readout" id="readout" aria-live="polite"></div>
 </div>
-
 </section></div>
-
-
-
-
 <section class="section wrap" aria-labelledby="built"><div class="section-head"><h2 id="built">What I built</h2></div>
 <dl class="built">
 <div><dt>A training loop that fits in 6 GB</dt><dd>GRPO written directly in PyTorch and checked against Hugging Face TRL. It trains small LoRA adapters on Qwen2.5-Coder and can resume after a crash.</dd></div>
@@ -58,42 +53,42 @@
 <p>Replay the recorded training runs behind these results. Each method writes its own answers to the same problem. Choose Next difference to find a group where only one method updates. In Sandbox, you set the rewards for both methods.</p></div></div>
 <div class="explorer"><div class="stage-col">
 <div class="controls" role="group" aria-label="Training controls">
-  <div class="seg" id="mode" role="group" aria-label="Source"><button aria-pressed="true">Replay</button><button aria-pressed="false">Sandbox</button></div>
-  <div class="control-group" id="record"><span>Seed</span><div class="seg" id="seed" role="group" aria-label="Seed"><button aria-pressed="true">17</button><button aria-pressed="false">42</button><button aria-pressed="false">91</button></div></div>
-  <div class="control-group" id="playback">
-    <button class="btn primary" id="play">Play</button><button class="btn" id="next">Step</button>
-    <button class="btn" id="restart">Restart</button><button class="btn" id="difference">Next difference</button>
-    <div class="seg" id="speed" role="group" aria-label="Playback speed"><button aria-pressed="true">1×</button><button aria-pressed="false">5×</button></div>
-  </div>
-  <div class="control-group" id="custom" hidden><span>Rewards</span><div class="seg" id="answers" role="group" aria-label="Answer rewards"></div><button class="btn" id="reset">Reset</button></div>
+<div class="seg" id="mode" role="group" aria-label="Source"><button aria-pressed="true">Replay</button><button aria-pressed="false">Sandbox</button></div>
+<div class="control-group" id="record"><span>Seed</span><div class="seg" id="seed" role="group" aria-label="Seed"><button aria-pressed="true">17</button><button aria-pressed="false">42</button><button aria-pressed="false">91</button></div></div>
+<div class="control-group" id="playback">
+<button class="btn primary" id="play">Play</button><button class="btn" id="next">Step</button>
+<button class="btn" id="restart">Restart</button><button class="btn" id="difference">Next difference</button>
+<div class="seg" id="speed" role="group" aria-label="Playback speed"><button aria-pressed="true">1×</button><button aria-pressed="false">5×</button></div>
+</div>
+<div class="control-group" id="custom" hidden><span>Rewards</span><div class="seg" id="answers" role="group" aria-label="Answer rewards"></div><button class="btn" id="reset">Reset</button></div>
 </div>
 <div id="recorded">
-  <div id="scrub">
-    <div class="run-label"><label for="step" id="position">Training group</label><span id="task"></span></div>
-    <p class="diagram-kind sr-only">Recorded measurement</p>
-    <div class="tracks">
-      <span>SFT</span><span>GRPO</span>
-      <div class="timeline">
-        <svg id="strip" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <input id="step" type="range" min="1" value="1" aria-describedby="strip-key">
-      </div>
-    </div>
-    <p id="strip-key">Tall marks show updates. Short marks show skips.</p>
-  </div>
-  <div class="sr-only"><table><caption>Training groups for the selected seed</caption>
-    <thead><tr><th>Group</th><th>SFT</th><th>GRPO</th></tr></thead><tbody id="timeline-body"></tbody>
-  </table></div>
-  <table id="training">
-    <caption class="sr-only">Training through the selected group</caption>
-    <thead><tr><th scope="col">Training</th><th scope="col">SFT</th><th scope="col">GRPO</th></tr></thead>
-    <tbody>
-      <tr><th scope="row" id="generated-label"></th><td></td><td></td></tr>
-      <tr><th scope="row">Optimized tokens</th><td></td><td></td></tr>
-      <tr><th scope="row">Updates</th><td></td><td></td></tr>
-      <tr><th scope="row" id="rate-label"></th><td></td><td></td></tr>
-      <tr><th scope="row">KL per token vs. frozen model<br>Current group</th><td></td><td></td></tr>
-    </tbody>
-  </table>
+<div id="scrub">
+<div class="run-label"><label for="step" id="position">Training group</label><span id="task"></span></div>
+<p class="diagram-kind sr-only">Recorded measurement</p>
+<div class="tracks">
+<span>SFT</span><span>GRPO</span>
+<div class="timeline">
+<svg id="strip" preserveAspectRatio="none" aria-hidden="true"></svg>
+<input id="step" type="range" min="1" value="1" aria-describedby="strip-key">
+</div>
+</div>
+<p id="strip-key">Tall marks show updates. Short marks show skips.</p>
+</div>
+<div class="sr-only"><table><caption>Training groups for the selected seed</caption>
+<thead><tr><th>Group</th><th>SFT</th><th>GRPO</th></tr></thead><tbody id="timeline-body"></tbody>
+</table></div>
+<table id="training">
+<caption class="sr-only">Training through the selected group</caption>
+<thead><tr><th scope="col">Training</th><th scope="col">SFT</th><th scope="col">GRPO</th></tr></thead>
+<tbody>
+<tr><th scope="row" id="generated-label"></th><td></td><td></td></tr>
+<tr><th scope="row">Optimized tokens</th><td></td><td></td></tr>
+<tr><th scope="row">Updates</th><td></td><td></td></tr>
+<tr><th scope="row" id="rate-label"></th><td></td><td></td></tr>
+<tr><th scope="row">KL per token vs. frozen model<br>Current group</th><td></td><td></td></tr>
+</tbody>
+</table>
 </div>
 <div id="outcomes" aria-live="polite" aria-atomic="true"><p></p><p></p></div>
 <p class="diagram-kind sr-only" id="diagram-kind">Recorded measurement</p>
@@ -103,12 +98,12 @@
 <g id="edges"></g><g id="blocks"></g><g id="fx" pointer-events="none"></g>
 </svg>
 <div class="sr-only">
-  <table><caption>Current answers</caption><thead><tr><th>Method</th><th>Answer</th><th>Tokens</th><th>Test</th><th>Decision or advantage</th></tr></thead><tbody id="answer-body"></tbody></table>
-  <table><caption>Final scores across all seeds</caption><thead><tr><th>Model</th><th>Measure</th><th>Score</th></tr></thead><tbody id="scores-body"></tbody></table>
+<table><caption>Current answers</caption><thead><tr><th>Method</th><th>Answer</th><th>Tokens</th><th>Test</th><th>Decision or advantage</th></tr></thead><tbody id="answer-body"></tbody></table>
+<table><caption>Final scores across all seeds</caption><thead><tr><th>Model</th><th>Measure</th><th>Score</th></tr></thead><tbody id="scores-body"></tbody></table>
 </div></div>
 <div class="controls">
-  <div class="control-group"><span>Pass@k</span><div class="seg" id="k" role="group" aria-label="Pass@k"><button aria-pressed="true">1</button><button aria-pressed="false">4</button><button aria-pressed="false">8</button></div></div>
-  <div id="final" aria-live="polite"></div>
+<div class="control-group"><span>Pass@k</span><div class="seg" id="k" role="group" aria-label="Pass@k"><button aria-pressed="true">1</button><button aria-pressed="false">4</button><button aria-pressed="false">8</button></div></div>
+<div id="final" aria-live="polite"></div>
 </div>
 </div><aside class="inspector" id="inspector" aria-live="polite"></aside></div>
 </section></details>

@@ -5,17 +5,15 @@ attribute vec2 aTextureCoord;
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 varying vec2 vUv;
-
 void main() {
-  vUv = aTextureCoord;
-  gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
+vUv = aTextureCoord;
+gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
 }`,C=`
-// Byte 128 represents rest exactly. Zero intensity also covers a black clear.
 const float rest = 128.0 / 255.0;
 vec3 readFlow(sampler2D field, vec2 uv) {
-  vec3 sampleValue = texture2D(field, clamp(uv, 0.0, 1.0)).rgb;
-  if (sampleValue.b == 0.0) return vec3(0.0);
-  return vec3((sampleValue.rg - rest) * 2.0, sampleValue.b);
+vec3 sampleValue = texture2D(field, clamp(uv, 0.0, 1.0)).rgb;
+if (sampleValue.b == 0.0) return vec3(0.0);
+return vec3((sampleValue.rg - rest) * 2.0, sampleValue.b);
 }`,D=`
 ${A.M}
 uniform sampler2D uFlowTexture;
@@ -25,41 +23,33 @@ uniform float uAspect;
 uniform float uRadius;
 uniform float uDissipation;
 uniform float uActive;
-// Drawing-buffer size in px. The ping-pong targets are canvas-sized, so the
-// flow is stored and read by screen position (both planes share one element).
 uniform vec2 uCanvas;
 varying vec2 vUv;
 ${C}
-
 void main() {
-  vec2 screenUv = gl_FragCoord.xy / uCanvas;
-  vec2 drift = readFlow(uFlowTexture, screenUv).xy;
-  vec3 trail = readFlow(uFlowTexture, screenUv - 0.004 * drift);
-  float decay = clamp(uDissipation, 0.0, 1.0);
-  vec2 velocity = trail.xy * decay;
-  // Near rest, ordinary decay can round back to the same byte indefinitely.
-  float ink = trail.b * decay;
-  if (decay < 1.0) ink = max(0.0, min(ink, trail.b - 1.0 / 255.0));
-
-  vec2 metric = vec2(max(uAspect, 0.001), 1.0);
-  vec2 offset = (vUv - uPointer) * metric / max(uRadius, 0.001);
-  float brush = 1.0 - smoothstep(0.0, 1.0, length(offset));
-  vec2 drag = uPointerVelocity * metric;
-  float speed = length(drag);
-  float stamp = uActive * brush * smoothstep(0.0, 0.035, speed);
-
-  // Opposite sides of a moving stroke curl in opposite directions.
-  offset = clamp(offset, -1.0, 1.0);
-  vec2 heading = drag / max(speed, 0.0001);
-  float side = dot(offset, vec2(-heading.y, heading.x));
-  vec2 curl = vec2(-offset.y, offset.x) * side;
-  vec2 stroke = (heading + 1.6 * curl) / metric;
-  stroke *= 0.92 / max(1.0, length(stroke));
-  velocity = mix(velocity, stroke, stamp);
-  ink = mix(ink, 0.96, stamp);
-
-  if (ink < 0.5 / 255.0) velocity = vec2(0.0);
-  gl_FragColor = vec4(rest + 0.5 * clamp(velocity, -0.92, 0.92), ink, 1.0);
+vec2 screenUv = gl_FragCoord.xy / uCanvas;
+vec2 drift = readFlow(uFlowTexture, screenUv).xy;
+vec3 trail = readFlow(uFlowTexture, screenUv - 0.004 * drift);
+float decay = clamp(uDissipation, 0.0, 1.0);
+vec2 velocity = trail.xy * decay;
+float ink = trail.b * decay;
+if (decay < 1.0) ink = max(0.0, min(ink, trail.b - 1.0 / 255.0));
+vec2 metric = vec2(max(uAspect, 0.001), 1.0);
+vec2 offset = (vUv - uPointer) * metric / max(uRadius, 0.001);
+float brush = 1.0 - smoothstep(0.0, 1.0, length(offset));
+vec2 drag = uPointerVelocity * metric;
+float speed = length(drag);
+float stamp = uActive * brush * smoothstep(0.0, 0.035, speed);
+offset = clamp(offset, -1.0, 1.0);
+vec2 heading = drag / max(speed, 0.0001);
+float side = dot(offset, vec2(-heading.y, heading.x));
+vec2 curl = vec2(-offset.y, offset.x) * side;
+vec2 stroke = (heading + 1.6 * curl) / metric;
+stroke *= 0.92 / max(1.0, length(stroke));
+velocity = mix(velocity, stroke, stamp);
+ink = mix(ink, 0.96, stamp);
+if (ink < 0.5 / 255.0) velocity = vec2(0.0);
+gl_FragColor = vec4(rest + 0.5 * clamp(velocity, -0.92, 0.92), ink, 1.0);
 }`,E=`
 ${A.M}
 attribute vec3 aVertexPosition;
@@ -70,14 +60,13 @@ uniform mat4 planeTextureMatrix;
 uniform float uTime;
 varying vec2 vUv;
 varying vec2 vTextureCoord;
-
 void main() {
-  vUv = aTextureCoord;
-  vTextureCoord = (planeTextureMatrix * vec4(aTextureCoord, 0.0, 1.0)).xy;
-  vec3 pos = aVertexPosition;
-  float envelope = (1.0 - pos.x * pos.x) * (1.0 - pos.y * pos.y);
-  pos.z += 0.008 * envelope * sin(0.8 * uTime + 1.6 * pos.y);
-  gl_Position = uPMatrix * uMVMatrix * vec4(pos, 1.0);
+vUv = aTextureCoord;
+vTextureCoord = (planeTextureMatrix * vec4(aTextureCoord, 0.0, 1.0)).xy;
+vec3 pos = aVertexPosition;
+float envelope = (1.0 - pos.x * pos.x) * (1.0 - pos.y * pos.y);
+pos.z += 0.008 * envelope * sin(0.8 * uTime + 1.6 * pos.y);
+gl_Position = uPMatrix * uMVMatrix * vec4(pos, 1.0);
 }`,F=`
 ${z.f}
 uniform sampler2D planeTexture;
@@ -87,8 +76,6 @@ uniform float uBottom;
 uniform float uTime;
 uniform float uStrength;
 uniform vec2 uCanvas;
-// Pointer in plane UV (y up), how present its light is (0..1), the bottom
-// fade height in UV, one rim step in texture UV, and the rim colour.
 uniform vec2 uPointer;
 uniform float uLight;
 uniform float uFade;
@@ -97,40 +84,29 @@ uniform vec3 uRimColor;
 varying vec2 vUv;
 varying vec2 vTextureCoord;
 ${C}
-
 void main() {
-  // The fixed canvas sits above Experience. Clip to the same edge as the DOM.
-  if (gl_FragCoord.y < uBottom) discard;
-  vec3 flow = readFlow(uFlowTexture, gl_FragCoord.xy / uCanvas);
-  vec2 displacement = flow.xy * flow.z * uStrength;
-  vec2 uv = vTextureCoord - displacement;
-  vec2 split = displacement * 0.055;
-  // The texture is a cut-out with straight (not premultiplied) alpha.
-  vec4 col = texture2D(planeTexture, clamp(uv, 0.0, 1.0));
-  col.r = texture2D(planeTexture, clamp(uv - split, 0.0, 1.0)).r;
-  col.b = texture2D(planeTexture, clamp(uv + split, 0.0, 1.0)).b;
-  float a = col.a;
-
-  // Studio light on black: the lower body sinks into the dark, and the
-  // pointer, when near, lifts that shadow around itself.
-  vec2 toPointer = (uPointer - vUv) * vec2(0.83, 1.0);
-  float pool = uLight * (1.0 - smoothstep(0.0, 0.42, length(toPointer)));
-  float shade = mix(0.34, 1.0, smoothstep(0.0, 0.62, vUv.y));
-  shade = mix(shade, 1.0, 0.75 * pool);
-  vec3 rgb = col.rgb * shade;
-
-  // Rim light: silhouette edges that face the light catch the accent. The
-  // light sits up and to the left until the pointer takes over.
-  vec2 dir = mix(vec2(-0.55, 0.84), normalize(toPointer + vec2(0.0001)), uLight);
-  float behind = texture2D(planeTexture, clamp(uv + normalize(dir) * uTexel, 0.0, 1.0)).a;
-  float rim = clamp(a - behind, 0.0, 1.0) * smoothstep(0.08, 0.5, vUv.y);
-  rgb += uRimColor * rim * (0.22 + 0.5 * uLight);
-
-  float sheen = 0.020 + 0.005 * sin(1.3 * uTime + 6.0 * vUv.y);
-  rgb += (1.0 - rgb) * sheen * flow.z * length(flow.xy);
-
-  a *= smoothstep(0.0, max(uFade, 0.0001), vUv.y) * uAlpha;
-  gl_FragColor = vec4(rgb * a, a) * revealMask();
+if (gl_FragCoord.y < uBottom) discard;
+vec3 flow = readFlow(uFlowTexture, gl_FragCoord.xy / uCanvas);
+vec2 displacement = flow.xy * flow.z * uStrength;
+vec2 uv = vTextureCoord - displacement;
+vec2 split = displacement * 0.055;
+vec4 col = texture2D(planeTexture, clamp(uv, 0.0, 1.0));
+col.r = texture2D(planeTexture, clamp(uv - split, 0.0, 1.0)).r;
+col.b = texture2D(planeTexture, clamp(uv + split, 0.0, 1.0)).b;
+float a = col.a;
+vec2 toPointer = (uPointer - vUv) * vec2(0.83, 1.0);
+float pool = uLight * (1.0 - smoothstep(0.0, 0.42, length(toPointer)));
+float shade = mix(0.34, 1.0, smoothstep(0.0, 0.62, vUv.y));
+shade = mix(shade, 1.0, 0.75 * pool);
+vec3 rgb = col.rgb * shade;
+vec2 dir = mix(vec2(-0.55, 0.84), normalize(toPointer + vec2(0.0001)), uLight);
+float behind = texture2D(planeTexture, clamp(uv + normalize(dir) * uTexel, 0.0, 1.0)).a;
+float rim = clamp(a - behind, 0.0, 1.0) * smoothstep(0.08, 0.5, vUv.y);
+rgb += uRimColor * rim * (0.22 + 0.5 * uLight);
+float sheen = 0.020 + 0.005 * sin(1.3 * uTime + 6.0 * vUv.y);
+rgb += (1.0 - rgb) * sheen * flow.z * length(flow.xy);
+a *= smoothstep(0.0, max(uFade, 0.0001), vUv.y) * uAlpha;
+gl_FragColor = vec4(rgb * a, a) * revealMask();
 }`;function G(a){let b=window.matchMedia("(prefers-reduced-motion: reduce)");return b.addEventListener("change",a),()=>b.removeEventListener("change",a)}let H=[166/255,206/255,1];function I({src:a,srcSet:c,sizes:e,alt:g,className:h,plain:j}){let[k,l]=(0,d.useState)(!1),m=(0,d.useSyncExternalStore)(G,i.d,()=>!0),p=(0,d.useRef)(null),q=(0,d.useRef)(null),{curtains:r,lib:s,failed:t,request:u}=(0,o.X)();return(0,d.useEffect)(()=>{j||m||u()},[j,m,u]),(0,d.useEffect)(()=>{let a,b=p.current,c=q.current;if(j||m||t||!r||!s||!b||!c)return;let d=!1;return Promise.all([b.querySelector("img").decode(),(0,y.S)(r,{vertexShader:B,fragmentShader:D}),(0,y.S)(r,{vertexShader:E,fragmentShader:F})]).then(()=>{d||(a=function({PingPongPlane:a,Plane:b},c,d,e,g){let h=()=>{let a=(0,o.n)();return[window.innerWidth*a,window.innerHeight*a]},i={x:.5,y:.5,vx:0,vy:0,active:0,light:0,init:!1},j=d.closest("[data-fade]"),k=d.closest("header").parentElement,l=()=>parseFloat(getComputedStyle(d).getPropertyValue("--portrait-fade"))||0,m=new a(c,e,{sampler:"uFlowTexture",watchScroll:!1,vertexShader:B,fragmentShader:D,uniforms:{pointer:{name:"uPointer",type:"2f",value:[.5,.5]},velocity:{name:"uPointerVelocity",type:"2f",value:[0,0]},aspect:{name:"uAspect",type:"1f",value:1},radius:{name:"uRadius",type:"1f",value:.18},dissipation:{name:"uDissipation",type:"1f",value:.965},active:{name:"uActive",type:"1f",value:0},canvas:{name:"uCanvas",type:"2f",value:h()}}});(0,y.y)(c,d);let p=new b(c,d,{vertexShader:E,fragmentShader:F,widthSegments:16,heightSegments:16,transparent:!0,watchScroll:!1,uniforms:{...(0,v.Q)(1),bottom:{name:"uBottom",type:"1f",value:0},alpha:{name:"uAlpha",type:"1f",value:1},time:{name:"uTime",type:"1f",value:0},strength:{name:"uStrength",type:"1f",value:.035},canvas:{name:"uCanvas",type:"2f",value:h()},pointer:{name:"uPointer",type:"2f",value:[.5,.5]},light:{name:"uLight",type:"1f",value:0},fade:{name:"uFade",type:"1f",value:l()},texel:{name:"uTexel",type:"2f",value:[.006,.005]},rim:{name:"uRimColor",type:"3f",value:H}}});p.onAfterResize(()=>{p.uniforms.fade.value=l()});let q=p.createTexture({sampler:"uFlowTexture",fromTexture:m.getTexture()}),r=!1,s=!1;p.onAfterRender(()=>{r||s||(s=!0,g())});let t=!0,u=(0,f.f)(()=>{let a=n.l.progress>0||"creative"===n.l.front&&k.getBoundingClientRect().bottom>0;a!==t&&((t=a)?c.enableDrawing():(c.disableDrawing(),c.needRender()))},90),z=0,A=0;return m.onRender(()=>{if(r||(z=k.getBoundingClientRect().bottom,m.visible=t&&z>0,!m.visible))return;let a=d.getBoundingClientRect(),b=(w.h.rawX-a.left)/a.width,c=1-(w.h.rawY-a.top)/a.height;i.init||(i.x=b,i.y=c,i.init=!0),i.vx=(0,x.h)(i.vx,b-i.x,.5),i.vy=(0,x.h)(i.vy,c-i.y,.5),i.x=b,i.y=c;let e=b>-.1&&b<1.1&&c>-.1&&c<1.1;i.active=(0,x.h)(i.active,+!!e,.2);let f=b>-.35&&b<1.35&&c>-.25&&c<1.25;if(i.light=(0,x.h)(i.light,f&&w.h.rawX+w.h.rawY>0?1:0,.06),e&&Math.hypot(i.vx,i.vy)>1e-4&&(A=120),0===A){m.visible=!1;return}A--,m.updatePosition();let g=m.uniforms;g.pointer.value=[b,c],g.velocity.value=[i.vx,i.vy],g.aspect.value=a.width/Math.max(1,a.height),g.active.value=i.active;let h=m.getTexture()._size;g.canvas.value=[h.width,h.height]}),p.onRender(()=>{if(p.visible=!r&&z>0&&q._uploaded&&p.textures[0]._uploaded&&(0,v.y)(p,(0,v.W)()),!p.visible)return;p.updatePosition();let a=p.uniforms;a.bottom.value=(window.innerHeight-z)*(0,o.n)(),a.alpha.value=Number(j?.style.opacity||1),a.time.value=performance.now()/1e3,a.canvas.value=h(),a.pointer.value=[i.x,i.y],a.light.value=i.light;let b=d.getBoundingClientRect();a.texel.value=[5/Math.max(1,b.width),5/Math.max(1,b.height)]}),()=>{r=!0,u(),c.enableDrawing();let a=()=>{p.remove(),m.remove(),c.planes.includes(m)&&c.renderer.removePlane(m)};q._uploaded?a():q.onSourceUploaded(()=>queueMicrotask(a))}}(s,r,b,c,()=>l(!0)))},()=>{}),()=>{d=!0,a?.(),l(!1)}},[r,s,t,j,m]),(0,b.jsxs)("div",{className:`relative ${h??""}`,children:[(0,b.jsx)("div",{ref:q,className:"absolute inset-0","aria-hidden":"true"}),(0,b.jsx)("div",{ref:p,className:"absolute inset-0",children:(0,b.jsx)("img",{src:a,srcSet:c,sizes:e,alt:g,"data-sampler":"planeTexture",crossOrigin:"anonymous",decoding:"async",fetchPriority:"high",className:`h-full w-full object-cover ${k?"opacity-0":""}`})})]})}var J=a.i(44465),K=a.i(94442),L=a.i(38260);let M=`
 precision highp float;
 attribute vec3 aVertexPosition;
@@ -142,52 +118,45 @@ varying vec3 vNormal;
 varying vec3 vPoint;
 varying vec2 vAngles;
 varying vec2 vFootprint;
-
 mat2 turn(float a) {
-  return mat2(cos(a),sin(a),-sin(a),cos(a));
+return mat2(cos(a),sin(a),-sin(a),cos(a));
 }
-
 vec3 surface(vec2 uv, float t) {
-  float a = uv.x, b = uv.y;
-  float ripple = sin(3.0*a+t);
-  float axis = 1.5*a + 0.58*sin(2.0*a-t) + t*0.47;
-  vec2 section = turn(axis) * (vec2(cos(b),sin(b))*vec2(0.336,0.173));
-  float radius = 0.56 + 0.097*ripple + section.x;
-  return vec3(radius*vec2(cos(a),sin(a)),section.y + 0.23*cos(3.0*a+t));
+float a = uv.x, b = uv.y;
+float ripple = sin(3.0*a+t);
+float axis = 1.5*a + 0.58*sin(2.0*a-t) + t*0.47;
+vec2 section = turn(axis) * (vec2(cos(b),sin(b))*vec2(0.336,0.173));
+float radius = 0.56 + 0.097*ripple + section.x;
+return vec3(radius*vec2(cos(a),sin(a)),section.y + 0.23*cos(3.0*a+t));
 }
-
 void main() {
-  float t = uMotion.x*0.32;
-  vec2 uv = (aVertexPosition.xy+1.0)*3.14159265;
-  // Half a turn seals the three half twists at the seam.
-  uv.y += 0.5*uv.x;
-  vec3 p = surface(uv,t);
-  vec3 du = surface(uv+vec2(0.004,0.0),t)-surface(uv-vec2(0.004,0.0),t);
-  vec3 dv = surface(uv+vec2(0.0,0.004),t)-surface(uv-vec2(0.0,0.004),t);
-  vec3 n = normalize(cross(du,dv));
-  mat2 pitch = turn(0.42+0.28*sin(t*0.84)+uMotion.z*0.92);
-  mat2 yaw = turn(-0.23+0.3*cos(t)+uMotion.y*0.94);
-  mat2 roll = turn(0.42+t*0.29+uMotion.w);
-  p.yz = pitch*p.yz;
-  n.yz = pitch*n.yz;
-  du.yz = pitch*du.yz;
-  dv.yz = pitch*dv.yz;
-  p.xz = yaw*p.xz;
-  n.xz = yaw*n.xz;
-  du.xz = yaw*du.xz;
-  dv.xz = yaw*dv.xz;
-  // Invert the projected tangents to estimate the angle spanned by one
-  // screen pixel. This works with GLSL ES 1.00 even without derivatives.
-  float area = max(0.0000005,abs(du.x*dv.y-du.y*dv.x));
-  vFootprint = 0.008*uPixel*vec2(length(dv.xy),length(du.xy))/area;
-  p.xy = roll*p.xy;
-  n.xy = roll*n.xy;
-  vPoint = p;
-  vNormal = n;
-  vAngles = uv;
-  // Use the host's screen-space projection with a local depth range.
-  gl_Position = uPMatrix*uMVMatrix*vec4(p.xy,0.0,1.0);
-  gl_Position.z = -0.8*p.z*gl_Position.w;
+float t = uMotion.x*0.32;
+vec2 uv = (aVertexPosition.xy+1.0)*3.14159265;
+uv.y += 0.5*uv.x;
+vec3 p = surface(uv,t);
+vec3 du = surface(uv+vec2(0.004,0.0),t)-surface(uv-vec2(0.004,0.0),t);
+vec3 dv = surface(uv+vec2(0.0,0.004),t)-surface(uv-vec2(0.0,0.004),t);
+vec3 n = normalize(cross(du,dv));
+mat2 pitch = turn(0.42+0.28*sin(t*0.84)+uMotion.z*0.92);
+mat2 yaw = turn(-0.23+0.3*cos(t)+uMotion.y*0.94);
+mat2 roll = turn(0.42+t*0.29+uMotion.w);
+p.yz = pitch*p.yz;
+n.yz = pitch*n.yz;
+du.yz = pitch*du.yz;
+dv.yz = pitch*dv.yz;
+p.xz = yaw*p.xz;
+n.xz = yaw*n.xz;
+du.xz = yaw*du.xz;
+dv.xz = yaw*dv.xz;
+float area = max(0.0000005,abs(du.x*dv.y-du.y*dv.x));
+vFootprint = 0.008*uPixel*vec2(length(dv.xy),length(du.xy))/area;
+p.xy = roll*p.xy;
+n.xy = roll*n.xy;
+vPoint = p;
+vNormal = n;
+vAngles = uv;
+gl_Position = uPMatrix*uMVMatrix*vec4(p.xy,0.0,1.0);
+gl_Position.z = -0.8*p.z*gl_Position.w;
 }`,N=`
 ${z.f}
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -199,40 +168,39 @@ varying vec2 vAngles;
 varying vec2 vFootprint;
 uniform float uLight;
 float band(float d, float width) {
-  float x = d/width;
-  return 1.0/(1.0+x*x);
+float x = d/width;
+return 1.0/(1.0+x*x);
 }
 void main() {
-  float m = revealMask();
-  if (m <= 0.0) discard;
-  vec3 n = normalize(vNormal);
-  vec3 r = reflect(normalize(vec3(vPoint.xy*0.18,-1.0)),n);
-  float facing = abs(n.z);
-  float edge = pow(1.0-facing,3.0);
-  float key = dot(r,vec3(0.32,0.87,0.37)) + 0.16*sin(r.x*4.0);
-  float bounce = dot(r,vec3(-0.83,0.43,-0.36));
-  vec3 col;
-  if (uLight < 0.5) {
-    vec3 ink = vec3(0.012,0.017,0.048);
-    vec3 blue = vec3(0.025,0.24,0.98);
-    vec3 pearl = vec3(0.83,0.94,1.0);
-    col = ink + blue*(0.17+0.78*band(key-0.37,0.22));
-    col += vec3(0.42,0.11,0.62)*band(key+0.61,0.35);
-    col += vec3(0.29,0.73,1.0)*band(key-0.21,0.105);
-    col += pearl*(band(key-0.14,0.054)+0.65*band(key-0.81,0.13));
-    col += vec3(1.0,0.62,0.76)*(0.77*band(bounce-0.74,0.105)+0.52*band(key+0.77,0.08));
-    col += pearl*0.53*edge;
-    col *= 0.68+0.36*smoothstep(-0.48,0.28,vPoint.z);
-  } else {
-    // A pen plot of the same surface on the software side.
-    vec2 frequency = vec2(66.0,16.0)/6.2831853;
-    vec2 line = abs(fract(vAngles*frequency+0.5)-0.5);
-    vec2 footprint = max(vFootprint*frequency,vec2(0.001));
-    vec2 ink = 1.0-smoothstep(vec2(0.0),1.05*footprint,line);
-    float grid = max(ink.x,ink.y);
-    float marker = smoothstep(0.42,0.48,cos(3.0*vAngles.x+vAngles.y*2.0));
-    vec3 paper = mix(vec3(0.988,0.957,0.87),vec3(0.38,0.96,0.47),marker);
-    col = mix(paper,vec3(0.03),max(grid,smoothstep(0.51,0.75,edge)));
-  }
-  gl_FragColor = vec4(clamp(col,0.0,1.0)*m,m);
+float m = revealMask();
+if (m <= 0.0) discard;
+vec3 n = normalize(vNormal);
+vec3 r = reflect(normalize(vec3(vPoint.xy*0.18,-1.0)),n);
+float facing = abs(n.z);
+float edge = pow(1.0-facing,3.0);
+float key = dot(r,vec3(0.32,0.87,0.37)) + 0.16*sin(r.x*4.0);
+float bounce = dot(r,vec3(-0.83,0.43,-0.36));
+vec3 col;
+if (uLight < 0.5) {
+vec3 ink = vec3(0.012,0.017,0.048);
+vec3 blue = vec3(0.025,0.24,0.98);
+vec3 pearl = vec3(0.83,0.94,1.0);
+col = ink + blue*(0.17+0.78*band(key-0.37,0.22));
+col += vec3(0.42,0.11,0.62)*band(key+0.61,0.35);
+col += vec3(0.29,0.73,1.0)*band(key-0.21,0.105);
+col += pearl*(band(key-0.14,0.054)+0.65*band(key-0.81,0.13));
+col += vec3(1.0,0.62,0.76)*(0.77*band(bounce-0.74,0.105)+0.52*band(key+0.77,0.08));
+col += pearl*0.53*edge;
+col *= 0.68+0.36*smoothstep(-0.48,0.28,vPoint.z);
+} else {
+vec2 frequency = vec2(66.0,16.0)/6.2831853;
+vec2 line = abs(fract(vAngles*frequency+0.5)-0.5);
+vec2 footprint = max(vFootprint*frequency,vec2(0.001));
+vec2 ink = 1.0-smoothstep(vec2(0.0),1.05*footprint,line);
+float grid = max(ink.x,ink.y);
+float marker = smoothstep(0.42,0.48,cos(3.0*vAngles.x+vAngles.y*2.0));
+vec3 paper = mix(vec3(0.988,0.957,0.87),vec3(0.38,0.96,0.47),marker);
+col = mix(paper,vec3(0.03),max(grid,smoothstep(0.51,0.75,edge)));
+}
+gl_FragColor = vec4(clamp(col,0.0,1.0)*m,m);
 }`;function O(a){a.uniforms.pixel.value=2/Math.max(1,a.htmlElement.clientWidth*(0,o.n)())}function P({light:a,motion:c}){let e=(0,d.useRef)(null),[f,g]=(0,d.useState)(!1),{failed:h}=(0,o.X)();return(0,y.s)(e,{widthSegments:168,heightSegments:64,vertexShader:M,fragmentShader:N,depthTest:!0,transparent:!0,watchScroll:!1,uniforms:{motion:{name:"uMotion",type:"4f",value:[0,0,0,0]},light:{name:"uLight",type:"1f",value:+a},pixel:{name:"uPixel",type:"1f",value:.003},...(0,v.Q)(1)},onReady:a=>{O(a),g(!0)},onAfterResize:O,onRender:b=>{let d=a===(-1===(0,v.W)());if(b.visible=(0,v.y)(b,d?1:-1),!b.visible)return;b.updatePosition();let e=c.pose.current;b.uniforms.motion.value=[e.time,e.x,e.y,e.angle],b.uniforms.light.value=+a}}),(0,b.jsx)("button",{className:l.default.sculpture,ref:e,type:"button","aria-label":"Rotate sculpture",onClick:a=>{let b=c.rotate(),d=a.currentTarget.querySelector("svg");d&&(d.style.transform=`rotate(${b}rad)`)},onPointerMove:a=>{let b=a.currentTarget.getBoundingClientRect();c.point((a.clientX-b.left)/b.width-.5,(a.clientY-b.top)/b.height-.5)},onPointerLeave:()=>c.point(0,0),children:(!f||h)&&(0,b.jsx)("svg",{viewBox:"0 0 400 400",fill:"none",stroke:"currentColor","aria-hidden":"true",children:Array.from({length:52},(a,c)=>(0,b.jsx)("ellipse",{cx:"215",cy:"199",rx:"164",ry:"77",transform:`rotate(${7*c} 200 200)`},c))})})}function Q({words:a,index:c,onChange:d}){return(0,b.jsxs)("div",{className:l.default.topics,children:[(0,b.jsxs)("div",{children:[(0,b.jsx)("p",{className:l.default.label,children:"Currently exploring"}),(0,b.jsx)("p",{className:l.default.topic,"aria-live":"polite","aria-atomic":"true",children:(0,b.jsx)("span",{children:a[c]},a[c])})]}),(0,b.jsx)("button",{type:"button","aria-label":"Show another topic",onClick:()=>{d((c+1)%a.length)},children:(0,b.jsxs)("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"1.5","aria-hidden":"true",children:[(0,b.jsx)("path",{d:"M20 12a8 8 0 1 1-2.34-5.66",strokeLinecap:"round"}),(0,b.jsx)("path",{d:"M20 4v4.5h-4.5",strokeLinecap:"round",strokeLinejoin:"round"})]},c)})]})}function R({rows:a,playing:c,onChange:d,headingId:f}){return(0,b.jsxs)(b.Fragment,{children:[(0,b.jsxs)("div",{className:l.default.skillsHeading,children:[(0,b.jsx)("h2",{id:f,children:"Skills"}),(0,b.jsxs)("button",{type:"button",className:l.default.toggle,onClick:()=>d(!c),"aria-pressed":c,"aria-label":"Animate skills",children:[c?"Pause":"Play",(0,b.jsx)("svg",{viewBox:"0 0 16 16",width:"14",height:"14",fill:"currentColor","aria-hidden":"true",children:(0,b.jsx)("path",{d:c?"M3 2h3v12H3zM10 2h3v12h-3z":"M3 1 15 8 3 15z"})})]})]}),(0,b.jsxs)("div",{className:l.default.skills,"data-playing":c,onFocus:()=>{c&&d(!1)},children:[a.map(({group:a,used:c,items:d})=>(0,b.jsxs)("div",{className:l.default.skillRow,children:[(0,b.jsx)("h3",{children:a}),(0,b.jsxs)("div",{children:[(0,b.jsx)("ul",{children:d.map(a=>(0,b.jsx)("li",{children:a},a))}),c.length>0&&(0,b.jsxs)("p",{className:l.default.used,children:["Used in ",c.map((a,d)=>(0,b.jsxs)("span",{children:[d>0&&(d===c.length-1?" and ":", "),(0,b.jsx)(h.TransitionLink,{href:`/projects/${a}`,children:(0,e.e)(a).title})]},a))]})]})]},a)),c&&(0,b.jsx)("div",{className:l.default.marquee,"aria-hidden":"true",children:a.map(({group:a,items:c})=>(0,b.jsx)("div",{style:{animationDuration:`${Math.max(32,.65*c.join(" ").length)}s`},children:[0,1].map(a=>(0,b.jsx)("div",{children:c.map(a=>(0,b.jsx)("span",{children:a},a))},a))},a))})]})]})}let S=[{label:"GitHub",href:e.D.socials.github},{label:"LinkedIn",href:e.D.socials.linkedin},{label:"LeetCode",href:e.D.socials.leetcode}];a.s(["AboutPage",0,function({hasPortrait:a}){let o,t=(0,d.useRef)(null),v=(0,k.x)(),w=(0,j.o)(a=>a.mode),{front:x,back:y,play:z,status:A,color:B}=function(a){let b=(0,k.x)(),c=(0,j.o)(a=>a.hydrated),{play:g,reset:h}=(0,q.f)({disabled:!c}),i=(0,d.useRef)(null),l=(0,d.useRef)(null),m=(0,d.useRef)(null);return(0,d.useLayoutEffect)(()=>{let c=i.current,d=l.current,f=n.l.pendingSwap;if(n.l.pendingSwap=!1,n.l.target="back",n.l.front=a,c.style.clipPath=c.style.visibility="",c.scrollTop=0,h(),r(d),(0,p.g)(a),f){let f=s(d,c);b?.resize(),b?b.scrollTo(f,{immediate:!0,force:!0}):window.scrollTo(0,f),m.current&&(m.current.textContent=e.f[a])}},[b,a,h]),(0,d.useEffect)(()=>{let a=!1,b=(0,f.f)(()=>{if(!a&&!n.l.progress)return;a=n.l.progress>0;let b=l.current,c=i.current;c&&b&&(a&&(b.scrollTop=s(c,b)),r(b))},50);return()=>{b(),h()}},[h]),{play:g,front:i,back:l,status:m,color:(0,p.l)("creative"===a?"useful":"creative")}}(w),[C,D]=(0,d.useState)(0),[E,F]=(0,d.useState)(!1),G=(o=(0,d.useRef)({x:0,y:0,tx:0,ty:0,time:0,angle:0,target:0}),(0,d.useEffect)(()=>(0,f.f)((a,b)=>{let c=o.current,d=Math.min(.05,b/1e3),e=(0,i.d)(),f=1-Math.exp(-(5*d));c.time=e?0:c.time+d,c.x=e?0:c.x+(c.tx-c.x)*f,c.y=e?0:c.y+(c.ty-c.y)*f,c.angle+=(c.target-c.angle)*(e?1:1-Math.exp(-(3.4*d)))}),[]),{pose:o,rotate:()=>(o.current.target+=.68*Math.PI,o.current.target),point(a,b){o.current.tx=a,o.current.ty=b}});return(0,d.useLayoutEffect)(()=>{v?.scrollTo(0,{immediate:!0,force:!0}),window.scrollTo(0,0),v?.start()},[v]),(0,d.useLayoutEffect)(()=>{let a=j.o.getState();a.hydrate(),a.setStarted();let b=(0,g.p)("/about");if(!t.current||(0,i.d)())return;let d=c.f.timeline({paused:!0});t.current.querySelectorAll("header").forEach(a=>{d.fromTo(a.querySelectorAll("[data-enter]"),{y:(a,b)=>32*!b.hasAttribute("data-fade"),opacity:0},{y:0,opacity:1,duration:1.1,stagger:.08,ease:"power4.out",clearProps:"opacity,transform"},0)}),d.fromTo(t.current.querySelectorAll("[data-name-enter]"),{y:32,opacity:0},{y:0,opacity:1,duration:1.1,ease:"power4.out",clearProps:"opacity,transform"},.24);let e=!0;return Promise.resolve(b).then(()=>{e&&d.play()}),()=>{e=!1,d.revert()}},[]),(0,d.useLayoutEffect)(()=>{let a=t.current,b=x.current.querySelector(`.${l.default.heroViewport}`),c=a.querySelectorAll(`.${l.default.hero}, .${l.default.nameBand}`),d=a.querySelector(`.${l.default.heroShade}`),e=matchMedia("(prefers-reduced-motion: reduce)"),g=0,h=0,i=-1;function j(){let a=e.matches?0:Math.min(g,Math.max(0,(v?.scroll??window.scrollY)-h));if(i===a)return;i=a;let b=`translate3d(0,${.65*a}px,0)`;c.forEach(c=>{c.style.transform=a?b:""}),d.style.opacity=String(.18*a/g)}function k(){h=Math.max(0,(g=Math.max(1,b.offsetHeight))-innerHeight),i=-1,j()}k();let m=new ResizeObserver(k);m.observe(b);let n=(0,f.f)(j,20);return()=>{n(),m.disconnect()}},[x,v,w]),(0,b.jsxs)("main",{ref:t,"data-mode":w,children:[["creative","useful"].map(c=>{let d=c===w,f="useful"===c,g=a=>d?a:`preview-${a}`;return(0,b.jsx)("div",{ref:d?x:y,inert:!d,"aria-hidden":!d,className:d?void 0:l.default.preview,children:(0,b.jsxs)("div",{className:l.default.page,"data-mode":c,children:[(0,b.jsx)("div",{className:l.default.heroViewport,children:(0,b.jsxs)("header",{className:l.default.hero,children:[(0,b.jsxs)("nav",{id:g("overview"),tabIndex:-1,className:l.default.nav,"aria-label":"About navigation",children:[(0,b.jsxs)(h.TransitionLink,{href:"/",className:l.default.home,children:[(0,b.jsx)("span",{"aria-hidden":"true",children:"←"})," Home"]}),(0,b.jsx)(h.TransitionLink,{href:"/resume",children:"Résumé ↗"}),(0,b.jsx)("a",{className:l.default.contactLink,href:`mailto:${e.D.email}`,children:"Email me ↗"})]}),(0,b.jsx)("h1",{className:"sr-only",children:e.D.name}),(0,b.jsx)("div",{className:l.default.location,children:(0,b.jsxs)("div",{"data-enter":!0,children:[(0,b.jsxs)("span",{children:["Based in",(0,b.jsx)("br",{}),"India"]}),(0,b.jsxs)("svg",{"aria-hidden":"true",viewBox:"0 0 32 32",fill:"none",stroke:"currentColor",strokeWidth:"1.35",children:[(0,b.jsx)("circle",{cx:"16",cy:"16",r:"13"}),(0,b.jsx)("ellipse",{cx:"16",cy:"16",rx:"6",ry:"13"}),(0,b.jsx)("path",{d:"M3 16h26M5 9q11 4 22 0M5 23q11-4 22 0"})]})]})}),(0,b.jsx)("p",{className:l.default.kicker,children:(0,b.jsxs)("span",{"data-enter":!0,children:["About ",(0,b.jsx)("span",{"aria-hidden":"true",children:"/"})," ",e.f[c]]})}),(0,b.jsx)("div",{className:l.default.subject,"data-enter":!0,"data-fade":!0,children:a?(0,b.jsx)(I,{src:e.K.photo,srcSet:e.K.photoSet,sizes:"(max-width: 760px) 100vw, 78svh",alt:`Portrait of ${e.D.name}`,className:l.default.portrait,plain:f}):(0,b.jsx)(P,{light:f,motion:G})}),(0,b.jsxs)("div",{className:l.default.intro,children:[(0,b.jsx)("p",{"data-enter":!0,children:"I train language models, build the servers that run them, and measure where both fall short. I’m a final-year computer science student at SRM University AP."}),(0,b.jsx)("div",{"data-enter":!0,children:(0,b.jsx)(Q,{words:e.K.thinkingAbout,index:C,onChange:D})})]})]})}),(0,b.jsxs)("section",{tabIndex:-1,id:g("experience"),className:l.default.section,"aria-labelledby":g("experience-heading"),children:[(0,b.jsx)("h2",{id:g("experience-heading"),children:"Experience"}),(0,b.jsxs)("p",{className:l.default.work,children:["My projects connect. I trained ",(0,b.jsx)(h.TransitionLink,{href:"/projects/crucible",children:"Crucible"}),", a language model, from scratch, and built ",(0,b.jsx)(h.TransitionLink,{href:"/projects/bellows",children:"Bellows"}),", the server that runs it."," ",(0,b.jsx)(h.TransitionLink,{href:"/projects/nexus",children:"Nexus"})," answers questions from documents and can search with ",(0,b.jsx)(h.TransitionLink,{href:"/projects/lodestone",children:"Lodestone"}),", my vector database. ",(0,b.jsx)(h.TransitionLink,{href:"/projects/ledger",children:"Ledger"})," scored real answers from Nexus. In ",(0,b.jsx)(h.TransitionLink,{href:"/projects/temper",children:"Temper"}),", I tested whether a coding model can learn from its own failures."]}),(0,b.jsx)(m,{entries:e.K.career})]}),[["research","What interests me",e.K.interests],["principles","How I work",e.K.principles]].map(([a,c,d])=>(0,b.jsxs)("section",{tabIndex:-1,id:g(a),className:l.default.section,"aria-labelledby":g(`${a}-heading`),children:[(0,b.jsx)("h2",{id:g(`${a}-heading`),children:c}),(0,b.jsx)("ul",{className:l.default.ideas,children:d.map(({title:a,text:c,from:d})=>(0,b.jsxs)("li",{children:[(0,b.jsx)("h3",{children:a}),(0,b.jsx)("p",{children:c}),(0,b.jsx)(h.TransitionLink,{href:`/projects/${d}`,children:(0,e.e)(d).title})]},a))})]},a)),(0,b.jsxs)("section",{tabIndex:-1,id:g("publications"),className:l.default.section,"aria-labelledby":g("publications-heading"),children:[(0,b.jsx)("h2",{id:g("publications-heading"),children:"Publications"}),(0,b.jsx)(m,{entries:e.K.publications})]}),(0,b.jsxs)("section",{tabIndex:-1,id:g("education"),className:l.default.section,"aria-labelledby":g("education-heading"),children:[(0,b.jsx)("h2",{id:g("education-heading"),children:"Education"}),(0,b.jsx)(m,{entries:e.K.education})]}),(0,b.jsx)("section",{tabIndex:-1,id:g("skills"),className:l.default.section,"aria-labelledby":g("skills-heading"),children:(0,b.jsx)(R,{rows:e.K.skills,playing:E,onChange:F,headingId:g("skills-heading")})}),(0,b.jsxs)("footer",{id:g("contact"),tabIndex:-1,className:l.default.footer,children:[(0,b.jsx)("p",{children:e.D.availability}),(0,b.jsxs)("a",{className:l.default.hello,href:`mailto:${e.D.email}`,children:["Say hello ",(0,b.jsx)("span",{"aria-hidden":"true",children:"↗"})]}),(0,b.jsxs)("div",{className:l.default.links,children:[(0,b.jsx)("a",{href:`mailto:${e.D.email}`,children:e.D.email}),S.map(a=>(0,b.jsxs)("a",{href:a.href,target:"_blank",rel:"noreferrer",children:[a.label," ↗"]},a.label)),(0,b.jsx)(h.TransitionLink,{href:"/",children:"Home"})]})]})]})},c)}),(0,b.jsx)(u,{front:x,mode:w,hasPortrait:a}),(0,b.jsx)(L.f,{color:B}),(0,b.jsxs)("div",{"data-dock":!0,className:l.default.dock,children:[(0,b.jsx)(K.f,{mode:w,onSwitch:z}),(0,b.jsx)(J.f,{onSection:function(a){let b=document.getElementById(a);b&&(b.focus({preventScroll:!0}),v?v.scrollTo("overview"===a?0:b,{immediate:(0,i.d)()}):"overview"===a?window.scrollTo(0,0):b.scrollIntoView())},mode:w})]}),(0,b.jsx)("p",{ref:A,className:"sr-only","aria-live":"polite"})]})}],48695)},82439,a=>{a.v({arrow:"C4XOnG_arrow",contactLink:"C4XOnG_contactLink",cutout:"C4XOnG_cutout",date:"C4XOnG_date",detail:"C4XOnG_detail",dock:"C4XOnG_dock",entry:"C4XOnG_entry",fadeIn:"C4XOnG_fadeIn",footer:"C4XOnG_footer",hello:"C4XOnG_hello",hero:"C4XOnG_hero",heroShade:"C4XOnG_heroShade",heroViewport:"C4XOnG_heroViewport",home:"C4XOnG_home",ideas:"C4XOnG_ideas",intro:"C4XOnG_intro",kicker:"C4XOnG_kicker",label:"C4XOnG_label",links:"C4XOnG_links",location:"C4XOnG_location",marquee:"C4XOnG_marquee",minor:"C4XOnG_minor",nameBand:"C4XOnG_nameBand",nameLayer:"C4XOnG_nameLayer",nameTrack:"C4XOnG_nameTrack",nav:"C4XOnG_nav",page:"C4XOnG_page",place:"C4XOnG_place",portrait:"C4XOnG_portrait",position:"C4XOnG_position",preview:"C4XOnG_preview",revealTopic:"C4XOnG_revealTopic",rotateIcon:"C4XOnG_rotateIcon",run:"C4XOnG_run",sculpture:"C4XOnG_sculpture",section:"C4XOnG_section",skillRow:"C4XOnG_skillRow",skills:"C4XOnG_skills",skillsHeading:"C4XOnG_skillsHeading",subject:"C4XOnG_subject",toggle:"C4XOnG_toggle",topic:"C4XOnG_topic",topics:"C4XOnG_topics",used:"C4XOnG_used",work:"C4XOnG_work"})}]);

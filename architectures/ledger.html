@@ -15,515 +15,486 @@
 </head>
 <body class="ledger">
 <main>
-
 <div class="wrap">
-  <nav class="topbar" aria-label="Page">
-    <a class="brand" href="/">Hashith Alakunta</a>
-    <a href="lodestone.html">Next: Lodestone</a>
-  </nav>
-
-  <header class="hook">
-    <div>
-      <h1><span class="marker"><span>Ledger</span></span></h1>
-      <p class="what">Turn AI agent failures into regression tests before they happen again.</p>
-      <p class="problem">A self-hosted AI evaluation platform that captures agent failures, enables human review and prevents recurring regressions through automated CI checks.</p>
-      <div class="cta">
-        <a class="btn solid" href="#demo" data-jump>Try Interactive Demo <span aria-hidden="true">↗</span></a>
-        <a class="btn" href="https://github.com/hashithhh/ledger">View GitHub <span aria-hidden="true">↗</span></a>
-        <a class="text" href="#architecture" data-jump>Explore Architecture <span aria-hidden="true">↓</span></a>
-      </div>
-    </div>
-    <div class="art" aria-hidden="true" style="background:#61f579">
-      <svg viewBox="0 0 400 300" fill="none" stroke="#10100e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M200 20V290 M78 80V220 M322 80V220" stroke-dasharray="4 5" stroke-width="1.4" />
-        <g transform="translate(200 194)"><g class="lift lift-down">
-          <path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#fcf4de" d="M-125 0 0-65 125 0 0 65Z" />
-          <g transform="matrix(1 .52 -1 .52 0 0)"><path d="M-44 -40h88M-44 -20h68M-44 0h88M-44 20h68M-44 40h88" stroke-width="4" /></g>
-        </g></g>
-        <g transform="translate(200 140)"><g class="lift">
-          <path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#61f579" d="M-125 0 0-65 125 0 0 65Z" />
-          <g transform="matrix(1 .52 -1 .52 0 0)"><path d="M-44 -40h88M-44 -20h68M-44 0h88M-44 20h68M-44 40h88" stroke-width="4" /></g>
-        </g></g>
-        <g transform="translate(200 86)"><g class="lift lift-up">
-          <path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#fcf4de" d="M-125 0 0-65 125 0 0 65Z" />
-          <g transform="matrix(1 .52 -1 .52 0 0)" fill="#10100e"><circle r="32" /><path transform="rotate(-45)" fill="none" stroke="#61f579" stroke-width="6" d="m-15 0 10 14 20-28" /></g>
-        </g></g>
-      </svg>
-    </div>
-  </header>
-
-  <section class="numbers" aria-labelledby="results-title">
-    <h2 id="results-title" class="sr">Key results</h2>
-    <div class="number">
-      <div class="figure">103×</div>
-      <p><strong>Throughput improvement.</strong> From 2.7 to 279 jobs a second with one million finished jobs in PostgreSQL.</p>
-      <svg id="n-h2" viewBox="0 0 280 36" aria-hidden="true"></svg>
-      <p class="fine">Against my own code before I fixed the queue. One worker on a laptop, 500 synthetic jobs, rule-based scorers, no AI judge.</p>
-    </div>
-    <div class="number">
-      <div class="figure">0<small>/ 2,000</small></div>
-      <p><strong>Turns lost or scored twice</strong> across 100 trials that killed a worker mid-run.</p>
-      <svg id="n-l7" viewBox="0 0 280 36" aria-hidden="true"></svg>
-      <p class="fine">Counts saved scores. A call to the outside judge can still repeat after a crash.</p>
-    </div>
-    <div class="number">
-      <div class="figure">5<small>/ 5</small></div>
-      <p><strong>Planted regression types detected</strong> by the CI gate.</p>
-      <ul class="modes">
-        <li><span>Content available</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
-        <li><span>Erased after scoring and review</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
-        <li><span>Metadata only (default)</span><i class="pips" data-n="1" aria-hidden="true"></i><b>1/5</b></li>
-      </ul>
-      <p class="fine">Synthetic scenarios with an agent that behaves the same each time and a simulated reviewer. A rule-based judge where content was available.</p>
-    </div>
-    <p class="also"><strong>Also run on a real app:</strong> <a href="nexus.html">Nexus</a> answered 209 different scripted questions and Ledger recorded them. The target was 200. Only the rule-based scorers ran. Not production traffic.</p>
-  </section>
+<nav class="topbar" aria-label="Page">
+<a class="brand" href="/">Hashith Alakunta</a>
+<a href="lodestone.html">Next: Lodestone</a>
+</nav>
+<header class="hook">
+<div>
+<h1><span class="marker"><span>Ledger</span></span></h1>
+<p class="what">Turn AI agent failures into regression tests before they happen again.</p>
+<p class="problem">A self-hosted AI evaluation platform that captures agent failures, enables human review and prevents recurring regressions through automated CI checks.</p>
+<div class="cta">
+<a class="btn solid" href="#demo" data-jump>Try Interactive Demo <span aria-hidden="true">↗</span></a>
+<a class="btn" href="https://github.com/hashithhh/ledger">View GitHub <span aria-hidden="true">↗</span></a>
+<a class="text" href="#architecture" data-jump>Explore Architecture <span aria-hidden="true">↓</span></a>
 </div>
-
+</div>
+<div class="art" aria-hidden="true" style="background:#61f579">
+<svg viewBox="0 0 400 300" fill="none" stroke="#10100e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M200 20V290 M78 80V220 M322 80V220" stroke-dasharray="4 5" stroke-width="1.4" />
+<g transform="translate(200 194)"><g class="lift lift-down">
+<path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#fcf4de" d="M-125 0 0-65 125 0 0 65Z" />
+<g transform="matrix(1 .52 -1 .52 0 0)"><path d="M-44 -40h88M-44 -20h68M-44 0h88M-44 20h68M-44 40h88" stroke-width="4" /></g>
+</g></g>
+<g transform="translate(200 140)"><g class="lift">
+<path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#61f579" d="M-125 0 0-65 125 0 0 65Z" />
+<g transform="matrix(1 .52 -1 .52 0 0)"><path d="M-44 -40h88M-44 -20h68M-44 0h88M-44 20h68M-44 40h88" stroke-width="4" /></g>
+</g></g>
+<g transform="translate(200 86)"><g class="lift lift-up">
+<path fill="#10100e" d="M-125 0v9l125 65 125-65V0Z" /><path fill="#fcf4de" d="M-125 0 0-65 125 0 0 65Z" />
+<g transform="matrix(1 .52 -1 .52 0 0)" fill="#10100e"><circle r="32" /><path transform="rotate(-45)" fill="none" stroke="#61f579" stroke-width="6" d="m-15 0 10 14 20-28" /></g>
+</g></g>
+</svg>
+</div>
+</header>
+<section class="numbers" aria-labelledby="results-title">
+<h2 id="results-title" class="sr">Key results</h2>
+<div class="number">
+<div class="figure">103×</div>
+<p><strong>Throughput improvement.</strong> From 2.7 to 279 jobs a second with one million finished jobs in PostgreSQL.</p>
+<svg id="n-h2" viewBox="0 0 280 36" aria-hidden="true"></svg>
+<p class="fine">Against my own code before I fixed the queue. One worker on a laptop, 500 synthetic jobs, rule-based scorers, no AI judge.</p>
+</div>
+<div class="number">
+<div class="figure">0<small>/ 2,000</small></div>
+<p><strong>Turns lost or scored twice</strong> across 100 trials that killed a worker mid-run.</p>
+<svg id="n-l7" viewBox="0 0 280 36" aria-hidden="true"></svg>
+<p class="fine">Counts saved scores. A call to the outside judge can still repeat after a crash.</p>
+</div>
+<div class="number">
+<div class="figure">5<small>/ 5</small></div>
+<p><strong>Planted regression types detected</strong> by the CI gate.</p>
+<ul class="modes">
+<li><span>Content available</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
+<li><span>Erased after scoring and review</span><i class="pips" data-n="5" aria-hidden="true"></i><b>5/5</b></li>
+<li><span>Metadata only (default)</span><i class="pips" data-n="1" aria-hidden="true"></i><b>1/5</b></li>
+</ul>
+<p class="fine">Synthetic scenarios with an agent that behaves the same each time and a simulated reviewer. A rule-based judge where content was available.</p>
+</div>
+<p class="also"><strong>Also run on a real app:</strong> <a href="nexus.html">Nexus</a> answered 209 different scripted questions and Ledger recorded them. The target was 200. Only the rule-based scorers ran. Not production traffic.</p>
+</section>
+</div>
 <section class="section wrap" aria-labelledby="problem-title">
-  <div class="split">
-    <h2 id="problem-title">The problem</h2>
-    <div class="prose">
-      <p class="big">An AI agent can break without any code failing.</p>
-      <p>A shorter prompt or a cheaper model still returns an answer, just a wrong one. Someone fixes it, and nothing stops the next change from bringing it back. Ordinary tests don't notice, because the program ran fine.</p>
-    </div>
-  </div>
+<div class="split">
+<h2 id="problem-title">The problem</h2>
+<div class="prose">
+<p class="big">An AI agent can break without any code failing.</p>
+<p>A shorter prompt or a cheaper model still returns an answer, just a wrong one. Someone fixes it, and nothing stops the next change from bringing it back. Ordinary tests don't notice, because the program ran fine.</p>
+</div>
+</div>
 </section>
-
 <section class="section wrap" aria-labelledby="built">
-  <div class="section-head"><h2 id="built">What I built</h2><p>I am the only developer: design, service, review page, benchmarks and deployment.</p></div>
-  <dl class="built">
-    <div><dt>A scoring service</dt><dd>It records each agent turn and scores it with up to four scorers: two follow rules and two ask an AI judge. Every score comes with a written reason.</dd></div>
-    <div><dt>A review page</dt><dd>Low scores become suggested tests. A person approves or discards each one, and must write what the agent should have done.</dd></div>
-    <div><dt>A gate for pull requests</dt><dd>A GitHub Action runs the approved tests on the new agent. Set as a required check, it stops the merge if an old failure returns.</dd></div>
-    <div><dt>A job queue that survives crashes</dt><dd>Workers take jobs from PostgreSQL. If one dies, another picks the job up and its score is still saved only once.</dd></div>
-  </dl>
+<div class="section-head"><h2 id="built">What I built</h2><p>I am the only developer: design, service, review page, benchmarks and deployment.</p></div>
+<dl class="built">
+<div><dt>A scoring service</dt><dd>It records each agent turn and scores it with up to four scorers: two follow rules and two ask an AI judge. Every score comes with a written reason.</dd></div>
+<div><dt>A review page</dt><dd>Low scores become suggested tests. A person approves or discards each one, and must write what the agent should have done.</dd></div>
+<div><dt>A gate for pull requests</dt><dd>A GitHub Action runs the approved tests on the new agent. Set as a required check, it stops the merge if an old failure returns.</dd></div>
+<div><dt>A job queue that survives crashes</dt><dd>Workers take jobs from PostgreSQL. If one dies, another picks the job up and its score is still saved only once.</dd></div>
+</dl>
 </section>
-
 <section class="section" id="demo" tabindex="-1" aria-labelledby="demo-title">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="demo-title">Try the full loop</h2>
-      <p>Follow one bad answer until it blocks a pull request. This is a simulation in your browser that follows Ledger's rules. Nothing here calls a real server.</p>
-    </div>
-  </div>
-
-  <div class="explorer" id="explorer">
-    <div class="controls" role="group" aria-label="Simulation controls">
-      <button type="button" class="btn solid" id="g-play">▶ Play guided demo</button>
-      <button type="button" class="btn" id="g-step">Step through it</button>
-      <button type="button" class="btn" id="c-pause" aria-pressed="false">Pause</button>
-      <button type="button" class="btn" id="c-reset">Reset</button>
-      <div class="seg" role="group" aria-label="Speed" id="c-speed">
-        <button type="button" data-v="0.5" aria-pressed="false">0.5×</button><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="2" aria-pressed="false">2×</button>
-      </div>
-      <div class="view">
-        <span class="zoom" role="group" aria-label="Diagram zoom">
-          <button type="button" class="btn sq" id="z-out" aria-label="Zoom out">−</button>
-          <button type="button" class="btn" id="z-fit">Fit</button>
-          <button type="button" class="btn sq" id="z-in" aria-label="Zoom in">+</button>
-        </span>
-        <button type="button" class="btn" id="c-full" aria-expanded="false">Full screen</button>
-      </div>
-    </div>
-
-    <aside class="side" aria-label="Simulation guide and details">
-      <p class="status" role="status"><i id="st-chip" data-s="ready">Ready</i><span id="st-text">Play the guided demo, or choose a scenario below.</span></p>
-      <div id="guide" class="guide" hidden></div>
-      <div id="details" class="details"></div>
-    </aside>
-
-    <div class="stage-col">
-      <div class="stage-scroll" id="stage-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Select a part to read about it.">
-        <svg id="stage" class="stage" viewBox="0 0 1060 612" role="group" aria-label="Ledger architecture">
-          <defs>
-            <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#10100e" /></marker>
-            <marker id="arrow-h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#5b45c9" /></marker>
-            <marker id="arrow-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#b8431a" /></marker>
-          </defs>
-          <g>
-            <path class="edge" d="M162 86 H194" marker-end="url(#arrow)" />
-            <path class="edge" d="M368 86 H400" marker-end="url(#arrow)" />
-            <path class="edge" d="M654 86 H694" marker-end="url(#arrow)" />
-            <path class="edge" d="M848 86 H880" marker-end="url(#arrow)" />
-            <path class="edge" d="M880 300 H656" marker-end="url(#arrow)" />
-            <path class="edge retry" d="M694 178 H656" marker-end="url(#arrow-r)" />
-            <path class="edge" d="M962 376 V426" marker-end="url(#arrow)" />
-            <path class="edge human" d="M698 512 H668" marker-end="url(#arrow-h)" />
-            <path class="edge" d="M438 512 H408" marker-end="url(#arrow)" />
-            <path class="edge" d="M214 512 H184" marker-end="url(#arrow)" />
-            <path class="edge ctrl" d="M300 428 V146" marker-end="url(#arrow)" />
-            <path class="edge ctrl" d="M90 428 V146" marker-end="url(#arrow)" />
-            <text class="t-small" x="768" y="291" text-anchor="middle">score + reason, saved together</text>
-            <text class="t-small" x="950" y="406" text-anchor="end">score below threshold</text>
-            <text class="t-small" x="100" y="282">next version</text>
-            <text class="t-small" x="100" y="298">of the agent</text>
-            <text class="t-small" x="290" y="330" text-anchor="end">3 attempts</text>
-            <text class="t-small" x="290" y="346" text-anchor="end">per test</text>
-          </g>
-          <g class="node" data-node="agent"><rect class="box" x="20" y="30" width="140" height="112" rx="12" /><text class="t-title" x="34" y="58">Agent</text><text class="t-sub" x="34" y="78">Help desk bot</text><text class="t-small" x="34" y="124" data-live="agent">Idle</text></g>
-          <g class="node" data-node="api"><rect class="box" x="196" y="30" width="170" height="112" rx="12" /><text class="t-title" x="210" y="58">Ingest API</text><text class="t-sub" x="210" y="78">Stores each turn once</text><text class="t-small" x="210" y="124" data-live="api">Waiting</text></g>
-          <g class="node" data-node="pg"><rect class="box" x="402" y="30" width="252" height="326" rx="14" /><text class="t-title" x="416" y="58">PostgreSQL</text><text class="t-sub" x="416" y="78">The data and the queue</text><g id="l-tables"></g></g>
-          <g class="node" data-node="workers"><rect class="box" x="696" y="30" width="150" height="180" rx="12" /><text class="t-title" x="710" y="58">Workers</text><text class="t-sub" x="710" y="78">Lease one job each</text><g id="l-workers"></g></g>
-          <g class="node" data-node="scorers"><rect class="box" x="882" y="30" width="160" height="344" rx="12" /><text class="t-title" x="896" y="58">Scorers</text><text class="t-sub" x="896" y="78">Value and reason</text><g id="l-scorers"></g></g>
-          <g class="node" data-node="review"><rect class="box" x="700" y="430" width="342" height="156" rx="12" /><text class="t-title" x="714" y="458">Human review</text><text class="t-sub" x="714" y="478" data-live="review">A person decides on every case</text><g id="l-review"></g></g>
-          <g class="node" data-node="suite"><rect class="box" x="440" y="430" width="226" height="156" rx="12" /><text class="t-title" x="454" y="458">Regression suite</text><text class="t-sub" x="454" y="478" data-live="suite">No approved tests yet</text><g id="l-suite"></g></g>
-          <g class="node" data-node="gate"><rect class="box" x="216" y="430" width="190" height="156" rx="12" /><text class="t-title" x="230" y="458">CI gate</text><text class="t-sub" x="230" y="478">2 of 3 attempts must pass</text><text x="230" y="546" id="t-exit" class="t-exit">exit –</text></g>
-          <g class="node" data-node="pr"><rect class="box" x="20" y="430" width="162" height="156" rx="12" /><text class="t-title" x="34" y="458">Pull request</text><text class="t-sub" x="34" y="478">Required check</text><rect id="pr-pill" x="34" y="516" width="134" height="40" rx="20" /><text class="t-sub" x="101" y="541" text-anchor="middle" data-live="pr" style="fill:#10100e">Waiting</text></g>
-          <g id="l-fx"></g>
-        </svg>
-      </div>
-      <ol class="vstage" id="vstage" aria-label="Ledger, step by step"></ol>
-      <ul class="key" aria-label="Diagram key">
-        <li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge" d="M1 5h28"/></svg>Data</li>
-        <li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge ctrl" d="M1 5h28"/></svg>Control</li>
-        <li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge human" d="M1 5h28"/></svg>Human decision</li>
-        <li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge retry" d="M1 5h28"/></svg>Retry</li>
-        <li><i class="ok">✓</i>Success</li><li><i class="no">✗</i>Failure</li><li><i class="er">!</i>Infrastructure error</li>
-      </ul>
-      <dl class="stats">
-        <div><dt>Turns stored</dt><dd id="s-turns">0</dd></div>
-        <div><dt>Scores saved</dt><dd id="s-scores">0</dd></div>
-        <div><dt>Repeats ignored</dt><dd id="s-dups">0</dd></div>
-        <div><dt>Told to wait (429)</dt><dd id="s-429">0</dd></div>
-        <div><dt>Lost</dt><dd id="s-lost">0</dd></div>
-        <div><dt>Scored twice</dt><dd id="s-double">0</dd></div>
-      </dl>
-    </div>
-
-    <div class="panels" id="panels">
-      <div class="panel">
-        <h3><span class="n">1</span>Send an answer</h3>
-        <label for="scn">Scenario</label>
-        <select id="scn"></select>
-        <div class="row">
-          <button type="button" class="btn solid" id="b-bad">Send the failing answer</button>
-          <button type="button" class="btn" id="b-good">Send a correct answer</button>
-        </div>
-        <p class="hint">Then try to break it:</p>
-        <div class="row">
-          <button type="button" class="btn" id="b-dup">Repeat last request</button>
-          <button type="button" class="btn" id="b-flood">Flood the API</button>
-          <button type="button" class="btn danger" id="b-kill">Kill a worker</button>
-        </div>
-      </div>
-      <div class="panel">
-        <h3><span class="n">2</span>Review the failure <span id="rq" class="count"></span></h3>
-        <div class="cases" id="cases"></div>
-      </div>
-      <div class="panel">
-        <h3><span class="n">3</span>Open a pull request</h3>
-        <label for="pr-change">What the change does</label>
-        <select id="pr-change"></select>
-        <label class="check"><input type="checkbox" id="pr-judge"> The judge API is down</label>
-        <button type="button" class="btn solid" id="b-pr">Run the gate</button>
-        <div id="gate-result" aria-live="polite"></div>
-      </div>
-    </div>
-    <details class="logbox" open><summary>What just happened</summary><ol class="log" id="log"></ol></details>
-  </div>
-  <p class="wrap fine">The questions, tools and scores are examples I wrote for this page. The scoring rules, thresholds, retries and exit codes follow the repository. The queue limit and timings are shortened: the real defaults are about 10,000 open jobs and a 300 second lease. To click through the real review page, open the <a href="https://hashithhh.github.io/ledger/">recorded demo</a>.</p>
+<div class="wrap">
+<div class="section-head">
+<h2 id="demo-title">Try the full loop</h2>
+<p>Follow one bad answer until it blocks a pull request. This is a simulation in your browser that follows Ledger's rules. Nothing here calls a real server.</p>
+</div>
+</div>
+<div class="explorer" id="explorer">
+<div class="controls" role="group" aria-label="Simulation controls">
+<button type="button" class="btn solid" id="g-play">▶ Play guided demo</button>
+<button type="button" class="btn" id="g-step">Step through it</button>
+<button type="button" class="btn" id="c-pause" aria-pressed="false">Pause</button>
+<button type="button" class="btn" id="c-reset">Reset</button>
+<div class="seg" role="group" aria-label="Speed" id="c-speed">
+<button type="button" data-v="0.5" aria-pressed="false">0.5×</button><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="2" aria-pressed="false">2×</button>
+</div>
+<div class="view">
+<span class="zoom" role="group" aria-label="Diagram zoom">
+<button type="button" class="btn sq" id="z-out" aria-label="Zoom out">−</button>
+<button type="button" class="btn" id="z-fit">Fit</button>
+<button type="button" class="btn sq" id="z-in" aria-label="Zoom in">+</button>
+</span>
+<button type="button" class="btn" id="c-full" aria-expanded="false">Full screen</button>
+</div>
+</div>
+<aside class="side" aria-label="Simulation guide and details">
+<p class="status" role="status"><i id="st-chip" data-s="ready">Ready</i><span id="st-text">Play the guided demo, or choose a scenario below.</span></p>
+<div id="guide" class="guide" hidden></div>
+<div id="details" class="details"></div>
+</aside>
+<div class="stage-col">
+<div class="stage-scroll" id="stage-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Select a part to read about it.">
+<svg id="stage" class="stage" viewBox="0 0 1060 612" role="group" aria-label="Ledger architecture">
+<defs>
+<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#10100e" /></marker>
+<marker id="arrow-h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#5b45c9" /></marker>
+<marker id="arrow-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#b8431a" /></marker>
+</defs>
+<g>
+<path class="edge" d="M162 86 H194" marker-end="url(#arrow)" />
+<path class="edge" d="M368 86 H400" marker-end="url(#arrow)" />
+<path class="edge" d="M654 86 H694" marker-end="url(#arrow)" />
+<path class="edge" d="M848 86 H880" marker-end="url(#arrow)" />
+<path class="edge" d="M880 300 H656" marker-end="url(#arrow)" />
+<path class="edge retry" d="M694 178 H656" marker-end="url(#arrow-r)" />
+<path class="edge" d="M962 376 V426" marker-end="url(#arrow)" />
+<path class="edge human" d="M698 512 H668" marker-end="url(#arrow-h)" />
+<path class="edge" d="M438 512 H408" marker-end="url(#arrow)" />
+<path class="edge" d="M214 512 H184" marker-end="url(#arrow)" />
+<path class="edge ctrl" d="M300 428 V146" marker-end="url(#arrow)" />
+<path class="edge ctrl" d="M90 428 V146" marker-end="url(#arrow)" />
+<text class="t-small" x="768" y="291" text-anchor="middle">score + reason, saved together</text>
+<text class="t-small" x="950" y="406" text-anchor="end">score below threshold</text>
+<text class="t-small" x="100" y="282">next version</text>
+<text class="t-small" x="100" y="298">of the agent</text>
+<text class="t-small" x="290" y="330" text-anchor="end">3 attempts</text>
+<text class="t-small" x="290" y="346" text-anchor="end">per test</text>
+</g>
+<g class="node" data-node="agent"><rect class="box" x="20" y="30" width="140" height="112" rx="12" /><text class="t-title" x="34" y="58">Agent</text><text class="t-sub" x="34" y="78">Help desk bot</text><text class="t-small" x="34" y="124" data-live="agent">Idle</text></g>
+<g class="node" data-node="api"><rect class="box" x="196" y="30" width="170" height="112" rx="12" /><text class="t-title" x="210" y="58">Ingest API</text><text class="t-sub" x="210" y="78">Stores each turn once</text><text class="t-small" x="210" y="124" data-live="api">Waiting</text></g>
+<g class="node" data-node="pg"><rect class="box" x="402" y="30" width="252" height="326" rx="14" /><text class="t-title" x="416" y="58">PostgreSQL</text><text class="t-sub" x="416" y="78">The data and the queue</text><g id="l-tables"></g></g>
+<g class="node" data-node="workers"><rect class="box" x="696" y="30" width="150" height="180" rx="12" /><text class="t-title" x="710" y="58">Workers</text><text class="t-sub" x="710" y="78">Lease one job each</text><g id="l-workers"></g></g>
+<g class="node" data-node="scorers"><rect class="box" x="882" y="30" width="160" height="344" rx="12" /><text class="t-title" x="896" y="58">Scorers</text><text class="t-sub" x="896" y="78">Value and reason</text><g id="l-scorers"></g></g>
+<g class="node" data-node="review"><rect class="box" x="700" y="430" width="342" height="156" rx="12" /><text class="t-title" x="714" y="458">Human review</text><text class="t-sub" x="714" y="478" data-live="review">A person decides on every case</text><g id="l-review"></g></g>
+<g class="node" data-node="suite"><rect class="box" x="440" y="430" width="226" height="156" rx="12" /><text class="t-title" x="454" y="458">Regression suite</text><text class="t-sub" x="454" y="478" data-live="suite">No approved tests yet</text><g id="l-suite"></g></g>
+<g class="node" data-node="gate"><rect class="box" x="216" y="430" width="190" height="156" rx="12" /><text class="t-title" x="230" y="458">CI gate</text><text class="t-sub" x="230" y="478">2 of 3 attempts must pass</text><text x="230" y="546" id="t-exit" class="t-exit">exit –</text></g>
+<g class="node" data-node="pr"><rect class="box" x="20" y="430" width="162" height="156" rx="12" /><text class="t-title" x="34" y="458">Pull request</text><text class="t-sub" x="34" y="478">Required check</text><rect id="pr-pill" x="34" y="516" width="134" height="40" rx="20" /><text class="t-sub" x="101" y="541" text-anchor="middle" data-live="pr" style="fill:#10100e">Waiting</text></g>
+<g id="l-fx"></g>
+</svg>
+</div>
+<ol class="vstage" id="vstage" aria-label="Ledger, step by step"></ol>
+<ul class="key" aria-label="Diagram key">
+<li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge" d="M1 5h28"/></svg>Data</li>
+<li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge ctrl" d="M1 5h28"/></svg>Control</li>
+<li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge human" d="M1 5h28"/></svg>Human decision</li>
+<li><svg aria-hidden="true" viewBox="0 0 30 10"><path class="edge retry" d="M1 5h28"/></svg>Retry</li>
+<li><i class="ok">✓</i>Success</li><li><i class="no">✗</i>Failure</li><li><i class="er">!</i>Infrastructure error</li>
+</ul>
+<dl class="stats">
+<div><dt>Turns stored</dt><dd id="s-turns">0</dd></div>
+<div><dt>Scores saved</dt><dd id="s-scores">0</dd></div>
+<div><dt>Repeats ignored</dt><dd id="s-dups">0</dd></div>
+<div><dt>Told to wait (429)</dt><dd id="s-429">0</dd></div>
+<div><dt>Lost</dt><dd id="s-lost">0</dd></div>
+<div><dt>Scored twice</dt><dd id="s-double">0</dd></div>
+</dl>
+</div>
+<div class="panels" id="panels">
+<div class="panel">
+<h3><span class="n">1</span>Send an answer</h3>
+<label for="scn">Scenario</label>
+<select id="scn"></select>
+<div class="row">
+<button type="button" class="btn solid" id="b-bad">Send the failing answer</button>
+<button type="button" class="btn" id="b-good">Send a correct answer</button>
+</div>
+<p class="hint">Then try to break it:</p>
+<div class="row">
+<button type="button" class="btn" id="b-dup">Repeat last request</button>
+<button type="button" class="btn" id="b-flood">Flood the API</button>
+<button type="button" class="btn danger" id="b-kill">Kill a worker</button>
+</div>
+</div>
+<div class="panel">
+<h3><span class="n">2</span>Review the failure <span id="rq" class="count"></span></h3>
+<div class="cases" id="cases"></div>
+</div>
+<div class="panel">
+<h3><span class="n">3</span>Open a pull request</h3>
+<label for="pr-change">What the change does</label>
+<select id="pr-change"></select>
+<label class="check"><input type="checkbox" id="pr-judge"> The judge API is down</label>
+<button type="button" class="btn solid" id="b-pr">Run the gate</button>
+<div id="gate-result" aria-live="polite"></div>
+</div>
+</div>
+<details class="logbox" open><summary>What just happened</summary><ol class="log" id="log"></ol></details>
+</div>
+<p class="wrap fine">The questions, tools and scores are examples I wrote for this page. The scoring rules, thresholds, retries and exit codes follow the repository. The queue limit and timings are shortened: the real defaults are about 10,000 open jobs and a 300 second lease. To click through the real review page, open the <a href="https://hashithhh.github.io/ledger/">recorded demo</a>.</p>
 </section>
-
 <section class="section" aria-labelledby="shots-title">
-  <div class="wrap section-head">
-    <h2 id="shots-title">The real product</h2>
-    <p>Unedited screens, cropped to fit. The conversations are made up, and a rule-based judge scored them.</p>
-  </div>
-  <div class="gallery">
-    <ul class="track" id="track" tabindex="0" aria-label="Product screenshots">
-      <li class="shot" id="shot-1">
-        <figure>
-          <button type="button" class="shot-open" data-shot="0" aria-label="Open full screen: Gate runs">
-            <img src="assets/ledger/runs-800.webp" srcset="assets/ledger/runs-800.webp 800w, assets/ledger/runs.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger runs page: a grid of five approved tests against six agent versions. Runs 2, 4 and 6 are marked Blocked.">
-          </button>
-          <figcaption><strong>Gate runs</strong>Each column is one version of the agent. Red cells are approved tests that failed, and a column with any red is blocked.</figcaption>
-        </figure>
-      </li>
-      <li class="shot" id="shot-2">
-        <figure>
-          <button type="button" class="shot-open" data-shot="1" aria-label="Open full screen: A failed regression report">
-            <img src="assets/ledger/report-800.webp" srcset="assets/ledger/report-800.webp 800w, assets/ledger/report.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger run report: Regressed, exit code 1, with 1 passed and 4 failed, followed by the expected behaviour and scores for each failed test.">
-          </button>
-          <figcaption><strong>A failed regression report</strong>Run 6 exits with code 1. Each failing test shows what was expected, the score of all three attempts and the reason.</figcaption>
-        </figure>
-      </li>
-      <li class="shot" id="shot-3">
-        <figure>
-          <button type="button" class="shot-open" data-shot="2" aria-label="Open full screen: The review queue">
-            <img src="assets/ledger/review-800.webp" srcset="assets/ledger/review-800.webp 800w, assets/ledger/review.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger review page: a list of flagged cases on the left and case 3 open on the right with the question, the answer and why it was flagged.">
-          </button>
-          <figcaption><strong>The review queue</strong>Every low score waits here for a person. The number shows the score against the threshold it missed.</figcaption>
-        </figure>
-      </li>
-      <li class="shot" id="shot-4">
-        <figure>
-          <button type="button" class="shot-open" data-shot="3" aria-label="Open full screen: The trace behind a case">
-            <img src="assets/ledger/trace-800.webp" srcset="assets/ledger/trace-800.webp 800w, assets/ledger/trace.webp 1214w" sizes="(max-width: 760px) 86vw, 760px" width="1214" height="816" loading="lazy" decoding="async" alt="Trace detail: a search_handbook call with its query and result, and the retrieved passage about refund limits.">
-          </button>
-          <figcaption><strong>The trace behind a case</strong>The tool call, its arguments, its result and the text the agent retrieved, so the reviewer can check the score.</figcaption>
-        </figure>
-      </li>
-      <li class="shot" id="shot-5">
-        <figure>
-          <button type="button" class="shot-open" data-shot="4" aria-label="Open full screen: The regression suite">
-            <img src="assets/ledger/tests-800.webp" srcset="assets/ledger/tests-800.webp 800w, assets/ledger/tests.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger tests page: approved tests with expected behaviour, approver, reason and the latest pass or fail result.">
-          </button>
-          <figcaption><strong>The regression suite</strong>Approved tests, each with the behaviour a person wrote, who approved it and why.</figcaption>
-        </figure>
-      </li>
-      <li class="shot" id="shot-6">
-        <figure>
-          <button type="button" class="shot-open" data-shot="5" aria-label="Open full screen: The gate in GitHub Actions">
-            <img src="assets/ledger/actions-800.webp" srcset="assets/ledger/actions-800.webp 800w, assets/ledger/actions.webp 1384w" sizes="(max-width: 760px) 86vw, 760px" width="1384" height="655" loading="lazy" decoding="async" alt="GitHub Actions annotations: process completed with exit code 1, and three Ledger regressions with the expected behaviour and three attempts at 0.25.">
-          </button>
-          <figcaption><strong>The gate in GitHub Actions</strong>A real public CI run. The workflow puts a known bug back on purpose and checks that the gate blocks it, naming all three failing cases.</figcaption>
-        </figure>
-      </li>
-    </ul>
-    <div class="wrap gal-nav">
-      <button type="button" class="btn sq" id="gal-prev" aria-label="Previous screenshot">←</button>
-      <button type="button" class="btn sq" id="gal-next" aria-label="Next screenshot">→</button>
-      <span id="gal-count" aria-live="polite">1 of 6</span>
-      <a href="https://hashithhh.github.io/ledger/">Open the recorded demo ↗</a>
-      <a href="https://github.com/hashithhh/ledger/actions/runs/51072138001">See that CI run ↗</a>
-    </div>
-  </div>
+<div class="wrap section-head">
+<h2 id="shots-title">The real product</h2>
+<p>Unedited screens, cropped to fit. The conversations are made up, and a rule-based judge scored them.</p>
+</div>
+<div class="gallery">
+<ul class="track" id="track" tabindex="0" aria-label="Product screenshots">
+<li class="shot" id="shot-1">
+<figure>
+<button type="button" class="shot-open" data-shot="0" aria-label="Open full screen: Gate runs">
+<img src="assets/ledger/runs-800.webp" srcset="assets/ledger/runs-800.webp 800w, assets/ledger/runs.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger runs page: a grid of five approved tests against six agent versions. Runs 2, 4 and 6 are marked Blocked.">
+</button>
+<figcaption><strong>Gate runs</strong>Each column is one version of the agent. Red cells are approved tests that failed, and a column with any red is blocked.</figcaption>
+</figure>
+</li>
+<li class="shot" id="shot-2">
+<figure>
+<button type="button" class="shot-open" data-shot="1" aria-label="Open full screen: A failed regression report">
+<img src="assets/ledger/report-800.webp" srcset="assets/ledger/report-800.webp 800w, assets/ledger/report.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger run report: Regressed, exit code 1, with 1 passed and 4 failed, followed by the expected behaviour and scores for each failed test.">
+</button>
+<figcaption><strong>A failed regression report</strong>Run 6 exits with code 1. Each failing test shows what was expected, the score of all three attempts and the reason.</figcaption>
+</figure>
+</li>
+<li class="shot" id="shot-3">
+<figure>
+<button type="button" class="shot-open" data-shot="2" aria-label="Open full screen: The review queue">
+<img src="assets/ledger/review-800.webp" srcset="assets/ledger/review-800.webp 800w, assets/ledger/review.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger review page: a list of flagged cases on the left and case 3 open on the right with the question, the answer and why it was flagged.">
+</button>
+<figcaption><strong>The review queue</strong>Every low score waits here for a person. The number shows the score against the threshold it missed.</figcaption>
+</figure>
+</li>
+<li class="shot" id="shot-4">
+<figure>
+<button type="button" class="shot-open" data-shot="3" aria-label="Open full screen: The trace behind a case">
+<img src="assets/ledger/trace-800.webp" srcset="assets/ledger/trace-800.webp 800w, assets/ledger/trace.webp 1214w" sizes="(max-width: 760px) 86vw, 760px" width="1214" height="816" loading="lazy" decoding="async" alt="Trace detail: a search_handbook call with its query and result, and the retrieved passage about refund limits.">
+</button>
+<figcaption><strong>The trace behind a case</strong>The tool call, its arguments, its result and the text the agent retrieved, so the reviewer can check the score.</figcaption>
+</figure>
+</li>
+<li class="shot" id="shot-5">
+<figure>
+<button type="button" class="shot-open" data-shot="4" aria-label="Open full screen: The regression suite">
+<img src="assets/ledger/tests-800.webp" srcset="assets/ledger/tests-800.webp 800w, assets/ledger/tests.webp 1920w" sizes="(max-width: 760px) 86vw, 760px" width="1920" height="1290" loading="lazy" decoding="async" alt="Ledger tests page: approved tests with expected behaviour, approver, reason and the latest pass or fail result.">
+</button>
+<figcaption><strong>The regression suite</strong>Approved tests, each with the behaviour a person wrote, who approved it and why.</figcaption>
+</figure>
+</li>
+<li class="shot" id="shot-6">
+<figure>
+<button type="button" class="shot-open" data-shot="5" aria-label="Open full screen: The gate in GitHub Actions">
+<img src="assets/ledger/actions-800.webp" srcset="assets/ledger/actions-800.webp 800w, assets/ledger/actions.webp 1384w" sizes="(max-width: 760px) 86vw, 760px" width="1384" height="655" loading="lazy" decoding="async" alt="GitHub Actions annotations: process completed with exit code 1, and three Ledger regressions with the expected behaviour and three attempts at 0.25.">
+</button>
+<figcaption><strong>The gate in GitHub Actions</strong>A real public CI run. The workflow puts a known bug back on purpose and checks that the gate blocks it, naming all three failing cases.</figcaption>
+</figure>
+</li>
+</ul>
+<div class="wrap gal-nav">
+<button type="button" class="btn sq" id="gal-prev" aria-label="Previous screenshot">←</button>
+<button type="button" class="btn sq" id="gal-next" aria-label="Next screenshot">→</button>
+<span id="gal-count" aria-live="polite">1 of 6</span>
+<a href="https://hashithhh.github.io/ledger/">Open the recorded demo ↗</a>
+<a href="https://github.com/hashithhh/ledger/actions/runs/51072138001">See that CI run ↗</a>
+</div>
+</div>
 </section>
-
 <section class="section wrap" id="architecture" tabindex="-1" aria-labelledby="arch-title">
-  <div class="section-head"><h2 id="arch-title">Architecture</h2><p>Nine steps from an answer to a merge decision, with the code and design record for each.</p></div>
-  <ol class="arch"><li><h3>Agent</h3><p>Sends each turn: question, tool calls, retrieved text and answer. Works with the Python client or an OpenTelemetry export.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/client.py"><code>src/ledger/client.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/009-ingest-idempotency-and-bounds.md">ADR-009</a></span></p></li><li><h3>Ingest API</h3><p>Stores a turn once, however often it is retried, and answers 429 when the scoring backlog is full.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/api/ingest.py"><code>src/ledger/api/ingest.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/009-ingest-idempotency-and-bounds.md">ADR-009</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/010-ingest-saturation-rule.md">ADR-010</a></span></p></li><li><h3>PostgreSQL</h3><p>Holds traces, jobs, scores, cases and the audit log. The turn and its jobs are saved in one transaction.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/migrations/versions"><code>migrations/</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/007-postgres-backed-queue-not-redis-celery.md">ADR-007</a></span></p></li><li><h3>Workers</h3><p>Lease a job, score it, then save the score and finish the job in one transaction.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/worker.py"><code>src/ledger/worker.py</code></a> <a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/queue.py"><code>src/ledger/queue.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/011-queue-lease-retry-and-dead-letter.md">ADR-011</a></span></p></li><li><h3>Scoring engines</h3><p>Two rule-based scorers and two that use a language model as judge. Each returns a value and a written reason.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/scorers"><code>src/ledger/scorers</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/012-score-identity-versioning-and-judge-config.md">ADR-012</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/016-case-threshold.md">ADR-016</a></span></p></li><li><h3>Human review</h3><p>A person approves or discards each low score. Approval needs an expected behaviour and a reason.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/api/regressions.py"><code>src/ledger/api/regressions.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/005-promotion-requires-a-human-supplied-expected-behaviour.md">ADR-005</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/024-api-key-roles.md">ADR-024</a></span></p></li><li><h3>Regression suite</h3><p>Approved cases, each fixed to the scorer version and threshold that found it.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/cases.py"><code>src/ledger/cases.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/020-pin-replay-scorer-version.md">ADR-020</a></span></p></li><li><h3>CI gate</h3><p>Runs the new agent three times on every test. Two of three attempts must pass.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/gate.py"><code>src/ledger/gate.py</code></a> <a href="https://github.com/hashithhh/ledger/blob/main/action.yml"><code>action.yml</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/018-flake-policy.md">ADR-018</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></span></p></li><li><h3>Pull request decision</h3><p>Exit 0, 1 or 2. As a required check, anything but 0 stops the merge.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/docs/examples/ledger-gate.yml"><code>docs/examples/ledger-gate.yml</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></span></p></li></ol>
-  <details class="fold" id="ships">
-    <summary><h3>How it ships to Kubernetes</h3><span class="plus" aria-hidden="true">+</span></summary>
-    <p class="lead">A second simulation, based on a run I recorded on a laptop cluster on 26 November 2026. Push a commit and see what reaches the cluster.</p>
-    <div class="explorer ship">
-      <div class="controls" role="group" aria-label="Deployment controls">
-        <button type="button" class="btn solid" id="btn-push-ok">Push a commit that passes CI</button>
-        <button type="button" class="btn danger" id="btn-push-bad">Push a commit that fails CI</button>
-      </div>
-      <div class="stage-scroll" id="ship-scroll" tabindex="0" role="region" aria-label="Deployment diagram">
-        <svg id="ship-stage" class="stage" viewBox="0 0 1200 510" role="group" aria-label="How Ledger is deployed">
-          <g id="view-deploy">
-            <g>
-              <path class="edge" d="M176 110 H212" marker-end="url(#arrow)" />
-              <path class="edge" d="M434 110 H470" marker-end="url(#arrow)" />
-              <path class="edge" d="M640 110 H676" marker-end="url(#arrow)" />
-              <path class="edge" d="M846 110 H882" marker-end="url(#arrow)" />
-              <path class="edge dash" d="M170 380 V358 H1030 V340" marker-end="url(#arrow)" />
-              <path class="edge dash" d="M460 358 V376" marker-end="url(#arrow)" />
-              <path class="edge dash" d="M679 358 V376" marker-end="url(#arrow)" />
-              <path class="edge" d="M760 435 H796" marker-end="url(#arrow)" />
-              <text class="t-small" x="186" y="350">Terraform creates the cluster. The pods send traces and metrics back down.</text>
-            </g>
-
-            <g class="node" data-node="git">
-              <rect class="box" x="24" y="60" width="152" height="102" rx="12" />
-              <text class="t-title" x="40" y="88">Commit</text>
-              <text class="t-sub" x="40" y="106">to deploy/layer</text>
-              <text class="t-mono t-small" x="40" y="140" id="t-sha">c7f6945</text>
-            </g>
-
-            <g class="node" data-node="ci">
-              <rect class="box" x="214" y="30" width="220" height="200" rx="12" />
-              <text class="t-title" x="230" y="58">GitHub Actions CI</text>
-              <text class="t-sub" x="230" y="76">Six checks, four shown</text>
-              <g id="l-ci"></g>
-            </g>
-
-            <g class="node" data-node="registry">
-              <rect class="box" x="472" y="60" width="168" height="102" rx="12" />
-              <text class="t-title" x="488" y="88">Image registry</text>
-              <text class="t-sub" x="488" y="106">ghcr.io/…/ledger</text>
-              <text class="t-small" x="488" y="124">Only if CI passed</text>
-              <text class="t-mono t-small" x="488" y="140" id="t-image">:c7f6945</text>
-            </g>
-
-            <g class="node" data-node="argocd">
-              <rect class="box" x="678" y="60" width="168" height="102" rx="12" />
-              <text class="t-title" x="694" y="88">Argo CD</text>
-              <text class="t-sub" x="694" y="106">GitOps sync</text>
-              <text class="t-small" x="694" y="124">image.tag = commit SHA</text>
-              <text class="t-small" x="694" y="140" id="t-argo">Synced c7f6945</text>
-            </g>
-
-            <g class="node" data-node="cluster">
-              <rect class="box" x="884" y="30" width="296" height="306" rx="14" />
-              <text class="t-title" x="900" y="58">Kubernetes (kind)</text>
-              <text class="t-sub" x="900" y="76">Namespace ledger, Helm chart</text>
-              <g id="l-pods"></g>
-            </g>
-
-            <g class="node" data-node="terraform">
-              <rect class="box" x="24" y="380" width="292" height="110" rx="12" />
-              <text class="t-title" x="40" y="408">Terraform</text>
-              <text class="t-sub" x="40" y="426">kind cluster, Argo CD, monitoring</text>
-              <text class="t-small" x="40" y="462">Applied in stages, memory checked after each</text>
-            </g>
-
-            <g class="node" data-node="otel">
-              <rect class="box" x="360" y="380" width="200" height="110" rx="12" />
-              <text class="t-title" x="376" y="408">OTel Collector</text>
-              <text class="t-sub" x="376" y="426">Traces from API and worker</text>
-            </g>
-
-            <g class="node" data-node="prom">
-              <rect class="box" x="598" y="380" width="162" height="110" rx="12" />
-              <text class="t-title" x="614" y="408">Prometheus</text>
-              <text class="t-sub" x="614" y="426">Scrapes the pods</text>
-              <g id="l-scrape"></g>
-            </g>
-
-            <g class="node" data-node="grafana">
-              <rect class="box" x="800" y="380" width="380" height="110" rx="12" />
-              <text class="t-title" x="816" y="408">Grafana</text>
-              <text class="t-sub" x="816" y="426">"Ledger operational" dashboard</text>
-              <path id="graf-line" fill="none" stroke="#10100e" stroke-width="2" d="" />
-            </g>
-          </g>
-          <g id="l-fx2"></g>
-        </svg>
-      </div>
-      <ol class="vstage" id="ship-list" aria-label="Deployment, step by step"></ol>
-      <div class="ship-foot"><p id="ship-details" aria-live="polite">Select any part to read about it.</p><ol class="log" id="ship-log"></ol></div>
-    </div>
-  </details>
+<div class="section-head"><h2 id="arch-title">Architecture</h2><p>Nine steps from an answer to a merge decision, with the code and design record for each.</p></div>
+<ol class="arch"><li><h3>Agent</h3><p>Sends each turn: question, tool calls, retrieved text and answer. Works with the Python client or an OpenTelemetry export.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/client.py"><code>src/ledger/client.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/009-ingest-idempotency-and-bounds.md">ADR-009</a></span></p></li><li><h3>Ingest API</h3><p>Stores a turn once, however often it is retried, and answers 429 when the scoring backlog is full.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/api/ingest.py"><code>src/ledger/api/ingest.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/009-ingest-idempotency-and-bounds.md">ADR-009</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/010-ingest-saturation-rule.md">ADR-010</a></span></p></li><li><h3>PostgreSQL</h3><p>Holds traces, jobs, scores, cases and the audit log. The turn and its jobs are saved in one transaction.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/migrations/versions"><code>migrations/</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/007-postgres-backed-queue-not-redis-celery.md">ADR-007</a></span></p></li><li><h3>Workers</h3><p>Lease a job, score it, then save the score and finish the job in one transaction.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/worker.py"><code>src/ledger/worker.py</code></a> <a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/queue.py"><code>src/ledger/queue.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/011-queue-lease-retry-and-dead-letter.md">ADR-011</a></span></p></li><li><h3>Scoring engines</h3><p>Two rule-based scorers and two that use a language model as judge. Each returns a value and a written reason.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/scorers"><code>src/ledger/scorers</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/012-score-identity-versioning-and-judge-config.md">ADR-012</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/016-case-threshold.md">ADR-016</a></span></p></li><li><h3>Human review</h3><p>A person approves or discards each low score. Approval needs an expected behaviour and a reason.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/api/regressions.py"><code>src/ledger/api/regressions.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/005-promotion-requires-a-human-supplied-expected-behaviour.md">ADR-005</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/024-api-key-roles.md">ADR-024</a></span></p></li><li><h3>Regression suite</h3><p>Approved cases, each fixed to the scorer version and threshold that found it.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/cases.py"><code>src/ledger/cases.py</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/020-pin-replay-scorer-version.md">ADR-020</a></span></p></li><li><h3>CI gate</h3><p>Runs the new agent three times on every test. Two of three attempts must pass.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/src/ledger/gate.py"><code>src/ledger/gate.py</code></a> <a href="https://github.com/hashithhh/ledger/blob/main/action.yml"><code>action.yml</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/018-flake-policy.md">ADR-018</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></span></p></li><li><h3>Pull request decision</h3><p>Exit 0, 1 or 2. As a required check, anything but 0 stops the merge.</p><p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/docs/examples/ledger-gate.yml"><code>docs/examples/ledger-gate.yml</code></a><span><a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></span></p></li></ol>
+<details class="fold" id="ships">
+<summary><h3>How it ships to Kubernetes</h3><span class="plus" aria-hidden="true">+</span></summary>
+<p class="lead">A second simulation, based on a run I recorded on a laptop cluster on 26 November 2026. Push a commit and see what reaches the cluster.</p>
+<div class="explorer ship">
+<div class="controls" role="group" aria-label="Deployment controls">
+<button type="button" class="btn solid" id="btn-push-ok">Push a commit that passes CI</button>
+<button type="button" class="btn danger" id="btn-push-bad">Push a commit that fails CI</button>
+</div>
+<div class="stage-scroll" id="ship-scroll" tabindex="0" role="region" aria-label="Deployment diagram">
+<svg id="ship-stage" class="stage" viewBox="0 0 1200 510" role="group" aria-label="How Ledger is deployed">
+<g id="view-deploy">
+<g>
+<path class="edge" d="M176 110 H212" marker-end="url(#arrow)" />
+<path class="edge" d="M434 110 H470" marker-end="url(#arrow)" />
+<path class="edge" d="M640 110 H676" marker-end="url(#arrow)" />
+<path class="edge" d="M846 110 H882" marker-end="url(#arrow)" />
+<path class="edge dash" d="M170 380 V358 H1030 V340" marker-end="url(#arrow)" />
+<path class="edge dash" d="M460 358 V376" marker-end="url(#arrow)" />
+<path class="edge dash" d="M679 358 V376" marker-end="url(#arrow)" />
+<path class="edge" d="M760 435 H796" marker-end="url(#arrow)" />
+<text class="t-small" x="186" y="350">Terraform creates the cluster. The pods send traces and metrics back down.</text>
+</g>
+<g class="node" data-node="git">
+<rect class="box" x="24" y="60" width="152" height="102" rx="12" />
+<text class="t-title" x="40" y="88">Commit</text>
+<text class="t-sub" x="40" y="106">to deploy/layer</text>
+<text class="t-mono t-small" x="40" y="140" id="t-sha">c7f6945</text>
+</g>
+<g class="node" data-node="ci">
+<rect class="box" x="214" y="30" width="220" height="200" rx="12" />
+<text class="t-title" x="230" y="58">GitHub Actions CI</text>
+<text class="t-sub" x="230" y="76">Six checks, four shown</text>
+<g id="l-ci"></g>
+</g>
+<g class="node" data-node="registry">
+<rect class="box" x="472" y="60" width="168" height="102" rx="12" />
+<text class="t-title" x="488" y="88">Image registry</text>
+<text class="t-sub" x="488" y="106">ghcr.io/…/ledger</text>
+<text class="t-small" x="488" y="124">Only if CI passed</text>
+<text class="t-mono t-small" x="488" y="140" id="t-image">:c7f6945</text>
+</g>
+<g class="node" data-node="argocd">
+<rect class="box" x="678" y="60" width="168" height="102" rx="12" />
+<text class="t-title" x="694" y="88">Argo CD</text>
+<text class="t-sub" x="694" y="106">GitOps sync</text>
+<text class="t-small" x="694" y="124">image.tag = commit SHA</text>
+<text class="t-small" x="694" y="140" id="t-argo">Synced c7f6945</text>
+</g>
+<g class="node" data-node="cluster">
+<rect class="box" x="884" y="30" width="296" height="306" rx="14" />
+<text class="t-title" x="900" y="58">Kubernetes (kind)</text>
+<text class="t-sub" x="900" y="76">Namespace ledger, Helm chart</text>
+<g id="l-pods"></g>
+</g>
+<g class="node" data-node="terraform">
+<rect class="box" x="24" y="380" width="292" height="110" rx="12" />
+<text class="t-title" x="40" y="408">Terraform</text>
+<text class="t-sub" x="40" y="426">kind cluster, Argo CD, monitoring</text>
+<text class="t-small" x="40" y="462">Applied in stages, memory checked after each</text>
+</g>
+<g class="node" data-node="otel">
+<rect class="box" x="360" y="380" width="200" height="110" rx="12" />
+<text class="t-title" x="376" y="408">OTel Collector</text>
+<text class="t-sub" x="376" y="426">Traces from API and worker</text>
+</g>
+<g class="node" data-node="prom">
+<rect class="box" x="598" y="380" width="162" height="110" rx="12" />
+<text class="t-title" x="614" y="408">Prometheus</text>
+<text class="t-sub" x="614" y="426">Scrapes the pods</text>
+<g id="l-scrape"></g>
+</g>
+<g class="node" data-node="grafana">
+<rect class="box" x="800" y="380" width="380" height="110" rx="12" />
+<text class="t-title" x="816" y="408">Grafana</text>
+<text class="t-sub" x="816" y="426">"Ledger operational" dashboard</text>
+<path id="graf-line" fill="none" stroke="#10100e" stroke-width="2" d="" />
+</g>
+</g>
+<g id="l-fx2"></g>
+</svg>
+</div>
+<ol class="vstage" id="ship-list" aria-label="Deployment, step by step"></ol>
+<div class="ship-foot"><p id="ship-details" aria-live="polite">Select any part to read about it.</p><ol class="log" id="ship-log"></ol></div>
+</div>
+</details>
 </section>
-
 <section class="section wrap" id="performance" aria-labelledby="perf-title">
-  <div class="section-head"><h2 id="perf-title">Scaling the PostgreSQL Queue</h2><p>My first version got slower with every job it finished. This is how I found out why.</p></div>
-  <div class="perf">
-    <figure class="chart">
-      <figcaption id="chart-title"></figcaption>
-      <div class="seg" role="group" aria-label="Measurement" id="chart-pick">
-        <button type="button" data-v="jobs" aria-pressed="true">Throughput</button><button type="button" data-v="claim" aria-pressed="false">Time to claim a job</button>
-      </div>
-      <div id="chart" class="bars"></div>
-      <p class="chart-key"><i class="sw before"></i>Before <i class="sw after"></i>After <span><i class="range"></i>lowest to highest of three rounds</span></p>
-    </figure>
-    <div class="table-wrap">
-      <table>
-        <caption>With 1,000,000 finished jobs. Median of three rounds.</caption>
-        <thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Jobs scored per second</th><td>2.7</td><td><b>279</b></td></tr>
-          <tr><th scope="row">Time to claim a job, p95</th><td>179.6 ms</td><td><b>1.14 ms</b></td></tr>
-          <tr><th scope="row">Backlog check, p95</th><td>45.4 ms</td><td><b>0.21 ms</b></td></tr>
-          <tr><th scope="row">New-scorer check, p95</th><td>188.7 ms</td><td><b>0.52 ms</b></td></tr>
-          <tr><th scope="row">Speed kept, against an empty table</th><td>1%</td><td><b>90%</b></td></tr>
-        </tbody>
-      </table>
-      <p class="fine">p95 means 95 of 100 were at least this fast.</p>
-    </div>
-  </div>
-  <div class="story">
-    <div><h3>What went wrong</h3><p>Finished jobs stay in the table as a record. Three queries that run all the time were reading through them: claiming the next job, checking the backlog, and checking whether a scorer is new. Each finished job made the next one slower.</p></div>
-    <div><h3>What I changed</h3><p>One partial index that holds only waiting and running jobs, so finished work isn't in it. The new-scorer check now stops counting once it has enough.</p><pre tabindex="0" aria-label="SQL for the partial index"><code>CREATE INDEX jobs_active
+<div class="section-head"><h2 id="perf-title">Scaling the PostgreSQL Queue</h2><p>My first version got slower with every job it finished. This is how I found out why.</p></div>
+<div class="perf">
+<figure class="chart">
+<figcaption id="chart-title"></figcaption>
+<div class="seg" role="group" aria-label="Measurement" id="chart-pick">
+<button type="button" data-v="jobs" aria-pressed="true">Throughput</button><button type="button" data-v="claim" aria-pressed="false">Time to claim a job</button>
+</div>
+<div id="chart" class="bars"></div>
+<p class="chart-key"><i class="sw before"></i>Before <i class="sw after"></i>After <span><i class="range"></i>lowest to highest of three rounds</span></p>
+</figure>
+<div class="table-wrap">
+<table>
+<caption>With 1,000,000 finished jobs. Median of three rounds.</caption>
+<thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">Jobs scored per second</th><td>2.7</td><td><b>279</b></td></tr>
+<tr><th scope="row">Time to claim a job, p95</th><td>179.6 ms</td><td><b>1.14 ms</b></td></tr>
+<tr><th scope="row">Backlog check, p95</th><td>45.4 ms</td><td><b>0.21 ms</b></td></tr>
+<tr><th scope="row">New-scorer check, p95</th><td>188.7 ms</td><td><b>0.52 ms</b></td></tr>
+<tr><th scope="row">Speed kept, against an empty table</th><td>1%</td><td><b>90%</b></td></tr>
+</tbody>
+</table>
+<p class="fine">p95 means 95 of 100 were at least this fast.</p>
+</div>
+</div>
+<div class="story">
+<div><h3>What went wrong</h3><p>Finished jobs stay in the table as a record. Three queries that run all the time were reading through them: claiming the next job, checking the backlog, and checking whether a scorer is new. Each finished job made the next one slower.</p></div>
+<div><h3>What I changed</h3><p>One partial index that holds only waiting and running jobs, so finished work isn't in it. The new-scorer check now stops counting once it has enough.</p><pre tabindex="0" aria-label="SQL for the partial index"><code>CREATE INDEX jobs_active
   ON jobs (id, state)
   WHERE state IN ('queued', 'running')</code></pre></div>
-    <div><h3>How I checked it</h3><p>I read the query plans, then wrote <a href="https://github.com/hashithhh/ledger/blob/main/tests/test_history_cost.py"><code>a test</code></a> that reads them too. It fails if the claim ever goes back to scanning finished jobs. I ran the 100 crash trials again afterwards.</p></div>
-    <div><h3>Why this fix</h3><p>Deleting old jobs would only hide the problem and lose the record. Splitting the claim into two queries would change the most delicate code in the project. The index left that query untouched. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/023-cost-per-job-must-not-grow-with-history.md">ADR-023</a></p></div>
-  </div>
-  <details class="fold">
-    <summary><h3>Method and limits</h3><span class="plus" aria-hidden="true">+</span></summary>
-    <ul class="ticks">
-      <li><b>Setup:</b> one laptop (Ryzen 7 7735HS), PostgreSQL 16 in Docker with default settings, writes flushed to disk.</li>
-      <li><b>Method:</b> old and new code took turns for three rounds. Each round timed every query 200 times, then scored 500 jobs with one worker loop.</li>
-      <li><b>Not included:</b> an AI judge. With one, a worker spends most of its time waiting for the judge, so 279 a second is the queue's speed, not a full evaluation's.</li>
-      <li><b>Noise:</b> other tests ran on the laptop during two of the rounds. Results at one million jobs ranged from 257 to 279 a second.</li>
-      <li><b>Still open:</b> a long transaction elsewhere in the database can delay the index clean-up, and nothing larger than one machine was tested.</li>
-    </ul>
-    <p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/docs/results/history-preregistration.md">Targets set before the run</a> <a href="https://github.com/hashithhh/ledger/tree/main/docs/results/history-2026-12-22">Raw results, all six rounds</a></p>
-  </details>
+<div><h3>How I checked it</h3><p>I read the query plans, then wrote <a href="https://github.com/hashithhh/ledger/blob/main/tests/test_history_cost.py"><code>a test</code></a> that reads them too. It fails if the claim ever goes back to scanning finished jobs. I ran the 100 crash trials again afterwards.</p></div>
+<div><h3>Why this fix</h3><p>Deleting old jobs would only hide the problem and lose the record. Splitting the claim into two queries would change the most delicate code in the project. The index left that query untouched. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/023-cost-per-job-must-not-grow-with-history.md">ADR-023</a></p></div>
+</div>
+<details class="fold">
+<summary><h3>Method and limits</h3><span class="plus" aria-hidden="true">+</span></summary>
+<ul class="ticks">
+<li><b>Setup:</b> one laptop (Ryzen 7 7735HS), PostgreSQL 16 in Docker with default settings, writes flushed to disk.</li>
+<li><b>Method:</b> old and new code took turns for three rounds. Each round timed every query 200 times, then scored 500 jobs with one worker loop.</li>
+<li><b>Not included:</b> an AI judge. With one, a worker spends most of its time waiting for the judge, so 279 a second is the queue's speed, not a full evaluation's.</li>
+<li><b>Noise:</b> other tests ran on the laptop during two of the rounds. Results at one million jobs ranged from 257 to 279 a second.</li>
+<li><b>Still open:</b> a long transaction elsewhere in the database can delay the index clean-up, and nothing larger than one machine was tested.</li>
+</ul>
+<p class="refs"><a href="https://github.com/hashithhh/ledger/blob/main/docs/results/history-preregistration.md">Targets set before the run</a> <a href="https://github.com/hashithhh/ledger/tree/main/docs/results/history-2026-12-22">Raw results, all six rounds</a></p>
+</details>
 </section>
-
 <section class="section wrap" aria-labelledby="dec-title">
-  <div class="section-head"><h2 id="dec-title">Decisions and trade-offs</h2><p>What I chose, what I turned down, and what each choice costs.</p></div>
-  <div class="decisions">
-    <details class="decision">
-      <summary><span class="num">01</span><h3>Why is the queue a PostgreSQL table?</h3><span class="plus" aria-hidden="true">+</span></summary>
-      <div class="body"><div><h4>Chose</h4><p>A <strong>jobs table</strong>. Workers claim rows with <code>FOR UPDATE SKIP LOCKED</code>, so two workers never wait on or take the same job.</p></div><div><h4>Instead of</h4><p>Redis with Celery, or Kafka.</p></div><div><h4>Because, and the cost</h4><p>A score and its finished job commit in <strong>one transaction</strong>, which two systems can't promise. There is also one system to run and back up. The cost: one database sets the ceiling. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/007-postgres-backed-queue-not-redis-celery.md">ADR-007</a></p></div></div>
-    </details>
-    <details class="decision">
-      <summary><span class="num">02</span><h3>Why must a person approve every test?</h3><span class="plus" aria-hidden="true">+</span></summary>
-      <div class="body"><div><h4>Chose</h4><p>Low scores are only <strong>suggestions</strong>. The agent's key can only send turns and the CI key can only run the gate, so neither can approve a test.</p></div><div><h4>Instead of</h4><p>Turning every low score into a test automatically.</p></div><div><h4>Because, and the cost</h4><p>The AI judge is noisy: <strong>σ 0.130</strong> on task completion against a target of 0.10. Automatic tests would block good changes. The cost: the suite grows only as fast as someone reviews. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/024-api-key-roles.md">ADR-024</a></p></div></div>
-    </details>
-    <details class="decision">
-      <summary><span class="num">03</span><h3>Why does the gate have three answers?</h3><span class="plus" aria-hidden="true">+</span></summary>
-      <div class="body"><div><h4>Chose</h4><p><strong>0</strong> pass, <strong>1</strong> regression, <strong>2</strong> the check itself failed, so the merge waits. A confirmed regression outranks an outage.</p></div><div><h4>Instead of</h4><p>A plain pass or fail.</p></div><div><h4>Because, and the cost</h4><p>A broken judge should never look like a broken agent, or like a pass. Each test also gets three attempts, so one unlucky answer doesn't block a merge. The cost: up to three agent runs for each test. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/018-flake-policy.md">ADR-018</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></p></div></div>
-    </details>
-    <details class="decision">
-      <summary><span class="num">04</span><h3>Why pin each test to a scorer version?</h3><span class="plus" aria-hidden="true">+</span></summary>
-      <div class="body"><div><h4>Chose</h4><p>A test remembers the <strong>exact scorer version</strong> that found it. A mismatch counts as an error, not a failure.</p></div><div><h4>Instead of</h4><p>Scoring old tests with whatever version is running.</p></div><div><h4>Because, and the cost</h4><p>I reproduced the bug first: a score from a different version still passed the run. The cost: upgrading a scorer is a deliberate, logged command. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/020-pin-replay-scorer-version.md">ADR-020</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/026-metadata-only-repeats-and-scorer-upgrades.md">ADR-026</a></p></div></div>
-    </details>
-  </div>
+<div class="section-head"><h2 id="dec-title">Decisions and trade-offs</h2><p>What I chose, what I turned down, and what each choice costs.</p></div>
+<div class="decisions">
+<details class="decision">
+<summary><span class="num">01</span><h3>Why is the queue a PostgreSQL table?</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div class="body"><div><h4>Chose</h4><p>A <strong>jobs table</strong>. Workers claim rows with <code>FOR UPDATE SKIP LOCKED</code>, so two workers never wait on or take the same job.</p></div><div><h4>Instead of</h4><p>Redis with Celery, or Kafka.</p></div><div><h4>Because, and the cost</h4><p>A score and its finished job commit in <strong>one transaction</strong>, which two systems can't promise. There is also one system to run and back up. The cost: one database sets the ceiling. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/007-postgres-backed-queue-not-redis-celery.md">ADR-007</a></p></div></div>
+</details>
+<details class="decision">
+<summary><span class="num">02</span><h3>Why must a person approve every test?</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div class="body"><div><h4>Chose</h4><p>Low scores are only <strong>suggestions</strong>. The agent's key can only send turns and the CI key can only run the gate, so neither can approve a test.</p></div><div><h4>Instead of</h4><p>Turning every low score into a test automatically.</p></div><div><h4>Because, and the cost</h4><p>The AI judge is noisy: <strong>σ 0.130</strong> on task completion against a target of 0.10. Automatic tests would block good changes. The cost: the suite grows only as fast as someone reviews. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/024-api-key-roles.md">ADR-024</a></p></div></div>
+</details>
+<details class="decision">
+<summary><span class="num">03</span><h3>Why does the gate have three answers?</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div class="body"><div><h4>Chose</h4><p><strong>0</strong> pass, <strong>1</strong> regression, <strong>2</strong> the check itself failed, so the merge waits. A confirmed regression outranks an outage.</p></div><div><h4>Instead of</h4><p>A plain pass or fail.</p></div><div><h4>Because, and the cost</h4><p>A broken judge should never look like a broken agent, or like a pass. Each test also gets three attempts, so one unlucky answer doesn't block a merge. The cost: up to three agent runs for each test. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/018-flake-policy.md">ADR-018</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/019-exit-code-contract.md">ADR-019</a></p></div></div>
+</details>
+<details class="decision">
+<summary><span class="num">04</span><h3>Why pin each test to a scorer version?</h3><span class="plus" aria-hidden="true">+</span></summary>
+<div class="body"><div><h4>Chose</h4><p>A test remembers the <strong>exact scorer version</strong> that found it. A mismatch counts as an error, not a failure.</p></div><div><h4>Instead of</h4><p>Scoring old tests with whatever version is running.</p></div><div><h4>Because, and the cost</h4><p>I reproduced the bug first: a score from a different version still passed the run. The cost: upgrading a scorer is a deliberate, logged command. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/020-pin-replay-scorer-version.md">ADR-020</a>, <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/026-metadata-only-repeats-and-scorer-upgrades.md">ADR-026</a></p></div></div>
+</details>
+</div>
 </section>
-
 <section class="section wrap" aria-labelledby="rel-title">
-  <div class="section-head"><h2 id="rel-title">Built to be killed</h2><p>100 trials. Two workers each time, and one is killed partway through 20 turns.</p></div>
-  <div class="story three">
-    <div><h3>A job is only lent</h3><p>A worker holds a lease on its job. If it dies, the lease runs out and another worker takes over. A job that fails five times is set aside for a person to look at.</p></div>
-    <div><h3>Late results are refused</h3><p>Each lease carries the worker's name and the attempt number, called a fencing token. If a slow worker wakes up after losing its lease, its result no longer matches and is thrown away.</p></div>
-    <div><h3>Repeats change nothing</h3><p>Sending the same turn twice stores it once. The score and the finished job are saved in one transaction, so neither exists without the other.</p></div>
-  </div>
-  <div class="proof">
-    <p><b>99</b>of 100 kills hit a worker while it held a job</p><p><b>99</b>jobs picked up again by another worker</p><p><b>97</b>extra judge calls, from work repeated after a crash</p><p><b>0</b>turns lost or saved twice</p>
-  </div>
-  <p class="fine">Latest run on 22 December 2026, using a stand-in judge and a two second lease to keep trials short. On Kubernetes, a similar kill test stopped before enough kills counted, so I make no claim there. <a href="https://github.com/hashithhh/ledger/blob/main/docs/results/l7-2026-12-22.json">Every trial</a> · <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/011-queue-lease-retry-and-dead-letter.md">ADR-011</a></p>
+<div class="section-head"><h2 id="rel-title">Built to be killed</h2><p>100 trials. Two workers each time, and one is killed partway through 20 turns.</p></div>
+<div class="story three">
+<div><h3>A job is only lent</h3><p>A worker holds a lease on its job. If it dies, the lease runs out and another worker takes over. A job that fails five times is set aside for a person to look at.</p></div>
+<div><h3>Late results are refused</h3><p>Each lease carries the worker's name and the attempt number, called a fencing token. If a slow worker wakes up after losing its lease, its result no longer matches and is thrown away.</p></div>
+<div><h3>Repeats change nothing</h3><p>Sending the same turn twice stores it once. The score and the finished job are saved in one transaction, so neither exists without the other.</p></div>
+</div>
+<div class="proof">
+<p><b>99</b>of 100 kills hit a worker while it held a job</p><p><b>99</b>jobs picked up again by another worker</p><p><b>97</b>extra judge calls, from work repeated after a crash</p><p><b>0</b>turns lost or saved twice</p>
+</div>
+<p class="fine">Latest run on 22 December 2026, using a stand-in judge and a two second lease to keep trials short. On Kubernetes, a similar kill test stopped before enough kills counted, so I make no claim there. <a href="https://github.com/hashithhh/ledger/blob/main/docs/results/l7-2026-12-22.json">Every trial</a> · <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/011-queue-lease-retry-and-dead-letter.md">ADR-011</a></p>
 </section>
-
 <section class="section wrap" id="privacy" aria-labelledby="priv-title">
-  <div class="section-head"><h2 id="priv-title">Privacy and retention</h2><p>Questions and answers can be personal, so each project decides how long Ledger keeps them.</p></div>
-  <div class="table-wrap">
-    <table class="stackable">
-      <caption class="sr">Content policies</caption>
-      <thead><tr><th scope="col">Policy</th><th scope="col">How long conversations are kept</th><th scope="col">Planted regressions caught</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><code>never</code> <em>default</em></th><td data-l="Kept">Not stored. Ledger keeps tool names, timings, errors and which calls repeat an earlier one.</td><td data-l="Caught">1 of 5</td></tr>
-        <tr><th scope="row"><code>scored</code></th><td data-l="Kept">Until its scoring jobs end, a person has decided on any case it raised, and no recent gate run needs it.</td><td data-l="Caught">5 of 5</td></tr>
-        <tr><th scope="row"><code>30d</code>, <code>12h</code></th><td data-l="Kept">The same, and at least this long.</td><td data-l="Caught">Not measured separately</td></tr>
-        <tr><th scope="row"><code>forever</code></th><td data-l="Kept">Until an operator erases it. Only if the project chooses this.</td><td data-l="Caught">5 of 5</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="story">
-    <div><h3>What stays after content expires</h3><p>Score values, tool names, timings, ids and past gate results. The written reasons are erased. An approved test keeps its question and expected behaviour, because those are the test. Metadata the client sent also stays, so agents shouldn't put personal data in it.</p></div>
-    <div><h3>Erasing one conversation now</h3><p><code>erase-trace</code> also removes the client's metadata, every copy in cases and gate runs, and takes any test made from it out of the suite. Score values and past results stay. A worker still scoring it has its result refused.</p></div>
-  </div>
-  <p class="fine">Limits: the audit log can't be edited, so reviewers shouldn't paste personal data there. Database backups keep erased text until they expire. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/025-content-retention-and-erasure.md">ADR-025</a></p>
+<div class="section-head"><h2 id="priv-title">Privacy and retention</h2><p>Questions and answers can be personal, so each project decides how long Ledger keeps them.</p></div>
+<div class="table-wrap">
+<table class="stackable">
+<caption class="sr">Content policies</caption>
+<thead><tr><th scope="col">Policy</th><th scope="col">How long conversations are kept</th><th scope="col">Planted regressions caught</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>never</code> <em>default</em></th><td data-l="Kept">Not stored. Ledger keeps tool names, timings, errors and which calls repeat an earlier one.</td><td data-l="Caught">1 of 5</td></tr>
+<tr><th scope="row"><code>scored</code></th><td data-l="Kept">Until its scoring jobs end, a person has decided on any case it raised, and no recent gate run needs it.</td><td data-l="Caught">5 of 5</td></tr>
+<tr><th scope="row"><code>30d</code>, <code>12h</code></th><td data-l="Kept">The same, and at least this long.</td><td data-l="Caught">Not measured separately</td></tr>
+<tr><th scope="row"><code>forever</code></th><td data-l="Kept">Until an operator erases it. Only if the project chooses this.</td><td data-l="Caught">5 of 5</td></tr>
+</tbody>
+</table>
+</div>
+<div class="story">
+<div><h3>What stays after content expires</h3><p>Score values, tool names, timings, ids and past gate results. The written reasons are erased. An approved test keeps its question and expected behaviour, because those are the test. Metadata the client sent also stays, so agents shouldn't put personal data in it.</p></div>
+<div><h3>Erasing one conversation now</h3><p><code>erase-trace</code> also removes the client's metadata, every copy in cases and gate runs, and takes any test made from it out of the suite. Score values and past results stay. A worker still scoring it has its result refused.</p></div>
+</div>
+<p class="fine">Limits: the audit log can't be edited, so reviewers shouldn't paste personal data there. Database backups keep erased text until they expire. <a href="https://github.com/hashithhh/ledger/blob/main/docs/adr/025-content-retention-and-erasure.md">ADR-025</a></p>
 </section>
-
 <section class="section wrap" aria-labelledby="lim-title">
-  <div class="section-head"><h2 id="lim-title">What failed, and what isn't proven</h2><p>I wrote down each target before its run, and kept the misses.</p></div>
-  <div class="limits">
-    <div class="limit"><span class="tag">Didn't work</span><h3>Grouping similar failures</h3><p>When two approaches said a pair matched, they were right 49% of the time, against a target of 90%. A third passed, but on test data I had designed it around. Grouping stays off.</p></div>
-    <div class="limit"><span class="tag">Missed target</span><h3>A steady AI judge</h3><p>Rewording the judge's prompt moved task completion scores by σ 0.130 on 80 Nexus answers, using a local Qwen3 4B model. The target was 0.10. The groundedness judge passed at 0.096. The newer version of the judge wasn't in this test.</p></div>
-    <div class="limit"><span class="tag">Not measured</span><h3>Whether the judge agrees with people</h3><p>I labelled 80 answers by hand, but in the first two passes every label was the same, which can't be compared. I didn't use the later passes, so I claim nothing.</p></div>
-    <div class="limit"><span class="tag">Not measured</span><h3>A real, unpredictable agent in CI</h3><p>Every gate result used an agent that behaves the same each time. How often a real one is blocked by mistake is unknown.</p></div>
-  </div>
+<div class="section-head"><h2 id="lim-title">What failed, and what isn't proven</h2><p>I wrote down each target before its run, and kept the misses.</p></div>
+<div class="limits">
+<div class="limit"><span class="tag">Didn't work</span><h3>Grouping similar failures</h3><p>When two approaches said a pair matched, they were right 49% of the time, against a target of 90%. A third passed, but on test data I had designed it around. Grouping stays off.</p></div>
+<div class="limit"><span class="tag">Missed target</span><h3>A steady AI judge</h3><p>Rewording the judge's prompt moved task completion scores by σ 0.130 on 80 Nexus answers, using a local Qwen3 4B model. The target was 0.10. The groundedness judge passed at 0.096. The newer version of the judge wasn't in this test.</p></div>
+<div class="limit"><span class="tag">Not measured</span><h3>Whether the judge agrees with people</h3><p>I labelled 80 answers by hand, but in the first two passes every label was the same, which can't be compared. I didn't use the later passes, so I claim nothing.</p></div>
+<div class="limit"><span class="tag">Not measured</span><h3>A real, unpredictable agent in CI</h3><p>Every gate result used an agent that behaves the same each time. How often a real one is blocked by mistake is unknown.</p></div>
+</div>
 </section>
-
 <section class="section wrap" aria-labelledby="stack-title">
-  <div class="section-head"><h2 id="stack-title">Technology</h2></div>
-  <ul class="tech-list"><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v5H4zM4 14h16v5H4zM7.5 7.5h.01M7.5 16.5h.01"/></svg><div><h3>Backend</h3><p class="tech">Python, FastAPI</p><p>One typed service for ingest, review and gate runs.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.500 5.500v13c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800v-13M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg><div><h3>Database and queue</h3><p class="tech">PostgreSQL</p><p>Data and jobs share one database, so a job and its score are saved together or not at all.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9h18M7 13h6M7 16h4"/></svg><div><h3>Frontend</h3><p class="tech">React, TypeScript</p><p>The review page, where a person approves or discards each failure.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v18M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5zM8 21h8"/></svg><div><h3>AI evaluation</h3><p class="tech">Rule-based scorers, LLM judges</p><p>Rules catch loops and broken tool calls the same way every time. A judge handles what rules can't read.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><div><h3>Observability</h3><p class="tech">OpenTelemetry, Prometheus, Grafana</p><p>Traces from the API and workers, plus queue and retention metrics an operator can alert on.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500"/></svg><div><h3>Infrastructure</h3><p class="tech">Docker, Kubernetes, Helm, Terraform</p><p>Compose runs it on one machine. The Helm chart and Terraform build the local cluster I tested on.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="6" cy="6" r="2.500"/><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="12" r="2.500"/><path d="M6 8.500v7M8.500 6c5 0 7 2 7.500 4"/></svg><div><h3>CI/CD</h3><p class="tech">GitHub Actions, Argo CD</p><p>Actions runs the tests and the gate. Only commits that pass CI get an image, so a failed one leaves the old version running.</p></div></li></ul>
+<div class="section-head"><h2 id="stack-title">Technology</h2></div>
+<ul class="tech-list"><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v5H4zM4 14h16v5H4zM7.5 7.5h.01M7.5 16.5h.01"/></svg><div><h3>Backend</h3><p class="tech">Python, FastAPI</p><p>One typed service for ingest, review and gate runs.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.500 5.500v13c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800v-13M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg><div><h3>Database and queue</h3><p class="tech">PostgreSQL</p><p>Data and jobs share one database, so a job and its score are saved together or not at all.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9h18M7 13h6M7 16h4"/></svg><div><h3>Frontend</h3><p class="tech">React, TypeScript</p><p>The review page, where a person approves or discards each failure.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v18M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5zM8 21h8"/></svg><div><h3>AI evaluation</h3><p class="tech">Rule-based scorers, LLM judges</p><p>Rules catch loops and broken tool calls the same way every time. A judge handles what rules can't read.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><div><h3>Observability</h3><p class="tech">OpenTelemetry, Prometheus, Grafana</p><p>Traces from the API and workers, plus queue and retention metrics an operator can alert on.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500"/></svg><div><h3>Infrastructure</h3><p class="tech">Docker, Kubernetes, Helm, Terraform</p><p>Compose runs it on one machine. The Helm chart and Terraform build the local cluster I tested on.</p></div></li><li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="6" cy="6" r="2.500"/><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="12" r="2.500"/><path d="M6 8.500v7M8.500 6c5 0 7 2 7.500 4"/></svg><div><h3>CI/CD</h3><p class="tech">GitHub Actions, Argo CD</p><p>Actions runs the tests and the gate. Only commits that pass CI get an image, so a failed one leaves the old version running.</p></div></li></ul>
 </section>
-
 <section class="section wrap" aria-labelledby="src-title">
-  <h2 id="src-title" class="sr">Source and benchmarks</h2>
-  <div class="links">
-    <a href="https://github.com/hashithhh/ledger">Code on GitHub <span class="go" aria-hidden="true">↗</span></a>
-    <a href="https://github.com/hashithhh/ledger/blob/main/docs/results-ledger.md">Every measurement, pass or fail <span class="go" aria-hidden="true">↗</span></a>
-    <a href="https://github.com/hashithhh/ledger/tree/main/docs/adr">All design records <span class="go" aria-hidden="true">↗</span></a>
-    <a href="lodestone.html">Next project: Lodestone <span class="go" aria-hidden="true">→</span></a>
-  </div>
+<h2 id="src-title" class="sr">Source and benchmarks</h2>
+<div class="links">
+<a href="https://github.com/hashithhh/ledger">Code on GitHub <span class="go" aria-hidden="true">↗</span></a>
+<a href="https://github.com/hashithhh/ledger/blob/main/docs/results-ledger.md">Every measurement, pass or fail <span class="go" aria-hidden="true">↗</span></a>
+<a href="https://github.com/hashithhh/ledger/tree/main/docs/adr">All design records <span class="go" aria-hidden="true">↗</span></a>
+<a href="lodestone.html">Next project: Lodestone <span class="go" aria-hidden="true">→</span></a>
+</div>
 </section>
-
 <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
-  <div class="lb-bar"><p><strong id="lb-title"></strong> <span id="lb-count"></span></p>
-    <button type="button" class="btn" id="lb-zoom" aria-pressed="false">Actual size</button>
-    <button type="button" class="btn" id="lb-close">Close</button></div>
-  <div class="lb-img" id="lb-img" tabindex="0" role="region" aria-label="Screenshot"><img alt="" id="lb-pic"></div>
-  <div class="lb-foot"><button type="button" class="btn sq" id="lb-prev" aria-label="Previous screenshot">←</button><p id="lb-cap"></p><button type="button" class="btn sq" id="lb-next" aria-label="Next screenshot">→</button></div>
+<div class="lb-bar"><p><strong id="lb-title"></strong> <span id="lb-count"></span></p>
+<button type="button" class="btn" id="lb-zoom" aria-pressed="false">Actual size</button>
+<button type="button" class="btn" id="lb-close">Close</button></div>
+<div class="lb-img" id="lb-img" tabindex="0" role="region" aria-label="Screenshot"><img alt="" id="lb-pic"></div>
+<div class="lb-foot"><button type="button" class="btn sq" id="lb-prev" aria-label="Previous screenshot">←</button><p id="lb-cap"></p><button type="button" class="btn sq" id="lb-next" aria-label="Next screenshot">→</button></div>
 </dialog>
 </main>
 <script src="assets/arch.js"></script>

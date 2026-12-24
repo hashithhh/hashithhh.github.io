@@ -6,191 +6,172 @@ uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 varying vec2 vUv;
 void main() {
-  gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
-  vUv = aTextureCoord;
+gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
+vUv = aTextureCoord;
 }`,d=`
 ${b.M}
 varying vec2 vUv;
-uniform vec2 uRes;      // viewport size, CSS px
-uniform vec2 uCenter;   // circle centre, CSS px, y up
-uniform float uRadius;  // clear radius, CSS px
-uniform float uRim;     // max rim width outside the radius, CSS px
-uniform float uBand;    // soft band of the CSS mask, inside the radius, CSS px
-uniform float uInner;   // nothing is drawn inside this radius, CSS px
-uniform vec3 uColor;    // incoming site's background
+uniform vec2 uRes;
+uniform vec2 uCenter;
+uniform float uRadius;
+uniform float uRim;
+uniform float uBand;
+uniform float uInner;
+uniform vec3 uColor;
 uniform float uTime;
-
 float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+p = fract(p * vec2(123.34, 456.21));
+p += dot(p, p + 45.32);
+return fract(p.x * p.y);
 }
-
 float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+vec2 i = floor(p);
+vec2 f = fract(p);
+vec2 u = f * f * (3.0 - 2.0 * f);
+float a = hash(i);
+float b = hash(i + vec2(1.0, 0.0));
+float c = hash(i + vec2(0.0, 1.0));
+float d = hash(i + vec2(1.0, 1.0));
+return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
-
 float fbm(vec2 p) {
-  float v = 0.0;
-  float amp = 0.55;
-  for (int i = 0; i < 4; i++) {
-    v += amp * vnoise(p);
-    p = p * 2.03 + 17.0;
-    amp *= 0.5;
-  }
-  return v;
+float v = 0.0;
+float amp = 0.55;
+for (int i = 0; i < 4; i++) {
+v += amp * vnoise(p);
+p = p * 2.03 + 17.0;
+amp *= 0.5;
 }
-
+return v;
+}
 void main() {
-  if (uRadius <= 0.5) discard;
-  vec2 p = vUv * uRes;
-  vec2 d = p - uCenter;
-  float dist = length(d);
-  // Rim grows in with the circle, so a tiny circle is not all rim.
-  float rim = uRim * clamp(uRadius / (uRim * 3.0), 0.0, 1.0);
-  // fbm stays below 1.04, so nothing is drawn past this.
-  if (dist < uInner || dist > uRadius + rim * 1.04 + 1.5) discard;
-  float fill = 1.0;
-  // The noisy edge lies outside the radius; inside it the disc is solid.
-  if (dist > uRadius - 1.0) {
-    // Sample noise on a circle so the edge has no seam where the angle wraps.
-    vec2 dir = d / max(dist, 0.0001);
-    float n = fbm(dir * 2.2 + vec2(uTime * 0.35, -uTime * 0.25));
-    float edge = uRadius + rim * n;
-    fill = 1.0 - smoothstep(edge - 1.0, edge + 1.0, dist);
-  }
-  // Fade in over one band from uInner.
-  fill *= smoothstep(uInner, uInner + uBand, dist);
-  vec2 direction = d/max(dist,1.0);
-  float glint = 0.5 + 0.5*sin(dot(direction,vec2(6.0,4.0)) + uTime*1.7);
-  float film = (dist-uInner)/max(uBand,1.0);
-  float caustic = (film-0.66-0.095*glint)*14.0;
-  float edgeLight = (0.17 + 0.43*glint)/(1.0+caustic*caustic);
-  vec3 sheen = mix(vec3(0.45,0.68,0.98),vec3(1.0,0.67,0.81),glint);
-  vec3 tint = mix(uColor,sheen,edgeLight);
-  gl_FragColor = vec4(tint * fill, fill);
+if (uRadius <= 0.5) discard;
+vec2 p = vUv * uRes;
+vec2 d = p - uCenter;
+float dist = length(d);
+float rim = uRim * clamp(uRadius / (uRim * 3.0), 0.0, 1.0);
+if (dist < uInner || dist > uRadius + rim * 1.04 + 1.5) discard;
+float fill = 1.0;
+if (dist > uRadius - 1.0) {
+vec2 dir = d / max(dist, 0.0001);
+float n = fbm(dir * 2.2 + vec2(uTime * 0.35, -uTime * 0.25));
+float edge = uRadius + rim * n;
+fill = 1.0 - smoothstep(edge - 1.0, edge + 1.0, dist);
+}
+fill *= smoothstep(uInner, uInner + uBand, dist);
+vec2 direction = d/max(dist,1.0);
+float glint = 0.5 + 0.5*sin(dot(direction,vec2(6.0,4.0)) + uTime*1.7);
+float film = (dist-uInner)/max(uBand,1.0);
+float caustic = (film-0.66-0.095*glint)*14.0;
+float edgeLight = (0.17 + 0.43*glint)/(1.0+caustic*caustic);
+vec3 sheen = mix(vec3(0.45,0.68,0.98),vec3(1.0,0.67,0.81),glint);
+vec3 tint = mix(uColor,sheen,edgeLight);
+gl_FragColor = vec4(tint * fill, fill);
 }`;a.s(["_",0,c,"z",0,d])},92783,a=>{var b=a.i(75129);let c=`
 float halo(float d, float width) {
-  float x = d / width;
-  return 1.0 / (1.0 + x*x);
+float x = d / width;
+return 1.0 / (1.0 + x*x);
 }
-
 float scatter(vec2 p) {
-  vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
+vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+q += dot(q, q.yzx + 33.33);
+return fract((q.x + q.y) * q.z);
 }
-
-// Two differentially rotating hot paths. Short token packets trail the core.
 vec3 crucible(vec2 p, float t) {
-  float r = length(p);
-  float a = atan(p.y, p.x + 0.00001);
-  float d = r - 0.46 - 0.025 * sin(2.0*a + t);
-  float e = length(p + vec2(0.075*sin(t), 0.14*cos(t*0.83))) - 0.43;
-  float phase = 0.5 + 0.5*sin(3.0*a - 1.8*t);
-  float token = fract(5.09296*a - t*2.1);
-  float spark = smoothstep(0.12,0.74,token)*(1.0-smoothstep(0.76,0.94,token));
-  float light = halo(d,0.012) + halo(e,0.008 + 0.01*phase);
-  float heat = halo(d,0.060) + halo(e,0.055);
-  float dust = spark * halo(d-0.038,0.003) * phase;
-  // Staggered layers around the hot path. Each stream advances independently.
-  float band = (d - 0.077) * 31.0;
-  float layer = clamp(floor(band),0.0,3.0);
-  float lane = (48.0 + layer*12.0)*a/6.283185 - t*(2.3 + layer*0.62);
-  float gate = smoothstep(-0.05,0.12,band)*(1.0-smoothstep(3.84,4.0,band));
-  vec2 chip = abs(fract(vec2(lane,band))-0.5);
-  float tokenShape = 1.0 - smoothstep(0.32,0.405,max(chip.x,chip.y*1.38));
-  float pulse = pow(0.5+0.5*cos(a*5.0-t*2.0-layer*0.76),5.0);
-  float layers = gate*(tokenShape*(0.12 + 0.86*pulse) + halo(chip.y-0.45,0.033)*0.22);
-  float currents = halo(d+0.07+0.02*sin(5.0*a+t),0.002) * (0.32+phase);
-  return vec3(0.11,0.064,0.048)*halo(d,0.52)
-       + vec3(1.0,0.49,0.105)*(layers + 0.46*currents)
-       + vec3(0.83,0.45,0.23) * (0.74*heat + dust)
-       + vec3(1.0,0.93,0.84) * (1.40*light + 0.18*heat);
+float r = length(p);
+float a = atan(p.y, p.x + 0.00001);
+float d = r - 0.46 - 0.025 * sin(2.0*a + t);
+float e = length(p + vec2(0.075*sin(t), 0.14*cos(t*0.83))) - 0.43;
+float phase = 0.5 + 0.5*sin(3.0*a - 1.8*t);
+float token = fract(5.09296*a - t*2.1);
+float spark = smoothstep(0.12,0.74,token)*(1.0-smoothstep(0.76,0.94,token));
+float light = halo(d,0.012) + halo(e,0.008 + 0.01*phase);
+float heat = halo(d,0.060) + halo(e,0.055);
+float dust = spark * halo(d-0.038,0.003) * phase;
+float band = (d - 0.077) * 31.0;
+float layer = clamp(floor(band),0.0,3.0);
+float lane = (48.0 + layer*12.0)*a/6.283185 - t*(2.3 + layer*0.62);
+float gate = smoothstep(-0.05,0.12,band)*(1.0-smoothstep(3.84,4.0,band));
+vec2 chip = abs(fract(vec2(lane,band))-0.5);
+float tokenShape = 1.0 - smoothstep(0.32,0.405,max(chip.x,chip.y*1.38));
+float pulse = pow(0.5+0.5*cos(a*5.0-t*2.0-layer*0.76),5.0);
+float layers = gate*(tokenShape*(0.12 + 0.86*pulse) + halo(chip.y-0.45,0.033)*0.22);
+float currents = halo(d+0.07+0.02*sin(5.0*a+t),0.002) * (0.32+phase);
+return vec3(0.11,0.064,0.048)*halo(d,0.52)
++ vec3(1.0,0.49,0.105)*(layers + 0.46*currents)
++ vec3(0.83,0.45,0.23) * (0.74*heat + dust)
++ vec3(1.0,0.93,0.84) * (1.40*light + 0.18*heat);
 }
-
-// A moving lattice. Every point connects to the same neighbours from either cell.
 vec2 pointAt(vec2 id, float t) {
-  return 0.5 + 0.32*sin(vec2(0.84,1.18)*t + 6.28318*vec2(scatter(id),scatter(id+9.1)));
+return 0.5 + 0.32*sin(vec2(0.84,1.18)*t + 6.28318*vec2(scatter(id),scatter(id+9.1)));
 }
 vec3 nexus(vec2 p, float t) {
-  p = mat2(0.96,0.28,-0.28,0.96)*p;
-  p.y += 0.075*sin(p.x*5.0 + t);
-  float envelope = halo(p.y,0.25) * halo(p.x,0.76);
-  vec2 grid = p*6.5 + vec2(t*0.36,0.0);
-  vec2 cell = floor(grid);
-  float nodes = 0.0, links = 0.0, packets = 0.0;
-  for (int j=0; j<9; j++) {
-    vec2 id = cell + vec2(mod(float(j),3.0),floor(float(j)/3.0)) - 1.0;
-    vec2 a = id + pointAt(id,t);
-    vec2 d = grid-a;
-    float dist = length(d);
-    float power = 0.5 + 0.5*sin(t*2.0+id.x-id.y);
-    float beacon = halo(dist-0.18*power,0.011)*power*(1.0-power);
-    nodes += (halo(dist,0.033)*2.5 + halo(dist,0.14)*0.5)*(0.36+power) + beacon;
-    for (int k=0; k<2; k++) {
-      vec2 next = id + vec2(float(k),1.0-float(k));
-      vec2 v = next+pointAt(next,t)-a;
-      float u = clamp(dot(d,v)/dot(v,v),0.0,1.0);
-      float edge = length(d-v*u);
-      float pulse = u - fract(0.62*t+scatter(id)+0.47*float(k));
-      links += 0.42 * halo(edge,0.009);
-      packets += halo(edge,0.016)*halo(pulse,0.11)
-               + 1.7*halo(edge,0.034)*halo(pulse,0.031);
-    }
-  }
-  float flux = nodes + packets;
-  return envelope * (vec3(0.008,0.11,0.25) + vec3(0.05,0.73,1.0)*(flux+links)
-          + vec3(0.92,1.0,1.0)*max(0.0,flux-0.58));
+p = mat2(0.96,0.28,-0.28,0.96)*p;
+p.y += 0.075*sin(p.x*5.0 + t);
+float envelope = halo(p.y,0.25) * halo(p.x,0.76);
+vec2 grid = p*6.5 + vec2(t*0.36,0.0);
+vec2 cell = floor(grid);
+float nodes = 0.0, links = 0.0, packets = 0.0;
+for (int j=0; j<9; j++) {
+vec2 id = cell + vec2(mod(float(j),3.0),floor(float(j)/3.0)) - 1.0;
+vec2 a = id + pointAt(id,t);
+vec2 d = grid-a;
+float dist = length(d);
+float power = 0.5 + 0.5*sin(t*2.0+id.x-id.y);
+float beacon = halo(dist-0.18*power,0.011)*power*(1.0-power);
+nodes += (halo(dist,0.033)*2.5 + halo(dist,0.14)*0.5)*(0.36+power) + beacon;
+for (int k=0; k<2; k++) {
+vec2 next = id + vec2(float(k),1.0-float(k));
+vec2 v = next+pointAt(next,t)-a;
+float u = clamp(dot(d,v)/dot(v,v),0.0,1.0);
+float edge = length(d-v*u);
+float pulse = u - fract(0.62*t+scatter(id)+0.47*float(k));
+links += 0.42 * halo(edge,0.009);
+packets += halo(edge,0.016)*halo(pulse,0.11)
++ 1.7*halo(edge,0.034)*halo(pulse,0.031);
 }
-
-// A perspective grid of compute tiles and two perpendicular dispatch lanes.
+}
+float flux = nodes + packets;
+return envelope * (vec3(0.008,0.11,0.25) + vec3(0.05,0.73,1.0)*(flux+links)
++ vec3(0.92,1.0,1.0)*max(0.0,flux-0.58));
+}
 vec3 computeFloor(vec2 p, float t) {
-  float depth = 1.0 / max(0.065, 0.14-p.y);
-  vec2 grid = mat2(0.92,0.39,-0.39,0.92)*vec2(p.x*depth*2.5,depth*1.52);
-  vec2 id = floor(grid);
-  vec2 cell = abs(fract(grid)-0.5);
-  float edge = max(cell.x,cell.y);
-  float lit = pow(0.5 + 0.5*cos(1.07*id.x + 0.8*id.y - 3.2*t),4.0);
-  float tile = 1.0 - smoothstep(0.395,0.43,edge);
-  float border = halo(edge-0.40,0.023);
-  float cores = smoothstep(0.08,0.21,min(abs(fract(grid*5.0).x-0.5),abs(fract(grid*5.0).y-0.5)));
-  vec2 path = abs(fract(grid)-0.5);
-  float bus = halo(path.y-0.5,0.022)*halo(fract(grid.x*0.125-t*0.42)-0.5,0.048)
-            + halo(path.x-0.5,0.018)*halo(fract(grid.y*0.16+t*0.35)-0.5,0.034);
-  float falloff = smoothstep(0.03,0.16,-p.y) * (1.0-smoothstep(0.23,0.52,-p.y));
-  return falloff*(vec3(0.31,0.09,0.68)*(0.12+lit)*(tile*(0.45+0.34*cores)+0.89*border)
-                 + vec3(1.0,0.64,1.0)*bus);
+float depth = 1.0 / max(0.065, 0.14-p.y);
+vec2 grid = mat2(0.92,0.39,-0.39,0.92)*vec2(p.x*depth*2.5,depth*1.52);
+vec2 id = floor(grid);
+vec2 cell = abs(fract(grid)-0.5);
+float edge = max(cell.x,cell.y);
+float lit = pow(0.5 + 0.5*cos(1.07*id.x + 0.8*id.y - 3.2*t),4.0);
+float tile = 1.0 - smoothstep(0.395,0.43,edge);
+float border = halo(edge-0.40,0.023);
+float cores = smoothstep(0.08,0.21,min(abs(fract(grid*5.0).x-0.5),abs(fract(grid*5.0).y-0.5)));
+vec2 path = abs(fract(grid)-0.5);
+float bus = halo(path.y-0.5,0.022)*halo(fract(grid.x*0.125-t*0.42)-0.5,0.048)
++ halo(path.x-0.5,0.018)*halo(fract(grid.y*0.16+t*0.35)-0.5,0.034);
+float falloff = smoothstep(0.03,0.16,-p.y) * (1.0-smoothstep(0.23,0.52,-p.y));
+return falloff*(vec3(0.31,0.09,0.68)*(0.12+lit)*(tile*(0.45+0.34*cores)+0.89*border)
++ vec3(1.0,0.64,1.0)*bus);
 }
-
 vec3 bellows(vec2 p, float t) {
-  float x = p.x*12.0;
-  float env = 0.58 + 0.32*sin(1.4*x - t) + 0.1*cos(3.0*x + 1.2*t);
-  float y = p.y + 0.04*sin(x+t) + 0.027*sin(2.9*x-1.7*t);
-  float d = y + 0.044*env*sin(4.0*x + 14.0*y + 2.4*t)
-              + 0.024*sin(x*5.1 - t*3.0 - 33.0*y);
-  float slot = x*3.0;
-  float gate = (1.0-smoothstep(0.28,0.49,abs(fract(slot)-0.5)));
-  float blocks = gate * halo(d,0.11) * (0.5+0.5*sin(floor(slot)*0.62-t*4.0));
-  float mist = sin(3.6*x + 21.0*y + t) + cos(6.2*x - 37.0*y - t);
-  float wake = halo(y + 0.046*mist, 0.073) * (0.48 + 0.21*mist);
-  return computeFloor(p,t) + vec3(1.0,0.88,1.0)*halo(d,0.005)*1.48
-       + vec3(0.84,0.28,1.0)*halo(d,0.016)
-       + vec3(0.44,0.16,0.66)*(wake*0.65 + halo(d,0.055)*0.36 + blocks*0.15);
+float x = p.x*12.0;
+float env = 0.58 + 0.32*sin(1.4*x - t) + 0.1*cos(3.0*x + 1.2*t);
+float y = p.y + 0.04*sin(x+t) + 0.027*sin(2.9*x-1.7*t);
+float d = y + 0.044*env*sin(4.0*x + 14.0*y + 2.4*t)
++ 0.024*sin(x*5.1 - t*3.0 - 33.0*y);
+float slot = x*3.0;
+float gate = (1.0-smoothstep(0.28,0.49,abs(fract(slot)-0.5)));
+float blocks = gate * halo(d,0.11) * (0.5+0.5*sin(floor(slot)*0.62-t*4.0));
+float mist = sin(3.6*x + 21.0*y + t) + cos(6.2*x - 37.0*y - t);
+float wake = halo(y + 0.046*mist, 0.073) * (0.48 + 0.21*mist);
+return computeFloor(p,t) + vec3(1.0,0.88,1.0)*halo(d,0.005)*1.48
++ vec3(0.84,0.28,1.0)*halo(d,0.016)
++ vec3(0.44,0.16,0.66)*(wake*0.65 + halo(d,0.055)*0.36 + blocks*0.15);
 }
-
 vec3 artwork(float project, vec2 p, float time) {
-  float t = time * 0.58;
-  if (project < 1.5) return crucible(p,t);
-  if (project < 2.5) return nexus(p+vec2(0.18,0.04),t);
-  return bellows(p+vec2(0.0,0.065),t);
+float t = time * 0.58;
+if (project < 1.5) return crucible(p,t);
+if (project < 2.5) return nexus(p+vec2(0.18,0.04),t);
+return bellows(p+vec2(0.0,0.065),t);
 }
 `,d=`
 ${b.f}
@@ -207,38 +188,33 @@ uniform float uTop;
 uniform float uHome;
 uniform vec2 uPointer;
 ${c}
-
 void main() {
-  vec2 delta = vUv*uRes-uCenter;
-  float r = length(delta);
-  if (r > uRadius*1.13+2.0) discard;
-  float phi = atan(delta.y,delta.x+0.0001);
-  float t = uTime;
-  float warp = 0.052*sin(3.0*phi+1.4*t)+0.035*sin(5.0*phi-1.1*t)+0.016*cos(8.0*phi+2.0*t);
-  float edge = uRadius*(1.0+warp);
-  float a = 1.0-smoothstep(edge-1.1,edge+1.1,r);
-  if (uHome > 0.5) a *= revealMask();
-  vec2 uv = vUv + vec2(0.0,uTop);
-  if (a < 0.001 || uv.y < 0.0 || uv.y > 1.0) discard;
-  // Frame the same animated scene throughout hover, expansion and return.
-  float aspect = uRes.x / uRes.y;
-  float narrow = 1.0 - smoothstep(0.65, 1.45, aspect);
-  vec2 origin = vec2(mix(0.73, 0.60, narrow), 0.71);
-  vec2 scale = vec2(aspect, 1.0) / (1.0 - 0.42*narrow);
-  vec2 hero = (uv - origin) * scale;
-
-  // Centre the lens on the ring, network or waveform in artwork coordinates.
-  // Refraction follows the liquid edge and eases out as the aperture opens.
-  vec2 focus = uProject < 1.5 ? vec2(-0.39, -0.26)
-             : uProject < 2.5 ? vec2(-0.18, -0.04) : vec2(0.0, -0.065);
-  float zoom = 1.0 - smoothstep(0.03, 0.68, uRadius / min(uRes.x, uRes.y));
-  float rim = smoothstep(0.45, 1.0, r / max(edge, 1.0));
-  vec2 lens = focus + delta / uRes.y * (1.15 + rim * (0.12 + warp));
-  vec2 p = mix(hero, lens, zoom) - uPointer * 0.022 * scale;
-  vec3 color = artwork(uProject, p, t);
-  color *= mix(smoothstep(0.04, 0.45, uv.y), 1.0, zoom);
-  color += (scatter(gl_FragCoord.xy)-0.5)*0.012;
-  gl_FragColor = vec4(clamp(color, 0.0, 1.0) * a, a);
+vec2 delta = vUv*uRes-uCenter;
+float r = length(delta);
+if (r > uRadius*1.13+2.0) discard;
+float phi = atan(delta.y,delta.x+0.0001);
+float t = uTime;
+float warp = 0.052*sin(3.0*phi+1.4*t)+0.035*sin(5.0*phi-1.1*t)+0.016*cos(8.0*phi+2.0*t);
+float edge = uRadius*(1.0+warp);
+float a = 1.0-smoothstep(edge-1.1,edge+1.1,r);
+if (uHome > 0.5) a *= revealMask();
+vec2 uv = vUv + vec2(0.0,uTop);
+if (a < 0.001 || uv.y < 0.0 || uv.y > 1.0) discard;
+float aspect = uRes.x / uRes.y;
+float narrow = 1.0 - smoothstep(0.65, 1.45, aspect);
+vec2 origin = vec2(mix(0.73, 0.60, narrow), 0.71);
+vec2 scale = vec2(aspect, 1.0) / (1.0 - 0.42*narrow);
+vec2 hero = (uv - origin) * scale;
+vec2 focus = uProject < 1.5 ? vec2(-0.39, -0.26)
+: uProject < 2.5 ? vec2(-0.18, -0.04) : vec2(0.0, -0.065);
+float zoom = 1.0 - smoothstep(0.03, 0.68, uRadius / min(uRes.x, uRes.y));
+float rim = smoothstep(0.45, 1.0, r / max(edge, 1.0));
+vec2 lens = focus + delta / uRes.y * (1.15 + rim * (0.12 + warp));
+vec2 p = mix(hero, lens, zoom) - uPointer * 0.022 * scale;
+vec3 color = artwork(uProject, p, t);
+color *= mix(smoothstep(0.04, 0.45, uv.y), 1.0, zoom);
+color += (scatter(gl_FragCoord.xy)-0.5)*0.012;
+gl_FragColor = vec4(clamp(color, 0.0, 1.0) * a, a);
 }`;a.s(["i",0,c,"n",0,d])},75129,a=>{var b=a.i(27361);let c=`
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -248,19 +224,17 @@ ${b.M}
 uniform vec3 uReveal;
 uniform float uRevealSide;
 uniform float uDpr;
-
 float revealMask() {
-  if (uReveal.z <= 0.5) return step(0.0, uRevealSide);
-  vec2 delta = gl_FragCoord.xy / uDpr - uReveal.xy;
+if (uReveal.z <= 0.5) return step(0.0, uRevealSide);
+vec2 delta = gl_FragCoord.xy / uDpr - uReveal.xy;
 #ifdef GL_FRAGMENT_PRECISION_HIGH
-  float radius = length(delta);
+float radius = length(delta);
 #else
-  // Keep the squared components in range on mediump-only hardware.
-  float scale = max(1.0, max(abs(delta.x), abs(delta.y)));
-  float radius = scale * length(delta / scale);
+float scale = max(1.0, max(abs(delta.x), abs(delta.y)));
+float radius = scale * length(delta / scale);
 #endif
-  float outside = smoothstep(-0.75, 0.75, radius - uReveal.z);
-  return uRevealSide > 0.0 ? outside : 1.0 - outside;
+float outside = smoothstep(-0.75, 0.75, radius - uReveal.z);
+return uRevealSide > 0.0 ? outside : 1.0 - outside;
 }
 ${b.M}
 `;a.s(["f",0,c])}]})(),18566,(a,b,c)=>{b.exports=a.r(76562)}]);
