@@ -80,8 +80,8 @@
 <section class="section wrap" aria-labelledby="built">
 <div class="section-head"><h2 id="built">What I built</h2></div>
 <dl class="built">
-<div><dt>A tokenizer from scratch</dt><dd>I implemented byte-pair encoding in Python. The model uses 2,048 text pieces plus one end-of-text token.</dd></div>
-<div><dt>An eight-block transformer</dt><dd>I implemented causal attention, rotary position embeddings and RMSNorm, then trained the model to predict the next token.</dd></div>
+<div><dt>A tokenizer from scratch</dt><dd>I built byte-pair encoding in Python. The model uses 2,048 text pieces plus one end-of-text token.</dd></div>
+<div><dt>An eight-block transformer</dt><dd>I built causal attention, rotary position embeddings and RMSNorm, then trained the model to predict the next token.</dd></div>
 <div><dt>Controlled experiments</dt><dd>I changed one training choice at a time and ran a second baseline to estimate how much the random seed mattered.</dd></div>
 <div><dt>A serving check</dt><dd>My server, <a href="bellows.html">Bellows</a>, matched all 4,096 tokens from the training code. With 16 requests, it generated 1.9× as much text per second as sequential serving.</dd></div>
 </dl>
