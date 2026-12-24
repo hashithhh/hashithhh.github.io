@@ -5,9 +5,17 @@ The press interaction, project gallery and switch between two sites began
 from Alexis Séjourné’s portfolio.
 https://alexissejourne.fr/
 
+The light on the AI Engineer home page adapts Ether by nimitz (@stormoid),
+2014, with the camera, lighting and press interaction of Alexis Séjourné’s
+portfolio. It is adjusted for different screen sizes and the switch between
+the two sites. This adaptation is licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 3.0 Unported.
+https://www.shadertoy.com/view/MsjSW3
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+
 Artwork and sound
 The lit floors, the training curve and the other project drawings were
-written for this site from each project’s own data. The music and the
+written for this site. The drawings use each project’s own data. The music and the
 transition sound are made in the browser (src/audio/synth.ts). No recorded
 audio is used.
 
