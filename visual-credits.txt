@@ -20,9 +20,8 @@ https://creativecommons.org/licenses/by-nc-sa/3.0/
 
 Artwork and sound
 The lit floors, the training curve and the other project drawings were
-written for this site. The drawings use each project’s own data. The music and the
-transition sound are made in the browser (src/audio/synth.ts). No recorded
-audio is used.
+written for this site. The drawings use each project’s own data. The two music
+loops and the transition sound were also made for this site.
 
 Fonts
 Inter Tight and Instrument Serif, under the SIL Open Font License 1.1.
