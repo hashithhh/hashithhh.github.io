@@ -20,8 +20,8 @@ https://creativecommons.org/licenses/by-nc-sa/3.0/
 
 Artwork and sound
 The lit floors, the training curve and the other project drawings were
-written for this site. The drawings use each project’s own data. The music and
-the transition sound were also written for this site.
+written for this site. The drawings use each project’s own data. Music and transition sound
+from Alexis Séjourné’s portfolio (https://alexissejourne.fr/).
 
 Fonts
 Inter Tight and Instrument Serif, under the SIL Open Font License 1.1.
